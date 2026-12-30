@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계절별 밤하늘 관측 가이드 만들기</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    --p: #4F46E5; --p-deep: #3730A3; --p-soft: #E0E7FF; --paper: #EEF2FF; --ink: #1c1d3f; --sub: #4b4f78; --line: #c7cdf3;
+    --sun: #B45309; --star: #4338CA; --good: #11623a; --ico-fill: #C7D2FE; --disp: var(--font);
+    --s0: #2F855A; --s1: #C2410C; --s2: #92400E; --s3: #1D4ED8; }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  /* 색약 모드: Okabe-Ito + 기호 */
+  .cvd-mode { --sun: #A84300; --star: #0072B2; --good: #005f46; --s0: #007A59; --s1: #A84300; --s2: #8A5A00; --s3: #0072B2; }
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.25; user-select: none; word-break: keep-all; overflow-wrap: break-word; }
+  :is(:root[lang=zh], :root[lang=ja], html:lang(th), html:lang(km)) body { word-break: normal; } :root[lang=ja] body { word-break: auto-phrase; }
+  html:lang(th) :is(p, b, button, th, td, span, small, label) { line-height: 1.4; } html:lang(km) :is(p, b, button, th, td, span, small, label) { line-height: 1.5; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+  button:focus-visible, input:focus-visible, canvas:focus-visible { outline: .2rem solid #b45309; outline-offset: .1rem; }
+  b, h2, h3 { font-weight: 800; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  html { font-size: min(calc(100vw / 62), calc(100vh / 36), 22px); }
+  .lab { width: 100vw; height: 100vh; padding: .7rem; display: grid; gap: .55rem; grid-template: "view side" minmax(0, 1fr) "ctl ctl" 3.5rem "msg msg" 3.1rem / minmax(0, 1fr) var(--side-w, 16rem); }
+  .lab > *, .lab > * > * { min-width: 0; min-height: 0; }
+  .view { grid-area: view; position: relative; border-radius: .9rem; overflow: hidden; background: #070b24; box-shadow: 0 0 0 .1rem #2b2f6b, 0 .25rem .8rem rgba(30,27,90,.25); }
+  .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .side { grid-area: side; display: grid; gap: .5rem; }
+  .ctl { grid-area: ctl; display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 7rem; gap: .6rem; }
+  .main { background: linear-gradient(#5b53ee, var(--p-deep)); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.15rem; font-weight: 800; line-height: 1.15; padding: .2rem .6rem; display: flex; align-items: center; justify-content: center; gap: .45rem; --ico-fill: rgba(255,255,255,.3); box-shadow: 0 .15rem 0 #221d73; }
+  .main:active { transform: translateY(.1rem); } .main .ico { width: 1.5rem; height: 1.5rem; }
+  .main[aria-disabled=true] { background: #a9acd0; box-shadow: none; }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .98rem; line-height: 1.15; font-weight: 700; padding: 0 .5rem; } .sec:hover { background: #cdd7fe; }
+  .opt { background: #fff; border: .1rem solid var(--line); border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.15; padding: .15rem .4rem; } .opt:hover { border-color: var(--p); }
+  .opt[aria-pressed=true] { background: var(--p-soft); border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); color: var(--p-deep); }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: #312e81; font-size: 1.05rem; line-height: 1.22; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.5rem; height: 1.5rem; } .msg.good { background: #DDF5E6; color: var(--good); --ico-fill: #b5e6c8; } .cvd-mode .msg.good { background: #d9f0ea; }
+  .card { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; }
+  .bar { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; padding: .3rem 1rem .1rem; display: grid; grid-template-rows: 1.4rem minmax(0, 1fr); }
+  .bar .ticks { position: relative; margin: 0 .6rem; } .ticks span { position: absolute; transform: translateX(-50%); font: 700 .95rem/1.3 Outfit, var(--font); color: var(--sub); white-space: nowrap; }
+  input[type=range] { appearance: none; width: 100%; height: 1.4rem; background: none; cursor: pointer; display: block; }
+  input[type=range]::-webkit-slider-runnable-track { height: .55rem; border-radius: 1rem; background: var(--track, linear-gradient(90deg, #a5b4fc, #4F46E5)); box-shadow: inset 0 .08rem .15rem rgba(20,20,70,.35); }
+  input[type=range]::-moz-range-track { height: .55rem; border-radius: 1rem; background: var(--track, linear-gradient(90deg, #a5b4fc, #4F46E5)); }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 1.3rem; height: 1.3rem; margin-top: -.38rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #dfe4ff 55%, #a5b0f5); border: .14rem solid var(--p-deep); box-shadow: 0 .1rem .25rem rgba(20,20,70,.45); }
+  input[type=range]::-moz-range-thumb { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; border: .14rem solid var(--p-deep); }
+  @media (max-aspect-ratio: 13/10), (max-width: 600px) { html { font-size: min(calc(100vw / 37.5), calc(100vh / 33), 22px); } .ticks span { font-size: max(11px, .95rem); } .ctl { grid-template-columns: 8.4rem minmax(0, 1fr) 6.4rem; gap: .5rem; } .bar { padding-inline: .6rem; } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--side-h, 8rem) "ctl" 3.5rem "msg" 3.3rem / minmax(0, 1fr); } }
+  @media (max-aspect-ratio: 4/5) { html { font-size: min(calc(100vw / 33), calc(100vh / 52), 22px); } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--side-t, var(--side-h, 8rem)) "ctl" 6.6rem "msg" 5.6rem / minmax(0, 1fr); } .ctl { grid-template: 3.4rem minmax(0, 1fr) / 1fr 1fr; gap: .4rem; } .ctl .bar { order: -1; grid-column: 1 / -1; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .lab { grid-template: "view side" minmax(0, 1fr) "msg msg" 3.1rem / minmax(0, 1fr) 21rem; }
+  #sky { cursor: grab; } #sky:active { cursor: grabbing; }
+  .turn { position: absolute; top: 50%; width: 2.6rem; height: 3.4rem; margin-top: -1.7rem; border-radius: .7rem; background: rgba(30,27,94,.72); color: #e0e7ff; border: .1rem solid rgba(165,180,252,.6); --ico-fill: rgba(165,180,252,.35); } #left { left: .5rem; } #left .ico { transform: scaleX(-1); } #right { right: .5rem; } .turn .ico { width: 1.6rem; height: 1.6rem; }
+  .clock { position: absolute; top: .5rem; left: .6rem; color: #fff; background: rgba(15,18,60,.72); border-radius: .6rem; padding: .15rem .7rem; font-size: 1.05rem; font-weight: 800; }
+  .side { grid-template: minmax(0, 1.1fr) minmax(0, 1fr) / minmax(0, 1fr); gap: .5rem; } .side > .card { padding: .5rem; display: grid; gap: .4rem; } .a { grid-template: 2.5rem 2.3rem 1.3rem minmax(0, 1fr) / minmax(0, 1fr); } .b { grid-template: 1.3rem minmax(0, 1fr) 2.9rem / minmax(0, 1fr); }
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .35rem; } .row > *, .side .card > * { min-width: 0; min-height: 0; } #times .opt { font-family: Outfit, var(--font); } h3 { font-family: var(--disp); font-size: 1rem; line-height: 1.3rem; color: var(--p-deep); text-align: center; }
+  #finds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; } .find { display: grid; grid-template-rows: minmax(0, 1fr) 1.5rem; justify-items: center; align-items: center; border-radius: .6rem; background: #14173f; color: #a5b4fc; border: .1rem solid #14173f; position: relative; padding: .2rem; } .find .gl { height: 100%; max-width: 100%; aspect-ratio: 1; } .find span { font-size: .9rem; font-weight: 700; color: #fff; width: 100%; text-align: center; line-height: 1.2; } .find.ok { color: #fde68a; border-color: #facc15; } .find .ico { position: absolute; top: .2rem; right: .2rem; width: 1.4rem; height: 1.4rem; color: #fde68a; --ico-fill: #166534; }
+  #safe { display: grid; grid-auto-rows: minmax(0, 1fr); gap: .25rem; } .chk { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .4rem; align-items: center; text-align: left; border-radius: .5rem; padding: 0 .4rem; font-size: .92rem; font-weight: 600; line-height: 1.15; background: #f5f6ff; border: .08rem solid var(--line); } .chk i { width: 1.4rem; height: 1.4rem; border: .13rem solid var(--p); border-radius: .35rem; background: #fff; display: grid; place-items: center; color: #fff; } .chk .ico { width: 1.15rem; height: 1.15rem; --ico-fill: transparent; } .chk[aria-checked=true] { background: #e2f6ea; border-color: #8fcfa9; } .chk[aria-checked=true] i { background: var(--good); border-color: var(--good); }
+  #guide { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5,7,30,.72); } #guide[hidden] { display: none; }
+  .gcard { width: min(94%, 38rem); height: min(94%, 25rem); border-radius: 1rem; overflow: hidden; background: linear-gradient(160deg, #1e1b5e, #0b0f33 60%, #2a1c55); color: #fff; border: .15rem solid #c7a85a; box-shadow: 0 .6rem 2rem rgba(0,0,0,.6), inset 0 0 0 .25rem rgba(199,168,90,.22); display: grid; grid-template: 2.6rem 1.7rem minmax(0, 1fr) auto 2.7rem / minmax(0, 1fr); gap: .3rem; padding: .7rem 1rem; } .gcard > * { min-width: 0; min-height: 0; }
+  .gcard h2 { font-family: var(--disp); font-size: 1.5rem; line-height: 2.6rem; text-align: center; color: #fde68a; white-space: nowrap; } .gcard .when { text-align: center; font-weight: 700; font-size: 1.05rem; line-height: 1.6rem; color: #dfe5ff; }
+  .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } .g3 div { display: grid; grid-template: minmax(0, 1fr) 1.5rem 1.4rem 1.3rem / minmax(0, 1fr); justify-items: center; align-items: center; background: rgba(255,255,255,.07); border: .08rem solid rgba(199,210,254,.3); border-radius: .7rem; padding: .3rem; color: #fde68a; min-height: 0; } .g3 .gl { height: 100%; max-width: 100%; aspect-ratio: 1; } .g3 b, .g3 span { width: 100%; text-align: center; line-height: 1.25; } .g3 b { font-size: 1.05rem; color: #fff; } .g3 span { font-size: .92rem; color: #c7d2fe; font-weight: 700; }
+  .gsafe { font-size: .92rem; font-weight: 700; text-align: center; color: #bbf7d0; line-height: 1.3; --ico-fill: rgba(134,239,172,.3); } .gcard .main { justify-self: center; min-width: 12rem; font-size: 1.05rem; }
+  @media (max-aspect-ratio: 13/10), (max-width: 600px) { .lab { grid-template: "view" minmax(0, 1fr) "side" 16rem "msg" 3.6rem / minmax(0, 1fr); } .side { grid-template: minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr); } .side > .card { padding: .4rem; gap: .3rem; } .a { grid-template-rows: minmax(2.2rem, auto) 2.1rem auto minmax(0, 1fr); } .b { grid-template-rows: auto minmax(0, 1fr) 2.6rem; } .row { gap: .25rem; } .row .opt { padding: .1rem; } .find { grid-template-rows: minmax(0, 1fr) auto; padding: .2rem 0; } .find span { letter-spacing: -.03em; } #safe { grid-auto-rows: auto; gap: .2rem; } .chk { font-size: .88rem; gap: .25rem; padding: 0 .25rem; } #guide { position: fixed; z-index: 5; } .gcard { padding: .4rem .8rem; grid-template-rows: 2rem 1.4rem minmax(0, 1fr) auto 2.4rem; gap: .15rem; } .gcard h2 { font-size: 1.25rem; line-height: 2rem; } }
+  @media (max-aspect-ratio: 4/5) { .lab { grid-template: "view" minmax(0, 1fr) "side" 27.5rem "msg" 4rem / minmax(0, 1fr); } .side { grid-template: 13.4rem minmax(0, 1fr) / minmax(0, 1fr); } .chk { font-size: .98rem; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ico-pause4" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75"/></symbol>
+<symbol id="ico-sun4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4" fill="#FFD66B" stroke="currentColor" stroke-width="1.75"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+<symbol id="ico-moon4" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z" fill="#C7D2FE" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M17 4.2v3M15.5 5.7h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="ico-star4" viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7-5.1-2.8-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<main class="lab" id="lab">
+<section class="view"><canvas id="sky" role="img" data-aria="viewA"></canvas><div class="clock" id="clock"></div>
+  <button type="button" class="turn" id="left" data-aria="leftA"><svg class="ico" aria-hidden="true"><use href="#ico-arrow-next"></use></svg></button><button type="button" class="turn" id="right" data-aria="rightA"><svg class="ico" aria-hidden="true"><use href="#ico-arrow-next"></use></svg></button>
+  <div id="guide" hidden></div></section>
+<section class="side"><div class="card a"><div class="row" id="seas"></div><div class="row" id="times"></div><h3 data-i="findT"></h3><div id="finds"></div></div>
+  <div class="card b"><h3 data-i="safeT"></h3><div id="safe"></div><button type="button" class="main" id="make"><svg class="ico" aria-hidden="true"><use href="#ico-pin"></use></svg><span data-i="make"></span></button></div></section>
+<p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+/* ---------- 11개 언어 + 쉬운 한국어 ---------- */
+const I18N = {
+  ko: {
+    dirs: ["북","북동","동","남동","남","남서","서","북서"],
+    seasons: ["봄","여름","가을","겨울"],
+    names: ["사자자리","처녀자리","목동자리","백조자리","거문고자리","독수리자리","페가수스자리","물고기자리","안드로메다자리","오리온자리","쌍둥이자리","큰개자리"],
+    title: "계절별 밤하늘 관측 가이드 만들기",
+    viewA: "고른 계절과 시각의 밤하늘. 끌면 둘러보고, 별자리를 누르면 찾아요.",
+    leftA: "왼쪽 하늘 보기",
+    rightA: "오른쪽 하늘 보기",
+    findT: "찾을 별자리 (누르면 힌트)",
+    safeT: "관측 안전 수칙 확인",
+    safe: ["꼭 어른과 함께 가요.","따뜻한 옷을 입고 날씨를 확인해요.","찻길·물가를 피하고 발밑을 살펴요.","손전등은 붉은빛으로 약하게 켜요."],
+    make: "가이드 카드 완성",
+    card: "나의 천체 관측 가이드",
+    again: "다른 계절도 만들기",
+    height: "높이 {n}°",
+    safeOk: "안전 수칙 4가지 확인 완료",
+    first: "계절과 시각을 고르고, 밤하늘에서 별자리 3개를 눌러 찾아보세요!",
+    found: "찾았어요! {n}: {d}, 높이 약 {h}°",
+    hint: "힌트! {n}: {d} 방향, 높이 약 {h}°를 보세요.",
+    miss: "여기는 찾는 별자리가 아니에요. 아래 모양 그림과 밝은 별을 비교해 보세요.",
+    need: "별자리 {a}/3 · 안전 수칙 {b}/4 — 모두 채우면 카드를 만들 수 있어요.",
+    ready: "준비 끝! 이제 가이드 카드를 완성해 보세요.",
+    done: "멋진 관측 가이드가 완성됐어요! 시각이 지나면 별자리는 서쪽으로 옮겨 가 보여요.",
+    zenith: "머리 위"
+  },
+  "ko-easy": {
+    dirs: ["북","북동","동","남동","남","남서","서","북서"],
+    seasons: ["봄","여름","가을","겨울"],
+    names: ["사자자리","처녀자리","목동자리","백조자리","거문고자리","독수리자리","페가수스자리","물고기자리","안드로메다자리","오리온자리","쌍둥이자리","큰개자리"],
+    title: "계절별 별 보기 안내 카드 만들기",
+    viewA: "고른 계절과 시각의 밤하늘. 끌어서 둘러보고, 별자리를 눌러서 찾아요.",
+    leftA: "왼쪽 하늘 보기",
+    rightA: "오른쪽 하늘 보기",
+    findT: "찾을 별자리 (누르면 힌트)",
+    safeT: "안전 약속 확인",
+    safe: ["꼭 어른과 같이 가요.","옷을 따뜻하게 입고 날씨를 봐요.","찻길과 물가는 피해요. 발밑을 봐요.","손전등은 붉은빛으로 약하게 켜요."],
+    make: "안내 카드 만들기",
+    card: "나의 별 보기 안내 카드",
+    again: "다른 계절도 만들기",
+    height: "높이 {n}°",
+    safeOk: "안전 약속 4가지를 확인했어요",
+    first: "계절과 시각을 골라요. 밤하늘에서 별자리 3개를 찾아 눌러 보세요!",
+    found: "찾았어요! {n}: {d}, 높이 약 {h}°",
+    hint: "힌트! {n}: {d}쪽, 높이 약 {h}°를 보세요.",
+    miss: "찾는 별자리가 아니에요. 아래 그림과 밝은 별을 비교해 보세요.",
+    need: "별자리 {a}/3 · 안전 약속 {b}/4 — 다 채우면 카드를 만들 수 있어요.",
+    ready: "다 됐어요! 이제 안내 카드를 만들어 보세요.",
+    done: "안내 카드를 다 만들었어요! 시간이 지나면 별자리는 서쪽으로 가는 것처럼 보여요.",
+    zenith: "머리 위"
+  },
+  en: {
+    dirs: ["North","NE","East","SE","South","SW","West","NW"],
+    seasons: ["Spring","Summer","Autumn","Winter"],
+    names: ["Leo","Virgo","Boötes","Cygnus","Lyra","Aquila","Pegasus","Pisces","Andromeda","Orion","Gemini","Canis Major"],
+    title: "Make a Seasonal Stargazing Guide",
+    viewA: "Night sky for your season and time. Drag to look around, tap a constellation to find it.",
+    leftA: "Look left",
+    rightA: "Look right",
+    findT: "Find these (tap for a hint)",
+    safeT: "Safety checklist",
+    safe: ["Always go with an adult.","Dress warmly and check the weather.","Avoid roads and water. Watch your step.","Use a dim red flashlight."],
+    make: "Make my guide card",
+    card: "My Stargazing Guide",
+    again: "Try another season",
+    height: "Height {n}°",
+    safeOk: "All 4 safety rules checked",
+    first: "Pick a season and time, then tap 3 constellations in the sky!",
+    found: "Found it! {n}: {d}, about {h}° high",
+    hint: "Hint! {n}: look {d}, about {h}° high.",
+    miss: "Not here. Compare the bright stars with the shape pictures.",
+    need: "Constellations {a}/3 · Safety {b}/4 — complete both to make the card.",
+    ready: "All set! Now make your guide card.",
+    done: "Your guide is ready! As time passes, the constellations seem to shift west.",
+    zenith: "overhead"
+  },
+  zh: {
+    dirs: ["北","东北","东","东南","南","西南","西","西北"],
+    seasons: ["春","夏","秋","冬"],
+    names: ["狮子座","室女座","牧夫座","天鹅座","天琴座","天鹰座","飞马座","双鱼座","仙女座","猎户座","双子座","大犬座"],
+    title: "制作四季观星指南",
+    viewA: "所选季节和时刻的夜空。拖动可环视，点击星座即可找到。",
+    leftA: "向左看",
+    rightA: "向右看",
+    findT: "要找的星座（点击看提示）",
+    safeT: "观测安全检查",
+    safe: ["一定要和大人一起去。","穿暖和，并查看天气。","避开马路和水边，注意脚下。","手电筒用微弱的红光。"],
+    make: "完成指南卡",
+    card: "我的观星指南",
+    again: "再做一个季节",
+    height: "高度 {n}°",
+    safeOk: "4条安全守则已确认",
+    first: "选择季节和时刻，在夜空中点出3个星座！",
+    found: "找到了！{n}：{d}，高度约{h}°",
+    hint: "提示！{n}：看{d}方，高度约{h}°。",
+    miss: "这里不是要找的星座。把亮星和形状图比一比。",
+    need: "星座 {a}/3 · 安全 {b}/4 — 全部完成就能制作卡片。",
+    ready: "准备好了！现在完成指南卡吧。",
+    done: "观星指南完成了！随着时间过去，星座看起来会向西移动。",
+    zenith: "头顶"
+  },
+  vi: {
+    dirs: ["Bắc","Đông Bắc","Đông","Đông Nam","Nam","Tây Nam","Tây","Tây Bắc"],
+    seasons: ["Xuân","Hạ","Thu","Đông"],
+    names: ["Sư Tử","Xử Nữ","Mục Phu","Thiên Nga","Thiên Cầm","Thiên Ưng","Phi Mã","Song Ngư","Tiên Nữ","Lạp Hộ","Song Tử","Đại Khuyển"],
+    title: "Làm cẩm nang ngắm sao theo mùa",
+    viewA: "Bầu trời đêm theo mùa và giờ đã chọn. Kéo để nhìn quanh, chạm vào chòm sao để tìm.",
+    leftA: "Nhìn sang trái",
+    rightA: "Nhìn sang phải",
+    findT: "Chòm sao cần tìm (chạm để xem gợi ý)",
+    safeT: "Kiểm tra an toàn",
+    safe: ["Luôn đi cùng người lớn.","Mặc ấm và xem thời tiết.","Tránh đường xe và bờ nước, nhìn bước chân.","Dùng đèn pin đỏ, ánh sáng yếu."],
+    make: "Hoàn thành thẻ",
+    card: "Cẩm nang ngắm sao của tôi",
+    again: "Làm mùa khác",
+    height: "Độ cao {n}°",
+    safeOk: "Đã kiểm tra 4 quy tắc an toàn",
+    first: "Chọn mùa và giờ, rồi chạm để tìm 3 chòm sao!",
+    found: "Tìm thấy rồi! {n}: {d}, cao khoảng {h}°",
+    hint: "Gợi ý! {n}: nhìn hướng {d}, cao khoảng {h}°.",
+    miss: "Không phải ở đây. Hãy so các sao sáng với hình mẫu.",
+    need: "Chòm sao {a}/3 · An toàn {b}/4 — hoàn thành hết để làm thẻ.",
+    ready: "Xong rồi! Hãy hoàn thành thẻ của bạn.",
+    done: "Cẩm nang đã xong! Theo thời gian, chòm sao có vẻ dịch về phía Tây.",
+    zenith: "trên đỉnh đầu"
+  },
+  ja: {
+    dirs: ["北","北東","東","南東","南","南西","西","北西"],
+    seasons: ["春","夏","秋","冬"],
+    names: ["しし座","おとめ座","うしかい座","はくちょう座","こと座","わし座","ペガスス座","うお座","アンドロメダ座","オリオン座","ふたご座","おおいぬ座"],
+    title: "季節の星空観測ガイドづくり",
+    viewA: "選んだ季節と時刻の夜空。ドラッグで見回し、星座を押して見つけます。",
+    leftA: "左を見る",
+    rightA: "右を見る",
+    findT: "さがす星座（押すとヒント）",
+    safeT: "観測の安全チェック",
+    safe: ["かならず大人といっしょに行く。","暖かい服を着て、天気を確かめる。","車道や水辺をさけ、足もとに注意する。","ライトは弱い赤い光にする。"],
+    make: "ガイドカード完成",
+    card: "わたしの星空観測ガイド",
+    again: "別の季節もつくる",
+    height: "高さ {n}°",
+    safeOk: "安全のきまり4つを確認ずみ",
+    first: "季節と時刻を選び、夜空で3つの星座を押してさがそう！",
+    found: "見つけたよ！{n}：{d}、高さ約{h}°",
+    hint: "ヒント！{n}：{d}の方向、高さ約{h}°を見よう。",
+    miss: "ここではないよ。明るい星と形の絵をくらべてみよう。",
+    need: "星座 {a}/3 · 安全 {b}/4 — すべてそろうとカードが作れるよ。",
+    ready: "準備OK！ガイドカードを完成させよう。",
+    done: "すてきなガイドが完成！時間がたつと、星座は西へ動いて見えるよ。",
+    zenith: "頭の真上"
+  },
+  ru: {
+    dirs: ["Север","СВ","Восток","ЮВ","Юг","ЮЗ","Запад","СЗ"],
+    seasons: ["Весна","Лето","Осень","Зима"],
+    names: ["Лев","Дева","Волопас","Лебедь","Лира","Орёл","Пегас","Рыбы","Андромеда","Орион","Близнецы","Большой Пёс"],
+    title: "Создай гид по звёздному небу",
+    viewA: "Ночное небо в выбранный сезон и час. Потяни, чтобы осмотреться; нажми на созвездие.",
+    leftA: "Смотреть влево",
+    rightA: "Смотреть вправо",
+    findT: "Найди созвездия (нажми — подсказка)",
+    safeT: "Правила безопасности",
+    safe: ["Иди только со взрослым.","Оденься тепло и узнай погоду.","Держись дальше от дорог и воды, смотри под ноги.","Включай слабый красный фонарик."],
+    make: "Создать карточку",
+    card: "Мой гид по звёздам",
+    again: "Другой сезон",
+    height: "Высота {n}°",
+    safeOk: "4 правила безопасности проверены",
+    first: "Выбери сезон и время, затем найди и нажми 3 созвездия!",
+    found: "Найдено! {n}: {d}, высота около {h}°",
+    hint: "Подсказка! {n}: направление — {d}, высота около {h}°.",
+    miss: "Не здесь. Сравни яркие звёзды с рисунками.",
+    need: "Созвездия {a}/3 · Безопасность {b}/4 — выполни всё, чтобы создать карточку.",
+    ready: "Всё готово! Теперь создай карточку.",
+    done: "Гид готов! Со временем созвездия видимо смещаются к западу.",
+    zenith: "над головой"
+  },
+  th: {
+    dirs: ["เหนือ","ตะวันออกเฉียงเหนือ","ตะวันออก","ตะวันออกเฉียงใต้","ใต้","ตะวันตกเฉียงใต้","ตะวันตก","ตะวันตกเฉียงเหนือ"],
+    seasons: ["ใบไม้ผลิ","ร้อน","ใบไม้ร่วง","หนาว"],
+    names: ["สิงโต","หญิงสาว","คนเลี้ยงสัตว์","หงส์","พิณ","นกอินทรี","ม้าบิน","ปลาคู่","แอนดรอเมดา","นายพราน","คนคู่","สุนัขใหญ่"],
+    title: "ทำคู่มือดูดาวตามฤดู",
+    viewA: "ท้องฟ้าตามฤดูและเวลาที่เลือก ลากเพื่อมองรอบ แตะกลุ่มดาวเพื่อค้นหา",
+    leftA: "มองไปทางซ้าย",
+    rightA: "มองไปทางขวา",
+    findT: "กลุ่มดาวที่ต้องหา (แตะดูคำใบ้)",
+    safeT: "ตรวจความปลอดภัย",
+    safe: ["ไปกับผู้ใหญ่เสมอ","ใส่เสื้อผ้าอุ่นและเช็กอากาศ","เลี่ยงถนนและริมน้ำ ระวังทางเดิน","ใช้ไฟฉายสีแดงแสงอ่อน"],
+    make: "ทำการ์ดคู่มือ",
+    card: "คู่มือดูดาวของฉัน",
+    again: "ทำฤดูอื่นต่อ",
+    height: "สูง {n}°",
+    safeOk: "ตรวจกฎความปลอดภัยครบ 4 ข้อ",
+    first: "เลือกฤดูและเวลา แล้วแตะหากลุ่มดาว 3 กลุ่ม!",
+    found: "เจอแล้ว! {n}: {d} สูงราว {h}°",
+    hint: "คำใบ้! {n}: มองทิศ{d} สูงราว {h}°",
+    miss: "ไม่ใช่ตรงนี้ ลองเทียบดาวสว่างกับรูปตัวอย่าง",
+    need: "กลุ่มดาว {a}/3 · ความปลอดภัย {b}/4 — ทำครบแล้วสร้างการ์ดได้",
+    ready: "พร้อมแล้ว! มาทำการ์ดคู่มือกัน",
+    done: "คู่มือเสร็จแล้ว! เมื่อเวลาผ่านไป กลุ่มดาวจะดูเหมือนเลื่อนไปทางตะวันตก",
+    zenith: "เหนือศีรษะ"
+  },
+  tl: {
+    dirs: ["Hilaga","Hilagang-silangan","Silangan","Timog-silangan","Timog","Timog-kanluran","Kanluran","Hilagang-kanluran"],
+    seasons: ["Tagsibol","Tag-init","Taglagas","Taglamig"],
+    names: ["Leo","Virgo","Boötes","Cygnus","Lyra","Aquila","Pegasus","Pisces","Andromeda","Orion","Gemini","Canis Major"],
+    title: "Gumawa ng Gabay sa Pagmamasid ng Bituin",
+    viewA: "Langit sa napiling panahon at oras. I-drag para tumingin sa paligid, pindutin ang konstelasyon.",
+    leftA: "Tumingin sa kaliwa",
+    rightA: "Tumingin sa kanan",
+    findT: "Hanapin ang mga ito (pindutin: hint)",
+    safeT: "Listahan ng kaligtasan",
+    safe: ["Laging sumama sa matanda.","Magsuot ng mainit at tingnan ang panahon.","Umiwas sa kalsada at tubig, mag-ingat sa hakbang.","Gumamit ng mahinang pulang flashlight."],
+    make: "Gawin ang guide card",
+    card: "Aking Gabay sa Bituin",
+    again: "Subukan ang ibang panahon",
+    height: "Taas {n}°",
+    safeOk: "Nasuri ang 4 na tuntunin sa kaligtasan",
+    first: "Pumili ng panahon at oras, saka pindutin ang 3 konstelasyon!",
+    found: "Nahanap! {n}: {d}, mga {h}° ang taas",
+    hint: "Hint! {n}: tumingin sa {d}, mga {h}° ang taas.",
+    miss: "Hindi rito. Ihambing ang maliliwanag na bituin sa mga hugis.",
+    need: "Konstelasyon {a}/3 · Kaligtasan {b}/4 — kumpletuhin para sa card.",
+    ready: "Handa na! Gawin na ang guide card.",
+    done: "Tapos na ang gabay! Habang tumatagal, tila lumilipat pakanluran ang mga konstelasyon.",
+    zenith: "sa itaas ng ulo"
+  },
+  km: {
+    dirs: ["ជើង","ឦសាន","កើត","អាគ្នេយ៍","ត្បូង","និរតី","លិច","ពាយ័ព្យ"],
+    seasons: ["និទាឃរដូវ","រដូវក្តៅ","សរទរដូវ","រដូវរងា"],
+    names: ["សិង្ហ","ស្រីក្រមុំ","អ្នកគង្វាល","ហង្ស","ពិណ","ឥន្ទ្រី","សេះស្លាប","មីន","អង់ដ្រូម៉េដា","អូរីយ៉ុង","កូនភ្លោះ","ឆ្កែធំ"],
+    title: "បង្កើតមគ្គុទ្ទេសក៍មើលផ្កាយ",
+    viewA: "មេឃយប់តាមរដូវ និងម៉ោងដែលជ្រើស។ អូសមើលជុំវិញ ចុចលើតារានិករ។",
+    leftA: "មើលទៅឆ្វេង",
+    rightA: "មើលទៅស្ដាំ",
+    findT: "តារានិករត្រូវរក (ចុចមើលតម្រុយ)",
+    safeT: "បញ្ជីសុវត្ថិភាព",
+    safe: ["ទៅជាមួយមនុស្សធំជានិច្ច។","ស្លៀកពាក់ក្តៅ និងពិនិត្យអាកាសធាតុ។","ជៀសវាងផ្លូវឡាន និងមាត់ទឹក មើលជំហាន។","ប្រើពិលពន្លឺក្រហមខ្សោយ។"],
+    make: "បង្កើតកាត",
+    card: "មគ្គុទ្ទេសក៍មើលផ្កាយរបស់ខ្ញុំ",
+    again: "ធ្វើរដូវផ្សេង",
+    height: "កម្ពស់ {n}°",
+    safeOk: "បានពិនិត្យច្បាប់សុវត្ថិភាព 4",
+    first: "ជ្រើសរដូវ និងម៉ោង រួចចុចរកតារានិករ 3!",
+    found: "រកឃើញ! {n}៖ {d} កម្ពស់ប្រហែល {h}°",
+    hint: "តម្រុយ! {n}៖ មើលទិស{d} កម្ពស់ប្រហែល {h}°។",
+    miss: "មិនមែនទីនេះទេ។ ប្រៀបធៀបផ្កាយភ្លឺនឹងរូបរាង។",
+    need: "តារានិករ {a}/3 · សុវត្ថិភាព {b}/4 — បំពេញទាំងអស់ដើម្បីបង្កើតកាត។",
+    ready: "រួចរាល់! ឥឡូវបង្កើតកាតរបស់អ្នក។",
+    done: "មគ្គុទ្ទេសក៍រួចរាល់! ពេលម៉ោងកន្លងទៅ តារានិករហាក់ដូចជាទៅទិសលិច។",
+    zenith: "លើក្បាល"
+  },
+  mn: {
+    dirs: ["Хойд","Зүүн хойд","Зүүн","Зүүн өмнө","Өмнө","Баруун өмнө","Баруун","Баруун хойд"],
+    seasons: ["Хавар","Зун","Намар","Өвөл"],
+    names: ["Арслан","Охин","Үхэрчин","Хун","Лира","Бүргэд","Пегас","Загас","Андромеда","Орион","Ихэр","Их Нохой"],
+    title: "Улирлын од ажиглах гарын авлага",
+    viewA: "Сонгосон улирал, цагийн шөнийн тэнгэр. Чирж эргэн тойрныг хар, одны ордыг дар.",
+    leftA: "Зүүн тийш харах",
+    rightA: "Баруун тийш харах",
+    findT: "Олох ордууд (дарвал зөвлөгөө)",
+    safeT: "Аюулгүй байдлын дүрэм",
+    safe: ["Заавал том хүнтэй яв.","Дулаан хувцаслаж, цаг агаараа шалга.","Зам, уснаас хол бай, хөл доороо хар.","Улаан бүдэг гэрэлтэй гар чийдэн ашигла."],
+    make: "Карт бүтээх",
+    card: "Миний од ажиглах гарын авлага",
+    again: "Өөр улирал хийх",
+    height: "Өндөр {n}°",
+    safeOk: "Аюулгүй байдлын 4 дүрмийг шалгасан",
+    first: "Улирал, цагаа сонгоод, тэнгэрээс 3 одны орд олж дар!",
+    found: "Оллоо! {n}: {d}, өндөр {h}° орчим",
+    hint: "Зөвлөгөө! {n}: {d} зүг, {h}° орчим өндөрт хар.",
+    miss: "Энд биш. Тод одыг дүрсний зурагтай харьцуул.",
+    need: "Одны орд {a}/3 · Аюулгүй байдал {b}/4 — бүгдийг биелүүлбэл карт хийнэ.",
+    ready: "Бэлэн боллоо! Одоо картаа бүтээ.",
+    done: "Гарын авлага бэлэн! Цаг өнгөрөхөд одны ордууд баруун тийш шилжих мэт харагдана.",
+    zenith: "толгой дээр"
+  },
+  uz: {
+    dirs: ["Shimol","Shimoli-sharq","Sharq","Janubi-sharq","Janub","Janubi-g‘arb","G‘arb","Shimoli-g‘arb"],
+    seasons: ["Bahor","Yoz","Kuz","Qish"],
+    names: ["Arslon","Sunbula","Ho‘kizboqar","Oqqush","Lira","Burgut","Pegas","Hut","Andromeda","Orion","Egizaklar","Katta It"],
+    title: "Fasl bo‘yicha yulduz kuzatish qo‘llanmasi",
+    viewA: "Tanlangan fasl va vaqtdagi tungi osmon. Torting — atrofga qarang, turkumni bosing.",
+    leftA: "Chapga qarash",
+    rightA: "O‘ngga qarash",
+    findT: "Toping (bosing — maslahat)",
+    safeT: "Xavfsizlik qoidalari",
+    safe: ["Albatta kattalar bilan boring.","Issiq kiyining va ob-havoni tekshiring.","Yo‘l va suvdan uzoq turing, oyoq ostiga qarang.","Xira qizil fonar ishlating."],
+    make: "Kartani yaratish",
+    card: "Mening yulduz qo‘llanmam",
+    again: "Boshqa fasl",
+    height: "Balandlik {n}°",
+    safeOk: "4 ta xavfsizlik qoidasi tekshirildi",
+    first: "Fasl va vaqtni tanlang, osmondan 3 ta turkumni topib bosing!",
+    found: "Topildi! {n}: {d}, balandligi taxminan {h}°",
+    hint: "Maslahat! {n}: {d} tomon, taxminan {h}° balandlikka qarang.",
+    miss: "Bu yerda emas. Yorqin yulduzlarni shakl rasmi bilan solishtiring.",
+    need: "Turkum {a}/3 · Xavfsizlik {b}/4 — hammasi bajarilsa, karta tayyor.",
+    ready: "Tayyor! Endi kartangizni yarating.",
+    done: "Qo‘llanma tayyor! Vaqt o‘tishi bilan turkumlar g‘arbga siljigandek ko‘rinadi.",
+    zenith: "tepada"
+  }
+};
+
+const $ = id => document.getElementById(id);
+const ico = n => '<svg class="ico" aria-hidden="true"><use href="#ico-' + n + '"></use></svg>';
+const cvdSym = s => '<span class="cvd">' + s + ' </span>';
+let lang = 'ko', T = I18N.ko, cvd = false, last = null, playing = false, dirty = true, seen = true, rem = 16;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%, 11px 이상) */
+const MINPX = 11;
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; if (parseFloat(getComputedStyle(e).fontSize) < MINPX) e.style.fontSize = MINPX + 'px'; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e); const r = range.getBoundingClientRect(), box = e.closest('[data-box]') || e;
+      return r.width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1 || r.height - parseFloat(c.fontSize) * .5 > e.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = Math.max(base[i] * k * root, MINPX) + 'px'; });
+  }
+}
+
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = 'bulb') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = ico(icon) + '<span>' + text() + '</span>'; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mod = (v, n) => ((v % n) + n) % n;
+const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = (a, b, p) => a + (b - a) * p;
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;   // 씨앗이 같으면 늘 같은 무늬
+const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const hhmm = h => { const m = Math.round(mod(h, 24) * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const put = (id, s) => { const e = $(id); if (e && e.textContent !== s) e.textContent = s; };
+const rgba = (c, a = 1) => 'rgba(' + c.map((v, i) => i < 3 ? Math.round(v) : v).join(',') + ',' + a + ')';
+/* 캔버스를 화면 크기에 맞춘다 */
+function cv(id) {
+  const c = $(id), w = c.clientWidth, h = c.clientHeight, d = clamp(devicePixelRatio || 1, 1, 2);
+  if (!w || !h) return null;
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; return { x, w, h, d };
+}
+const pic = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
+const blob = c => pic(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, rgba(c, 1)); g.addColorStop(.25, rgba(c, .5)); g.addColorStop(.6, rgba(c, .12)); g.addColorStop(1, rgba(c, 0)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+const GLOW = { b: blob([165, 195, 255]), w: blob([255, 255, 255]), o: blob([255, 190, 130]), m: blob([150, 160, 225]), y: blob([255, 214, 130]) };
+const dab = (x, img, px, py, r, a = 1) => { x.globalAlpha = a; x.drawImage(img, px - r, py - r, r * 2, r * 2); x.globalAlpha = 1; };
+/* 글자 표지: 화면 밖으로 나가지 않게 안쪽으로 당긴다 */
+function tag(c, s, px, py, o = {}) {
+  const x = c.x, z = Math.max(MINPX, (o.size || 1) * rem); x.font = (o.weight || 700) + ' ' + z + 'px ' + getComputedStyle(document.body).fontFamily; x.textBaseline = 'middle';
+  const max = o.max || c.w - 12; let w = x.measureText(s).width, q = 1; if (w > max) { q = Math.max(MINPX / z, max / w); w *= q; x.font = x.font.replace(/[\d.]+px/, z * q + 'px'); }
+  const pw = w + z * (o.bg ? 1 : .2), ph = z * 1.6; px = clamp(px, pw / 2 + 4, c.w - pw / 2 - 4); py = clamp(py, ph / 2 + 3, c.h - ph / 2 - 3);
+  if (o.bg) { x.fillStyle = o.bg; x.beginPath(); x.roundRect(px - pw / 2, py - ph / 2, pw, ph, ph / 2); x.fill(); if (o.line) { x.strokeStyle = o.line; x.lineWidth = 1.4; x.stroke(); } }
+  else { x.lineWidth = z * .22; x.lineJoin = 'round'; x.strokeStyle = o.halo || 'rgba(5,8,30,.75)'; x.textAlign = 'center'; x.strokeText(s, px, py); }
+  x.fillStyle = o.color || '#fff'; x.textAlign = 'center'; x.fillText(s, px, py + z * .04); return [px, py, pw, ph];
+}
+function arrow(x, pts, col, w, head = 3.2) {   // 점들을 잇는 굽은 화살표
+  x.strokeStyle = x.fillStyle = col; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke();
+  const a = pts[pts.length - 1], b = pts[pts.length - 2], t = Math.atan2(a[1] - b[1], a[0] - b[0]), r = w * head;
+  x.beginPath(); x.moveTo(a[0] + Math.cos(t) * r, a[1] + Math.sin(t) * r); x.lineTo(a[0] + Math.cos(t + 2.3) * r, a[1] + Math.sin(t + 2.3) * r); x.lineTo(a[0] + Math.cos(t - 2.3) * r, a[1] + Math.sin(t - 2.3) * r); x.fill();
+}
+const arc = (cx, cy, rx, ry, a, b, n = 28) => Array.from({ length: n + 1 }, (_, i) => { const t = (a + (b - a) * i / n) * R; return [cx + Math.cos(t) * rx, cy - Math.sin(t) * ry]; });
+/* 빛나는 태양: 표면 무늬 + 코로나 */
+const SUNPIC = pic(320, 320, x => {
+  const g = x.createRadialGradient(130, 120, 10, 160, 160, 158); g.addColorStop(0, '#fffdf0'); g.addColorStop(.35, '#ffe98f'); g.addColorStop(.72, '#ffb82e'); g.addColorStop(.93, '#f27a12'); g.addColorStop(1, '#d9560a');
+  x.beginPath(); x.arc(160, 160, 158, 0, 7); x.clip(); x.fillStyle = g; x.fillRect(0, 0, 320, 320); const r = rnd(77);
+  for (let i = 0; i < 1500; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 156; x.fillStyle = r() < .5 ? 'rgba(255,250,200,.16)' : 'rgba(205,80,0,.13)'; x.beginPath(); x.ellipse(160 + Math.cos(a) * d, 160 + Math.sin(a) * d, 2 + r() * 7, 1 + r() * 4, a, 0, 7); x.fill(); }
+});
+function drawSun(c, px, py, r, t, k = 1) {
+  const x = c.x; x.save(); x.globalCompositeOperation = 'lighter';
+  for (const [m, a] of [[5.2, .3], [3, .5], [1.75, .85]]) { const g = x.createRadialGradient(px, py, r * .5, px, py, r * m); g.addColorStop(0, 'rgba(255,190,80,' + a * k + ')'); g.addColorStop(.4, 'rgba(255,140,40,' + a * .3 * k + ')'); g.addColorStop(1, 'rgba(255,110,20,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r * m, 0, 7); x.fill(); }
+  x.translate(px, py); const n = rnd(9);
+  for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283 + t * .02, l = r * (1.28 + n() * .75 + (calm ? 0 : Math.sin(t * (.5 + n()) + i) * .1)), w = .035 + n() * .05; x.fillStyle = 'rgba(255,205,110,' + (.07 + n() * .1) * k + ')'; x.beginPath(); x.moveTo(Math.cos(a - w) * r * .95, Math.sin(a - w) * r * .95); x.lineTo(Math.cos(a) * l, Math.sin(a) * l); x.lineTo(Math.cos(a + w) * r * .95, Math.sin(a + w) * r * .95); x.fill(); }
+  x.restore(); x.drawImage(SUNPIC, px - r, py - r, r * 2, r * 2);
+}
+/* 우주 배경: 별과 은하수 (크기가 바뀔 때만 다시 그린다) */
+const spaces = {};
+function space(c, id, seed = 5) {
+  const key = c.w + 'x' + c.h + '@' + c.d; let s = spaces[id];
+  if (!s || s.key !== key) {
+    s = spaces[id] = { key, tw: [] }; const n = rnd(seed), m = Math.max(c.w, c.h);
+    s.img = pic(Math.round(c.w * c.d), Math.round(c.h * c.d), x => {
+      x.scale(c.d, c.d); const g = x.createLinearGradient(0, 0, c.w * .4, c.h); g.addColorStop(0, '#0b1036'); g.addColorStop(.5, '#070a24'); g.addColorStop(1, '#120d38'); x.fillStyle = g; x.fillRect(0, 0, c.w, c.h);
+      x.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 170; i++) { const p = n() * 1.3 - .15, o = (n() + n() + n() - 1.5) * .2; dab(x, n() < .25 ? GLOW.o : n() < .5 ? GLOW.m : GLOW.b, p * c.w, c.h * (.92 - p * .85 + o), m * (.03 + n() * .09), .035 + n() * .05); }
+      for (let i = 0; i < c.w * c.h / 480; i++) { const band = n() < .5, p = n(), py = band ? c.h * (.92 - p * .85 + (n() + n() - 1) * .22) : n() * c.h; x.fillStyle = ['#fff', '#cfdcff', '#ffe6c8'][Math.floor(n() * 3)]; x.globalAlpha = .2 + n() * .65; x.beginPath(); x.arc(p * c.w, py, .3 + n() * n() * .95, 0, 7); x.fill(); }
+      x.globalAlpha = 1;
+    });
+    for (let i = 0; i < 34; i++) s.tw.push([n() * c.w, n() * c.h, 1 + n() * 1.4, n() * 6, .6 + n() * 2]);
+  }
+  c.x.drawImage(s.img, 0, 0, c.w, c.h); return s;
+}
+function twinkle(c, s, t) { for (const [px, py, r, f, w] of s.tw) { const a = calm ? .7 : .55 + .45 * Math.sin(t * w + f); dab(c.x, GLOW.b, px, py, r * 4, a * .6); c.x.globalAlpha = a; c.x.fillStyle = '#fff'; c.x.beginPath(); c.x.arc(px, py, r * .6, 0, 7); c.x.fill(); } c.x.globalAlpha = 1; }
+/* 부드럽게 값 옮기기: 새로 부르면 앞의 움직임은 끝난다 */
+let gliding = 0;
+function glide(from, to, ms, f, end) {
+  const my = ++gliding; if (calm) { f(to); dirty = true; end && end(); return; }
+  const t0 = performance.now(); (function go() { if (my !== gliding) return; const p = clamp((performance.now() - t0) / ms, 0, 1); f(mix(from, to, p * p * (3 - 2 * p))); dirty = true; p < 1 ? requestAnimationFrame(go) : end && end(); })();
+}
+function setPlay(on) { playing = on; gliding++; const b = $('play'); if (b) { b.innerHTML = ico(on ? 'pause4' : 'play-film') + '<span>' + T[on ? 'pause' : 'play'] + '</span>'; b.setAttribute('aria-pressed', on); fit('#play'); } dirty = true; }
+/* 끌기: 누른 자리와 움직인 거리를 알려 준다 */
+function drag(id, f, up) {
+  const c = $(id); let was = null, moved = 0;
+  const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.clientWidth / r.width, (e.clientY - r.top) * c.clientHeight / r.height]; };
+  c.addEventListener('pointerdown', e => { was = at(e); moved = 0; try { c.setPointerCapture(e.pointerId); } catch {} });
+  c.addEventListener('pointermove', e => { if (!was) return; const p = at(e); moved += Math.hypot(p[0] - was[0], p[1] - was[1]); if (moved > 4) f(p, was); was = p; });
+  c.addEventListener('pointerup', e => { if (was && moved <= 4 && up) up(at(e)); was = null; }); c.addEventListener('pointercancel', () => { was = null; });
+}
+/* ---------- 부모 책과 언어·색약 모드 동기화 + 그리기 반복 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { rem = parseFloat(getComputedStyle(document.documentElement).fontSize); render(); if ($('play')) setPlayLabel(); if (last) say(...last); refit(); dirty = true; }
+function setPlayLabel() { const b = $('play'); b.innerHTML = ico(playing ? 'pause4' : 'play-film') + '<span>' + T[playing ? 'pause' : 'play'] + '</span>'; }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) l = 'ko';   // 모르는 언어가 오면 한국어로 보여 준다
+  lang = l; T = I18N[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+function boot() {
+  applyLang('ko'); let was = performance.now(), drawn = 0;
+  new ResizeObserver(refresh).observe(document.documentElement); document.fonts.addEventListener('loadingdone', () => { refit(); dirty = true; });
+  new IntersectionObserver(a => { seen = a[a.length - 1].isIntersecting; dirty = true; }).observe($('lab'));   // 책장이 덮여 안 보이면 쉰다
+  (function tick(now) {
+    requestAnimationFrame(tick); const dt = clamp((now - was) / 1000, 0, .06); was = now; if (!seen || !innerWidth) return;
+    if (playing) { step(dt); dirty = true; }
+    if (dirty || (!calm && now - drawn > 90)) { dirty = false; drawn = now; draw(now / 1000); }
+  })(was);
+  if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+}
+
+/* ---------- 하늘: 실제 별 좌표(적경·적위)를 서울 위도 37.5°에서 본 방위·고도로 바꾼다 ---------- */
+const LAT = 37.5 * R, SL = Math.sin(LAT), CL = Math.cos(LAT);
+const CON = {
+  leo: { s: [[10.14,11.97,1.4,'b'],[10.12,16.76,3.5],[10.33,19.84,2,'o'],[10.28,23.42,3.4],[9.88,26,3.9],[9.76,23.77,3],[11.24,20.52,2.6],[11.24,15.43,3.3],[11.82,14.57,2.1]], l: '0-1-2-3-4-5 2-6-8-7-0 6-7' },
+  vir: { s: [[13.42,-11.16,1,'b'],[12.69,-1.45,2.7],[12.33,-.67,3.9],[11.84,1.76,3.6],[12.93,3.4,3.4],[13.04,10.96,2.8],[13.58,-.6,3.4],[13.17,-5.54,4.2],[14.03,1.54,4.2],[14.77,1.89,3.7],[14.27,-6,4],[14.72,-5.66,3.9]], l: '3-2-1-4-5 1-7-0-10-11 4-6-8-9' },
+  boo: { s: [[14.26,19.18,-.05,'o'],[14.75,27.07,2.4,'o'],[15.26,33.31,3.5],[15.03,40.39,3.5],[14.53,38.31,3],[14.53,30.37,3.6],[13.91,18.4,2.7],[14.69,13.73,3.8]], l: '0-1-2-3-4-5-0-6 0-7' },
+  cyg: { s: [[20.69,45.28,1.25],[20.37,40.26,2.2],[20.77,33.97,2.5],[19.75,45.13,2.9],[19.51,27.96,3.1,'o'],[19.94,35.08,3.9],[21.22,30.23,3.2],[19.5,51.73,3.8]], l: '0-1-5-4 1-2-6 1-3-7' },
+  lyr: { s: [[18.62,38.78,0,'b'],[18.74,39.67,4.2],[18.75,37.6,4.1],[18.91,36.9,4.2],[18.98,32.69,3.2],[18.83,33.36,3.5]], l: '0-1-2-0 2-3-4-5-2' },
+  aql: { s: [[19.85,8.87,.8],[19.77,10.61,2.7,'o'],[19.92,6.41,3.7],[19.42,3.11,3.4],[19.09,13.86,3],[19.1,-4.88,3.4],[20.19,-.82,3.2],[19.87,1,3.9]], l: '4-1-0-2-7-6 0-3-5' },
+  peg: { s: [[23.08,15.21,2.5],[23.06,28.08,2.4,'o'],[.22,15.18,2.8],[.14,29.09,2.1],[22.69,10.83,3.4],[22.17,6.2,3.5],[21.74,9.87,2.4,'o'],[22.72,30.22,2.9],[22.83,24.6,3.5],[22.12,25.35,3.8]], l: '0-1-3-2-0-4-5-6 1-7 1-8-9' },
+  and: { s: [[.14,29.09,2.1],[.66,30.86,3.3],[1.16,35.62,2.1,'o'],[2.06,42.33,2.2,'o'],[.95,38.5,3.9],[.83,41.08,4.2]], l: '0-1-2-3 2-4-5' },
+  psc: { s: [[2.03,2.76,3.8],[1.76,9.16,4.1],[1.52,15.35,3.6],[1.23,24.58,4.3],[1.32,27.26,4.3],[1.19,30.09,4.3],[1.69,5.49,4.2],[1.05,7.89,4.1],[.81,7.59,4.2],[23.99,6.86,4],[23.67,5.63,4],[23.47,6.38,4.1],[23.29,3.28,3.7],[23.45,1.26,4.4],[23.7,1.78,4.3]], l: '0-1-2-3-4-5-3 0-6-7-8-9-10-11-12-13-14-10' },
+  ori: { s: [[5.92,7.41,.5,'o'],[5.24,-8.2,.1,'b'],[5.42,6.35,1.6,'b'],[5.53,-.3,2.2,'b'],[5.6,-1.2,1.7,'b'],[5.68,-1.94,1.8,'b'],[5.8,-9.67,2.1,'b'],[5.59,9.93,3.4]], l: '0-7-2-3-4-5-0 5-6-1-3' },
+  gem: { s: [[7.58,31.89,1.6],[7.76,28.03,1.1,'o'],[6.63,16.4,1.9],[7.34,21.98,3.5],[6.73,25.13,3],[6.38,22.51,2.9,'o'],[6.25,22.51,3.3],[7.07,20.57,3.9],[7.19,30.25,4.1]], l: '1-0-8-4-5-6 1-3-7-2' },
+  cma: { s: [[6.75,-16.72,-1.46,'b'],[6.38,-17.96,2,'b'],[7.14,-26.39,1.8],[6.98,-28.97,1.5,'b'],[7.4,-29.3,2.4],[7.05,-23.83,3],[7.06,-15.63,4.1],[6.94,-17.05,4.2]], l: '1-0-5-2-4 2-3 0-7-6' },
+  uma: { s: [[11.06,61.75,1.8,'o'],[11.03,56.38,2.4],[11.9,53.69,2.4],[12.26,57.03,3.3],[12.9,55.96,1.8],[13.4,54.93,2.2],[13.79,49.31,1.9],[8.5,60.72,3.4],[9.85,59.04,3.8],[9.53,63.06,3.7],[9.55,51.68,3.2],[8.99,48.04,3.1],[11.77,47.78,3.7],[11.16,44.5,3],[10.37,41.5,3.1]], l: '0-1-2-3-0 3-4-5-6 0-9-7-8-1 8-10-11 2-12-13-14' },
+  umi: { s: [[2.53,89.26,2],[17.54,86.59,4.2],[16.77,82.04,4.1],[15.73,77.79,4.2],[14.85,74.16,2.1,'o'],[15.35,71.83,3],[16.29,75.76,4.6]], l: '0-1-2-3-4-5-6-3' },
+  cas: { s: [[.15,59.15,2.3],[.68,56.54,2.2],[.95,60.72,2.2],[1.43,60.24,2.7],[1.91,63.67,3.4]], l: '0-1-2-3-4' }
+};
+const uv = (ra, dec) => [Math.cos(dec * R) * Math.cos(ra * 15 * R), Math.cos(dec * R) * Math.sin(ra * 15 * R), Math.sin(dec * R)];
+for (const k in CON) { const q = CON[k]; q.v = q.s.map(s => uv(s[0], s[1])); q.e = q.l.split(' ').flatMap(p => { const a = p.split('-').map(Number); return a.slice(1).map((b, i) => [a[i], b]); }); const m = q.v.reduce((a, b) => a.map((v, i) => v + b[i]), [0, 0, 0]), n = Math.hypot(...m); q.c = m.map(v => v / n); }
+/* 별시 lst(시)일 때의 [동, 북, 위] */
+const spin = lst => { const c = Math.cos(lst * 15 * R), s = Math.sin(lst * 15 * R); return v => { const a = v[0] * c + v[1] * s, b = v[0] * s - v[1] * c; return [-b, v[2] * CL - a * SL, v[2] * SL + a * CL]; }; };
+const azOf = v => mod(Math.atan2(v[0], v[1]) / R, 360), altOf = v => Math.asin(clamp(v[2], -1, 1)) / R, dirOf = v => T.dirs[Math.round(azOf(v) / 45) % 8];
+/* 지평선이 곧게 펴지는 입체 투영: az 방향을 바라본다 */
+const lens = (az, k, cx, hy) => { const s = Math.sin(az * R), c = Math.cos(az * R); return v => { const z = v[0] * s + v[1] * c, q = 2 / (1 + z); return z < -.55 ? null : [cx + k * q * (v[0] * c - v[1] * s), hy - k * q * v[2], q]; }; };
+const FAINT = (() => { const n = rnd(31), a = []; for (let i = 0; i < 1500; i++) { const z = n() * 2 - 1, t = n() * 6.283, q = Math.sqrt(1 - z * z); a.push([q * Math.cos(t), q * Math.sin(t), z,   .6 + n() ** 3 * 1.4, n() * 6.3, n()]); } return a; })();
+const MILKY = (() => { const n = rnd(12), a = [], sg = Math.sin(27.13 * R), cg = Math.cos(27.13 * R);
+  const gal = (l, b) => { const d = (122.93 - l) * R, cb = Math.cos(b * R), sb = Math.sin(b * R), z = sg * sb + cg * cb * Math.cos(d), y = cb * Math.sin(d), x = cg * sb - sg * cb * Math.cos(d), t = 192.86 * R; return [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t), z]; };
+  for (let i = 0; i < 420; i++) { const l = n() * 360, near = .45 + .55 * Math.cos(l * R / 2) ** 2, b = (n() + n() + n() - 1.5) * 16; a.push([...gal(l, b), .07 + n() * .16, near * (.05 + n() * .07), n() < .3 ? 'o' : n() < .5 ? 'm' : 'b']); }
+  for (let i = 0; i < 900; i++) FAINT.push([...gal(n() * 360, (n() + n() + n() - 1.5) * 15), .3 + n() * .45, n() * 6.3, n()]);
+  return a; })();
+const HUES = [[-18, [4,7,24], [10,16,48], [27,36,84]], [-10, [9,14,46], [31,33,88], [94,66,112]], [-4, [22,34,84], [96,78,124], [226,120,92]], [1, [48,86,150], [178,150,166], [255,170,96]], [8, [52,118,196], [142,190,228], [255,226,178]], [22, [34,104,196], [98,170,232], [206,232,250]]];
+const hue = a => { let i = 0; while (i < HUES.length - 2 && a > HUES[i + 1][0]) i++; const p = clamp((a - HUES[i][0]) / (HUES[i + 1][0] - HUES[i][0]), 0, 1); return [1, 2, 3].map(j => HUES[i][j].map((v, q) => mix(v, HUES[i + 1][j][q], p))); };
+const ridge = (az, s, m) => { const a = az * R; return (Math.sin(a * 3 + s) * .5 + Math.sin(a * 7 + s * 2.3) * .3 + Math.sin(a * 13 + s * 1.7) * .17 + Math.sin(a * 29 + s * 3.1) * .1 + Math.sin(a * 61 + s) * .05) * m; };
+const PUFF = pic(300, 110, x => { const n = rnd(8); for (let i = 0; i < 70; i++) { const p = n(), r = 14 + n() * 24 * Math.sin(p * 3.1), px = 40 + p * 220, py = 74 - n() * 38 * Math.sin(p * 3.1), g = x.createRadialGradient(px, py - 4, 0, px, py, r); g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); } });
+/* o: lst 별시, sun [적경, 적위], az 바라보는 방위, k 배율, hy 지평선 높이, cons 별자리, lines 선 보기, hot 강조, names 이름 보기 */
+function drawSky(c, o, t) {
+  const { x, w, h } = c, S = spin(o.lst), P = lens(o.az, o.k, w / 2, o.hy), sv = S(uv(...o.sun)), sa = altOf(sv), [top, mid, low] = hue(sa), day = smooth(-6, 10, sa), dark = 1 - smooth(-13, -4, sa), u = o.k / 260;
+  const g = x.createLinearGradient(0, Math.min(0, o.hy - o.k * 1.5), 0, o.hy); g.addColorStop(0, rgba(top)); g.addColorStop(.6, rgba(mid)); g.addColorStop(1, rgba(low)); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const sp = P(sv);
+  if (sp && sa > -16) { const a = smooth(-16, -2, sa) * (1 - .55 * smooth(5, 30, sa)), r = o.k * 1.7, gg = x.createRadialGradient(sp[0], Math.min(sp[1], o.hy + 10), 0, sp[0], Math.min(sp[1], o.hy + 10), r), warm = 1 - smooth(4, 26, sa), col = [255, mix(246, 150, warm), mix(214, 70, warm)]; gg.addColorStop(0, rgba(col, a * .85)); gg.addColorStop(.35, rgba(col, a * .28)); gg.addColorStop(1, rgba(col, 0)); x.fillStyle = gg; x.fillRect(0, 0, w, h); }
+  if (dark > .01) {
+    x.globalCompositeOperation = 'lighter';
+    for (const m of MILKY) { const v = S(m); if (v[2] < -.05) continue; const p = P(v); if (p && p[0] > -80 && p[0] < w + 80) dab(x, GLOW[m[5]], p[0], p[1], m[3] * o.k * p[2], m[4] * dark * 1.5); }
+    x.globalCompositeOperation = 'source-over';
+    for (const s of FAINT) { const v = S(s); if (v[2] < 0) continue; const p = P(v); if (!p || p[0] < 0 || p[0] > w || p[1] < 0) continue; x.globalAlpha = dark * (.4 + s[5] * .55) * (calm ? 1 : .8 + .2 * Math.sin(t * 2 + s[4])); x.fillStyle = s[5] < .2 ? '#ffe0bd' : s[5] > .7 ? '#c9d8ff' : '#fff'; const r = s[3] * clamp(u * 1.3, .7, 1.5); x.fillRect(p[0] - r / 2, p[1] - r / 2, r, r); }
+    x.globalAlpha = 1;
+  }
+  const spots = {};
+  if (dark > .01) for (const id of o.cons || []) {
+    const q = CON[id], pts = q.v.map(v => P(S(v))), hot = (o.hot || []).includes(id), on = o.lines === true || (o.lines || []).includes(id); if (pts.some(p => !p)) continue;
+    if (on) { x.strokeStyle = hot ? 'rgba(255,214,120,' + .95 * dark + ')' : 'rgba(150,175,255,' + .6 * dark + ')'; x.lineWidth = (hot ? 2.2 : 1.3) * clamp(u, .8, 1.6); x.lineCap = 'round'; if (hot) { x.shadowColor = 'rgba(255,190,80,.9)'; x.shadowBlur = 8; } x.beginPath(); for (const [a, b] of q.e) { const A = pts[a], B = pts[b], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, m = Math.min(4 * u, L * .2) / L; x.moveTo(mix(A[0], B[0], m), mix(A[1], B[1], m)); x.lineTo(mix(B[0], A[0], m), mix(B[1], A[1], m)); } x.stroke(); x.shadowBlur = 0; }
+    pts.forEach((p, i) => { const s = q.s[i], r = Math.max(.7, (4.9 - s[2]) * .62) * clamp(u, .62, 1.5), a = dark * (calm ? 1 : .86 + .14 * Math.sin(t * (1.6 + i % 3 * .7) + i * 2)); dab(x, GLOW[s[3] || 'w'], p[0], p[1], r * (s[2] < 2.2 ? 4.6 : 3.2), a * .85); x.globalAlpha = a; x.fillStyle = '#fff'; x.beginPath(); x.arc(p[0], p[1], r * .62, 0, 7); x.fill(); x.globalAlpha = 1;
+      if (s[2] < 1.3 && !calm) { x.strokeStyle = 'rgba(255,255,255,' + .4 * a + ')'; x.lineWidth = .8; x.beginPath(); x.moveTo(p[0] - r * 3.2, p[1]); x.lineTo(p[0] + r * 3.2, p[1]); x.moveTo(p[0], p[1] - r * 3.2); x.lineTo(p[0], p[1] + r * 3.2); x.stroke(); } });
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), v = S(q.c); spots[id] = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), v, up: pts.filter(p => p[1] < o.hy).length / pts.length };
+  }
+  if (sp && sa > -6 && o.sunR !== 0) { const r = o.k * .062 * clamp(sp[2], 1, 1.5); drawSun(c, sp[0], sp[1], r, t, .55 + .45 * (1 - smooth(6, 30, sa))); }
+  if (day > .05) for (const [az, al, z, a] of [[105, 16, .8, .75], [150, 30, .62, .6], [203, 14, .95, .8], [250, 26, .7, .65], [20, 20, .9, .8], [320, 26, .8, .7], [60, 34, .7, .6]]) { const q = az + (calm ? 0 : t * .12 % 360), p = P([Math.cos(al * R) * Math.sin(q * R), Math.cos(al * R) * Math.cos(q * R), Math.sin(al * R)]); if (p) { x.globalAlpha = a * day; const W = o.k * z * p[2] * .8; x.drawImage(PUFF, p[0] - W / 2, p[1] - W * .18, W, W * .37); x.globalAlpha = 1; } }
+  o.over && o.over(P, S, dark, day);
+  /* 산과 들 */
+  const shade = (n, d, warm) => rgba(n.map((v, i) => mix(v, d[i], day) + (warm ? [38, 12, 0][i] * (1 - Math.abs(clamp(sa / 9, -1, 1))) : 0)));
+  const hill = (s, base, amp, a, b) => { x.beginPath(); let first = true; for (let az = o.az - 122; az <= o.az + 122; az += 1) { const al = Math.max(.1, (base + ridge(az, s, amp)) * (o.hill || 1)) * R, p = P([Math.cos(al) * Math.sin(az * R), Math.cos(al) * Math.cos(az * R), Math.sin(al)]); if (!p) continue; first ? x.moveTo(p[0], p[1]) : x.lineTo(p[0], p[1]); first = false; } x.lineTo(w + 9e3, o.hy + 2); x.lineTo(-9e3, o.hy + 2); x.closePath(); const hg = x.createLinearGradient(0, o.hy - o.k * .24, 0, o.hy); hg.addColorStop(0, a); hg.addColorStop(1, b); x.fillStyle = hg; x.fill(); };
+  hill(1.2, 5.2, 4.2, shade([24,28,66], [112,142,178], 1), shade([34,38,82], [168,192,212], 1)); hill(4.1, 3, 2.7, shade([13,18,44], [72,112,110], 1), shade([20,26,56], [112,150,132], 1)); hill(7.7, 1.2, 1.5, shade([6,10,26], [44,84,54]), shade([9,14,32], [66,110,66]));
+  const gg = x.createLinearGradient(0, o.hy, 0, h); gg.addColorStop(0, shade([10,15,32], [98,142,78], 1)); gg.addColorStop(.35, shade([7,11,26], [66,114,58])); gg.addColorStop(1, shade([3,5,15], [32,68,36])); x.fillStyle = gg; x.fillRect(0, o.hy, w, h - o.hy);
+  const n = rnd(3); x.lineWidth = 1; for (let i = 0; i < 260; i++) { const p = n() ** 1.4, py = o.hy + 3 + (h - o.hy) * p, px = n() * w, l = 2 + p * 9; x.strokeStyle = shade(n() < .5 ? [18,26,48] : [2,4,12], n() < .5 ? [130,170,92] : [30,70,34]); x.globalAlpha = .5; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (n() - .5) * 4, py - l); x.stroke(); } x.globalAlpha = 1;
+  /* 나무·마을·천문대 실루엣 */
+  const at = az => P([Math.sin(az * R), Math.cos(az * R), 0]), z = o.k * .1, ink = shade([4,7,20], [30,62,42]);
+  for (const [az, s] of [[98, 1], [101, .7], [128, .8], [131, 1.1], [168, .6], [243, 1], [246, .75], [262, .9], [30, 1], [34, .7], [335, .9], [300, .8], [62, .9]]) { const p = at(az); if (!p) continue; const q = z * s * p[2]; x.fillStyle = ink; for (let i = 0; i < 4; i++) { const y = p[1] + 3 - i * q * .26, r = q * (.36 - i * .075); x.beginPath(); x.moveTo(p[0] - r, y); x.lineTo(p[0], y - q * .52); x.lineTo(p[0] + r, y); x.fill(); } }
+  const d = at(216); if (d) { const q = z * .75 * d[2]; x.fillStyle = shade([22,27,58], [214,222,236]); x.fillRect(d[0] - q * .5, d[1] - q * .5, q, q * .55); const dg = x.createLinearGradient(d[0] - q * .6, 0, d[0] + q * .6, 0); dg.addColorStop(0, shade([52,60,110], [250,252,255])); dg.addColorStop(1, shade([14,18,42], [150,166,190])); x.fillStyle = dg; x.beginPath(); x.arc(d[0], d[1] - q * .48, q * .58, Math.PI, 0); x.fill(); x.fillStyle = shade([4,6,18], [60,76,100]); x.save(); x.translate(d[0], d[1] - q * .48); x.rotate(-.35); x.fillRect(-q * .07, -q * .59, q * .14, q * .5); x.restore(); x.fillStyle = rgba([255, 214, 130], .25 + dark * .7); x.fillRect(d[0] - q * .08, d[1] - q * .28, q * .16, q * .33); }
+  for (const [az, s] of [[142, 1], [146, .8], [350, 1], [354, .8]]) { const p = at(az); if (!p) continue; const q = z * .46 * s * p[2]; x.fillStyle = shade([10,13,32], [206,190,170]); x.fillRect(p[0] - q * .6, p[1] - q * .6, q * 1.2, q * .7); x.fillStyle = shade([5,7,20], [140,78,62]); x.beginPath(); x.moveTo(p[0] - q * .75, p[1] - q * .58); x.lineTo(p[0], p[1] - q * 1.15); x.lineTo(p[0] + q * .75, p[1] - q * .58); x.fill(); x.fillStyle = rgba([255, 208, 120], .15 + dark * .8); x.fillRect(p[0] - q * .34, p[1] - q * .42, q * .24, q * .26); x.fillRect(p[0] + q * .1, p[1] - q * .42, q * .24, q * .26); }
+  return { P, S, spots, dark, day, sa, sp, sv };
+}
+/* 땅 위에 눕힌 나침반과 방위 표지 */
+function ground(c, o, dirs) {
+  const { x, w, h } = c, gh = h - o.hy, cy = o.hy + gh * .7, rx = Math.min(gh * 1.15, w * .14), ry = gh * .23;
+  if (gh > rem * 3) {
+    x.fillStyle = 'rgba(0,0,0,.4)'; x.beginPath(); x.ellipse(w / 2, cy + ry * .2, rx * 1.06, ry * 1.08, 0, 0, 7); x.fill();
+    let g = x.createLinearGradient(w / 2 - rx, 0, w / 2 + rx, 0); g.addColorStop(0, '#8d7440'); g.addColorStop(.3, '#f6e3a4'); g.addColorStop(.6, '#b2914c'); g.addColorStop(1, '#6f5829'); x.fillStyle = g; x.beginPath(); x.ellipse(w / 2, cy, rx, ry, 0, 0, 7); x.fill();
+    g = x.createRadialGradient(w / 2 - rx * .3, cy - ry * .4, 0, w / 2, cy, rx); g.addColorStop(0, '#fdfcf4'); g.addColorStop(1, '#cfd3e2'); x.fillStyle = g; x.beginPath(); x.ellipse(w / 2, cy, rx * .87, ry * .85, 0, 0, 7); x.fill();
+    x.strokeStyle = '#3a3f66'; for (let a = 0; a < 360; a += 10) { const q = a % 90 ? a % 30 ? .8 : .75 : .68; x.lineWidth = a % 90 ? .7 : 1.6; x.beginPath(); x.moveTo(w / 2 + Math.cos(a * R) * rx * .85, cy + Math.sin(a * R) * ry * .83); x.lineTo(w / 2 + Math.cos(a * R) * rx * q, cy + Math.sin(a * R) * ry * q); x.stroke(); }
+    const na = -o.az * R, nx = Math.sin(na), ny = -Math.cos(na), tip = (s, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(w / 2 + nx * rx * .64 * s, cy + ny * ry * .64 * s); x.lineTo(w / 2 - ny * rx * .11, cy + nx * ry * .16); x.lineTo(w / 2 + ny * rx * .11, cy - nx * ry * .16); x.fill(); };
+    tip(1, cvd ? '#D55E00' : '#d43a3a'); tip(-1, '#4a55a8'); x.fillStyle = '#f7e7b0'; x.beginPath(); x.ellipse(w / 2, cy, rx * .07, ry * .1, 0, 0, 7); x.fill();
+  }
+  const P = lens(o.az, o.k, w / 2, o.hy), used = [];
+  for (const i of [...dirs].sort((a, b) => a % 2 - b % 2)) { const a = i * 45, p = P([Math.sin(a * R), Math.cos(a * R), 0]); if (!p || p[0] < -5 || p[0] > w + 5) continue; const main = i % 2 === 0; x.fillStyle = main ? '#fde68a' : '#c7d2fe'; x.beginPath(); x.moveTo(p[0], o.hy - 2); x.lineTo(p[0] - 5, o.hy + 7); x.lineTo(p[0] + 5, o.hy + 7); x.fill(); if (!main) { x.font = '700 ' + Math.max(MINPX, rem * .85) + 'px ' + getComputedStyle(document.body).fontFamily; const q = Math.min(x.measureText(T.dirs[i]).width, w * .22) / 2 + rem * .45; if (used.some(u => Math.abs(u[0] - p[0]) < u[2] / 2 + q)) continue; }   // 글자가 겹치면 삼각형만 남긴다
+    const u = tag(c, T.dirs[i], p[0], o.hy + rem * (main ? 1.45 : 1.35), { size: main ? 1.15 : .85, bg: main ? '#312e81' : 'rgba(30,30,80,.7)', max: w * .22, line: main ? '#a5b4fc' : '' }); used.push(u); }
+}
+
+const MON = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], M0 = MON.map((_, i) => MON.slice(0, i).reduce((a, b) => a + b, 0));
+const dateOf = d => { d = Math.min(364, Math.floor(d + 1e-6)); let m = 11; while (M0[m] > d) m--; return [m, d - M0[m] + 1]; };
+/* 브라우저에 날짜 표기가 없는 언어(몽골어·크메르어 등)는 직접 쓴다 */
+const MNAME = { tl: ['Enero', 'Pebrero', 'Marso', 'Abril', 'Mayo', 'Hunyo', 'Hulyo', 'Agosto', 'Setyembre', 'Oktubre', 'Nobyembre', 'Disyembre'], km: ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'], uz: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'] };
+const LOC = () => ({ zh: 'zh-CN', 'ko-easy': 'ko' }[lang] || lang);
+const dateText = (m, d) => lang === 'mn' ? (m + 1) + '-р сарын ' + d : lang === 'tl' ? MNAME.tl[m] + ' ' + d : lang === 'km' ? d + ' ' + MNAME.km[m] : lang === 'uz' ? d + '-' + MNAME.uz[m] : new Intl.DateTimeFormat(LOC(), { month: 'long', day: 'numeric' }).format(new Date(2026, m, d));
+const monthText = m => lang === 'mn' ? (m + 1) + '-р сар' : MNAME[lang] ? MNAME[lang][m] : new Intl.DateTimeFormat(LOC(), { month: 'short' }).format(new Date(2026, m, 15));
+const SYMS = ['▲', '●', '◆', '■'], HUE = () => cvd ? ['#009E73', '#E69F00', '#D55E00', '#56B4E9'] : ['#4ade80', '#fb923c', '#d6a05a', '#7dd3fc'];
+const IDS = ['leo', 'vir', 'boo', 'cyg', 'lyr', 'aql', 'peg', 'psc', 'and', 'ori', 'gem', 'cma'];
+/* 별자리 모양 아이콘 (실제 별 위치 그대로) */
+const shape = id => { const q = CON[id], a0 = q.s[0][0], d0 = q.s.reduce((s, v) => s + v[1], 0) / q.s.length, k = Math.cos(d0 * R) * 15, pts = q.s.map(s => [-(mod(s[0] - a0 + 12, 24) - 12) * k, -s[1]]), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), m = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2; return { pts: pts.map(p => [(p[0] - cx) / m, (p[1] - cy) / m]), e: q.e, mag: q.s.map(s => s[2]) }; };
+const SHAPE = Object.fromEntries(IDS.map(id => [id, shape(id)]));
+const glyph = id => { const s = SHAPE[id], f = v => (v * 82 + 50).toFixed(1); return '<svg class="gl" viewBox="0 0 100 100" aria-hidden="true"><path d="' + s.e.map(([a, b]) => 'M' + f(s.pts[a][0]) + ' ' + f(s.pts[a][1]) + 'L' + f(s.pts[b][0]) + ' ' + f(s.pts[b][1])).join('') + '" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".65"/>' + s.pts.map((p, i) => '<circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="' + clamp(7.4 - s.mag[i] * 1.3, 2.4, 8).toFixed(1) + '" fill="currentColor"/>').join('') + '</svg>'; };
+
+/* ---------- 6차시: 서울(동경 127°)에서 실제로 보이는 하늘. 시계 시각 − 32분 = 태양 기준 시각 ---------- */
+const GROUPS = ['#seas .opt', '#times .opt', 'h3', '.find span', '.chk span', '#make', '.clock', '.gcard h2', '.gcard .when', '.g3 b', '.g3 span', '.gsafe', '.gcard .main'];
+const DAY = [[3, 15, 1.53, 9.7], [7, 25, 10.24, 10.7], [9, 15, 13.37, -8.6], [0, 15, 19.75, -21.2]], HOURS = [20, 22, 24];   // [월, 일, 태양 적경, 적위]
+let sea = 0, hour = 20, clockT = 20, az = 180, got = [], safe = [], open = false, spots = {}, sun = [1.53, 9.7], K = 200, wink = 0;
+const lstAt = h => mod(DAY[sea][2] + h - .53 - 12, 24), target = () => IDS.slice(sea * 3, sea * 3 + 3), nm = id => T.names[IDS.indexOf(id)], at = (id, h = hour) => { const v = spin(lstAt(h))(CON[id].c); return { n: nm(id), d: dirOf(v) + (altOf(v) > 80 ? ' · ' + T.zenith : ''), h: Math.round(altOf(v)), az: azOf(v) }; };
+const need = () => fill(T.need, { a: got.length, b: safe.filter(Boolean).length }), ready = () => got.length === 3 && safe.filter(Boolean).length === 4, when = () => T.seasons[sea] + ' · ' + dateText(DAY[sea][0], DAY[sea][1]) + ' · ' + hhmm(hour);
+function render() {
+  $('seas').innerHTML = T.seasons.map((s, i) => '<button type="button" class="opt" data-n="' + i + '" aria-pressed="' + (i === sea) + '" style="color:var(--s' + i + ')">' + cvdSym(SYMS[i]) + s + '</button>').join(''); $('times').innerHTML = HOURS.map(h => '<button type="button" class="opt" data-h="' + h + '" aria-pressed="' + (h === hour) + '">' + hhmm(h) + '</button>').join('');
+  $('finds').innerHTML = target().map(id => '<button type="button" class="find' + (got.includes(id) ? ' ok' : '') + '" data-c="' + id + '">' + glyph(id) + '<span>' + nm(id) + '</span>' + (got.includes(id) ? ico('check-circle') : '') + '</button>').join('');
+  $('safe').innerHTML = T.safe.map((s, i) => '<button type="button" class="chk" role="checkbox" aria-checked="' + Boolean(safe[i]) + '" data-s="' + i + '"><i>' + (safe[i] ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') + '</i><span>' + s + '</span></button>').join('');
+  $('make').setAttribute('aria-disabled', !ready()); put('clock', when()); $('guide').hidden = !open;
+  if (open) $('guide').innerHTML = '<div class="gcard" role="dialog" aria-label="' + T.card + '"><h2>' + ico('star4') + ' ' + T.card + '</h2><p class="when">' + when() + '</p><div class="g3">' + target().map(id => { const p = at(id); return '<div>' + glyph(id) + '<b>' + p.n + '</b><span>' + p.d + '</span><span>' + fill(T.height, { n: p.h }) + '</span></div>'; }).join('') + '</div><p class="gsafe">' + ico('shield-alert') + ' ' + T.safeOk + '</p><button type="button" class="main" id="again">' + ico('arrow-next') + '<span>' + T.again + '</span></button></div>';
+}
+function update() { render(); refit(); dirty = true; }
+function face(to) { const from = az, D = mod(to - az + 180, 360) - 180; glide(from, from + D, 700, v => { az = mod(v, 360); }); }
+function progress(text) { ready() ? say(() => text() + ' ' + T.ready, 'good', 'sparkle') : say(text, 'good', 'check-circle'); }
+function draw(now) {
+  const c = cv('sky'); if (!c) return; const g = clamp(c.h * .17, rem * 2.8, rem * 5.5), hy = c.h - g, k = K = Math.min(c.w / 2.5, (hy - rem * .6) / 2.15), o = { lst: lstAt(clockT), sun: [DAY[sea][2], DAY[sea][3]], az, k, hy, cons: IDS.concat('uma', 'umi', 'cas'), lines: got, hot: got.slice(-1), sunR: 0, hill: .5 }, s = drawSky(c, o, now); ground(c, o, [0, 1, 2, 3, 4, 5, 6, 7]); spots = s.spots;
+  for (const id of got) { const q = spots[id]; if (q && q.x > 0 && q.x < c.w) tag(c, nm(id), q.x, q.y1 + rem * 1.1 > hy ? q.y0 - rem : q.y1 + rem * 1.1, { size: 1, color: '#fde68a' }); }
+  if (wink) { const q = spots[wink]; if (q && !got.includes(wink)) { const r = Math.max(q.x1 - q.x0, q.y1 - q.y0) * .62 + rem * (1 + (calm ? 0 : .35 * Math.sin(now * 4))); c.x.setLineDash([7, 7]); c.x.strokeStyle = '#fde68a'; c.x.lineWidth = 2.2; c.x.beginPath(); c.x.arc(q.x, q.y, r, 0, 7); c.x.stroke(); c.x.setLineDash([]); } }
+}
+function step() {}
+drag('sky', (p, w) => { gliding++; az = mod(az - (p[0] - w[0]) / K * 57.3 * .85, 360); dirty = true; }, p => {
+  let b = '', m = rem * 2.6; for (const id of target()) { const q = spots[id]; if (!q) continue; const D = Math.hypot(Math.max(q.x0 - p[0], 0, p[0] - q.x1), Math.max(q.y0 - p[1], 0, p[1] - q.y1)) + Math.hypot(p[0] - q.x, p[1] - q.y) * .05; if (D < m) { m = D; b = id; } }
+  if (!b) return say(() => T.miss, '', 'question'); if (!got.includes(b)) got.push(b); wink = 0; update(); progress(() => fill(T.found, at(b)));
+});
+$('left').addEventListener('click', () => face(az - 45)); $('right').addEventListener('click', () => face(az + 45));
+$('seas').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || +b.dataset.n === sea) return; sea = +b.dataset.n; got = []; wink = 0; az = 180; open = false; update(); say(() => T.first); });
+$('times').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; hour = +b.dataset.h; open = false; update(); glide(clockT, hour, 1300, v => { clockT = v; }); });
+$('finds').addEventListener('click', e => { const b = e.target.closest('.find'); if (!b) return; const id = b.dataset.c, p = at(id); open = false; $('guide').hidden = true; wink = id; face(p.az); say(() => fill(T[got.includes(id) ? 'found' : 'hint'], at(id)), '', 'search'); });
+$('safe').addEventListener('click', e => { const b = e.target.closest('.chk'); if (!b) return; const i = +b.dataset.s; safe[i] = !safe[i]; update(); ready() ? say(() => T.ready, 'good', 'sparkle') : say(need, '', 'shield-alert'); });
+$('make').addEventListener('click', () => { if (!ready()) return say(need, '', 'question'); open = true; update(); say(() => T.done, 'good', 'sparkle'); });
+$('guide').addEventListener('click', e => { if (!e.target.closest('#again')) return; open = false; sea = (sea + 1) % 4; got = []; az = 180; update(); say(() => T.first); });
+last = [() => T.first, '', 'bulb'];
+
+boot();
+</script>
+</body>
+</html>

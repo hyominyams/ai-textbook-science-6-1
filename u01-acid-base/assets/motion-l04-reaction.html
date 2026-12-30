@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산성·염기성 반응 실험실 [6과09-03]</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  :root[lang=zh] body, :root[lang=ja] body { word-break: normal; }
+  :root[lang=ja] body { word-break: auto-phrase; }
+  :root[lang=ja] :is(th, dt, button, b) { word-break: keep-all; }   /* 낱말 안의 끊을 자리는 폭 없는 공백으로 표시 */
+  /* 태국어·크메르어: 전용 글꼴, 위아래 부호가 잘리지 않는 줄간격 */
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) body, html:lang(km) body { word-break: normal; }
+  html:lang(th) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.45; }
+  html:lang(km) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.6; }
+  /* 색약 모드에서만 보이는 기호 */
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  :root {
+    --p: #7C5DFA; --p-soft: #ECE6FF; --p-deep: #4C2DB8; --paper: #FAFAF9;
+    --ink: #1e2433; --sub: #475066; --line: #dcd8eb; --acid: #C2334A; --base: #2B62B4; --neu: #6B3FB5; --ico-fill: #d8ccff;
+    --disp: var(--font);
+  }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  .cvd-mode { --acid: #b84a00; --base: #005587; --neu: #8f2d63; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* 화면 비율별 최소 설계 크기(rem)를 항상 담는다, 스크롤 없음 */
+  html { font-size: min(calc(100vw / 43), calc(100vh / 39), 22px); }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  button:focus-visible { outline: .18rem solid var(--p-deep); outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .view > *, .side > * { min-width: 0; min-height: 0; }
+  .tabs { grid-area: tabs; display: grid; grid-auto-rows: minmax(0, 1fr); gap: .4rem; }
+  .tabs button { background: #fff; border: .1rem solid var(--line); border-radius: .65rem; font-size: .98rem; font-weight: 700; line-height: 1.1; padding: 0 .25rem; transition: background .2s, color .2s; min-width: 0; }
+  .tabs button:hover { border-color: var(--p); }
+  .tabs button[aria-pressed=true] { background: var(--p); border-color: var(--p); color: #fff; }
+  .busy button { opacity: .5; } .busy .tabs button[aria-pressed=true] { opacity: 1; }
+  .view { position: relative; border: .1rem solid var(--line); border-radius: .9rem; overflow: hidden; background: linear-gradient(#fff, #F6F2FF); }
+  .view svg.scene { width: 100%; height: 100%; display: block; }
+  .main { background: var(--p); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.1rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); transition: background .2s; min-width: 0; min-height: 0; }
+  .main .ico { width: 1.8rem; height: 1.8rem; } .main:hover:enabled { background: var(--p-deep); }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .95rem; line-height: 1.15; font-weight: 700; padding: 0 .4rem; min-width: 0; min-height: 0; }
+  .sec:hover:enabled { background: #ddd3ff; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: 1rem; line-height: 1.2; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; }
+  .msg.good { background: #DDF5E6; color: #11623a; --ico-fill: #b5e6c8; }
+  .log { grid-area: log; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; background: #fff; }
+  .t-acid { color: var(--acid); } .t-base { color: var(--base); } .t-neutral { color: var(--neu); }
+  .bub { animation: rise 1.9s linear infinite; }
+  @keyframes rise { from { transform: translateY(0); opacity: 0; } 15%, 85% { opacity: 1; } to { transform: translateY(-88px); opacity: 0; } }
+  @keyframes pop { from { transform: scale(.6); } }
+
+  .lab { grid-template: "tabs tabs" 3.4rem "bench bench" minmax(0, 1fr) "msg reset" 2.8rem "log log" 12.4rem / minmax(0, 1fr) 8rem; }
+  .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabs button { display: flex; align-items: center; justify-content: center; gap: .4rem; font-size: 1rem; }
+  .tabs svg { width: 3.1rem; height: 2.3rem; flex: none; }
+  #reset { grid-area: reset; }
+  .view { grid-area: bench; display: grid; grid-template: minmax(0, 1fr) 1.6rem / repeat(2, minmax(0, 1fr)); }
+  .side { display: grid; grid-template-rows: 2.1rem minmax(0, 1fr); } .side + .side { border-left: .1rem dashed var(--line); }
+  .cap { text-align: center; font-size: 1.05rem; line-height: 2.1rem; font-weight: 800; padding: 0 .3rem; } .cap small { font-size: .82em; font-weight: 600; color: var(--sub); }
+  .note { grid-column: 1 / -1; background: #E7E0FB; text-align: center; font-size: .82rem; line-height: 1.5rem; color: var(--p-deep); padding: 0 .4rem; z-index: 1; }
+  table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; font-size: .95rem; }
+  th, td { text-align: center; padding: 0 .3rem; border-bottom: .07rem solid #ebe7f6; line-height: 1.12; } tr:last-child > * { border-bottom: 0; }
+  tbody tr { height: 22%; } thead tr { height: 2rem; } thead th { background: var(--p); color: #fff; font-weight: 700; } thead th:first-child { width: 26%; }
+  tr.now { background: #F5F2FF; } tr.now th { color: var(--p-deep); }
+  td.none { color: var(--sub); } td .res { font-weight: 700; } td .res.acid { color: var(--acid); } td .res.base { color: var(--base); }
+  td .ico { color: #b3abd0; --ico-fill: #f3f0fb; }
+  .cvd-mode .res { display: inline-block; border: .1rem solid; border-radius: .4rem; padding: .02rem .35rem; }
+  .cvd-mode .res.acid { background: #fff0e6; border-color: #D55E00; } .cvd-mode .res.base { background: #e6f3fb; border-color: #0072B2; }
+  @media (min-aspect-ratio: 3/2) {
+    html { font-size: min(calc(100vw / 68), calc(100vh / 31), 22px); }
+    .lab { grid-template: "tabs tabs log" 3.6rem "bench bench log" minmax(0, 1fr) "msg reset log" 3.8rem / minmax(0, 1fr) 7.5rem 26rem; }
+    .tabs button { font-size: .95rem; }
+  }
+  @media (max-aspect-ratio: 4/5) {
+    html { font-size: min(calc(100vw / 34), calc(100vh / 54), 22px); }
+    .lab { grid-template: "tabs tabs" 7rem "bench bench" minmax(0, 1fr) "msg reset" 4.6rem "log log" 15rem / minmax(0, 1fr) 7rem; }
+    .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .view { grid-template-rows: minmax(0, 1fr) 2.4rem; } .note { line-height: 1.15; display: grid; align-items: center; }
+    .side { grid-template-rows: 3.2rem minmax(0, 1fr); } .cap { line-height: 1.3; display: grid; align-content: center; } .cap small { display: block; }
+  }
+
+  /* 실험실 공간: 벽 타일 + 창가 조명 + 원목 실험대 */
+  .view { --hz: 46%; background: #DCD4EC; }
+  .view::before, .view::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; }
+  .view::before { top: 0; bottom: var(--hz); background:
+    linear-gradient(112deg, transparent 18%, rgba(255,255,255,.38) 18.4% 30%, transparent 30.4% 33%, rgba(255,255,255,.3) 33.4% 45%, transparent 45.4%),
+    radial-gradient(90% 120% at 26% 0, rgba(255,253,245,.85), transparent 70%), linear-gradient(transparent 62%, rgba(74,52,120,.2)),
+    linear-gradient(90deg, rgba(255,255,255,.62) .09rem, rgba(108,88,150,.13) .09rem .16rem, transparent .16rem) 0 0 / 5.2rem 100%,
+    linear-gradient(rgba(255,255,255,.62) .09rem, rgba(108,88,150,.13) .09rem .16rem, transparent .16rem) 0 0 / 100% 3.4rem, linear-gradient(#E9E3F5, #D3C9E7); }
+  .view::after { bottom: 0; height: var(--hz); border-top: .12rem solid #FBEBCF; box-shadow: 0 -.35rem .7rem rgba(70,44,90,.2); background:
+    radial-gradient(70% 90% at 32% 18%, rgba(255,250,235,.62), transparent 70%), linear-gradient(rgba(122,74,30,.24), transparent 22% 58%, rgba(112,64,24,.3)), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22700%22%20height%3D%22300%22%3E%3Cfilter%20id%3D%22a%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.005%20.095%22%20numOctaves%3D%224%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.55%200%200%200%200%20.34%200%200%200%200%20.16%201.9%200%200%200%20-.74%22%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%22b%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.02%20.6%22%20numOctaves%3D%222%22%20seed%3D%224%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.4%200%200%200%200%20.24%200%200%200%200%20.1%20.9%200%200%200%20-.42%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20fill%3D%22%23EBCFA3%22%2F%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20filter%3D%22url(%23a)%22%2F%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20filter%3D%22url(%23b)%22%2F%3E%3C%2Fsvg%3E") 0 0 / 46rem 20rem; }
+  .view > * { position: relative; z-index: 1; }
+  .gm { font: 600 9.5px Outfit, sans-serif; fill: #3f5c78; paint-order: stroke; stroke: rgba(255,255,255,.6); stroke-width: 2px; }
+  .view { --hz: 52%; } .cap { background: rgba(255,255,255,.8); } .side + .side { border-left: .1rem solid rgba(255,255,255,.75); }
+  .fz { transform-box: fill-box; transform-origin: center; animation: fz linear infinite; } @keyframes fz { 0% { transform: scale(.15); opacity: 0; } 14% { transform: scale(.65); opacity: 1; } 55% { transform: translate(var(--x), calc(var(--d) * -.5)) scale(.9); } 92% { opacity: 1; } 100% { transform: translate(0, calc(var(--d) * -1)) scale(1.2); opacity: 0; } }
+  .cl { transform-box: fill-box; transform-origin: center; animation: cl 1.3s ease-in infinite; } @keyframes cl { 0% { transform: scale(.2); } 85% { transform: scale(1.1); opacity: 1; } 100% { transform: translateY(-9px) scale(1.1); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="k-sh" ><stop offset="0" stop-color="#3a2412" stop-opacity="0.55"/><stop offset="0.55" stop-color="#3a2412" stop-opacity="0.28"/><stop offset="1" stop-color="#3a2412" stop-opacity="0"/></radialGradient><linearGradient id="k-glass"><stop offset="0" stop-color="#8fb0cc" stop-opacity="0.55"/><stop offset="0.05" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.14" stop-color="#e6f1fa" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.86" stop-color="#d8e8f5" stop-opacity="0.2"/><stop offset="0.95" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#84a5c2" stop-opacity="0.55"/></linearGradient><linearGradient id="k-lx"><stop offset="0" stop-color="#160a40" stop-opacity="0.34"/><stop offset="0.07" stop-color="#160a40" stop-opacity="0.08"/><stop offset="0.15" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.04"/><stop offset="0.7" stop-color="#160a40" stop-opacity="0"/><stop offset="0.9" stop-color="#fff" stop-opacity="0.2"/><stop offset="1" stop-color="#160a40" stop-opacity="0.3"/></linearGradient><linearGradient id="k-ly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.6" stop-color="#160a40" stop-opacity="0.02"/><stop offset="1" stop-color="#160a40" stop-opacity="0.34"/></linearGradient><radialGradient id="k-ca" ><stop offset="0" stop-color="#fff" stop-opacity="0.62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="k-top"><stop offset="0" stop-color="#fff" stop-opacity="0.15"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.6" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#160a40" stop-opacity="0.16"/></linearGradient><linearGradient id="k-spec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.62"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient><linearGradient id="k-rub"><stop offset="0" stop-color="#3f239f" stop-opacity="1"/><stop offset="0.22" stop-color="#7C5DFA" stop-opacity="1"/><stop offset="0.4" stop-color="#c9bbff" stop-opacity="1"/><stop offset="0.56" stop-color="#7C5DFA" stop-opacity="1"/><stop offset="1" stop-color="#351c8c" stop-opacity="1"/></linearGradient><linearGradient id="k-col"><stop offset="0" stop-color="#2b1575" stop-opacity="1"/><stop offset="0.35" stop-color="#8b72ea" stop-opacity="1"/><stop offset="1" stop-color="#2b1575" stop-opacity="1"/></linearGradient><linearGradient id="k-tube"><stop offset="0" stop-color="#7c98b3" stop-opacity="0.75"/><stop offset="0.2" stop-color="#fff" stop-opacity="0.85"/><stop offset="0.45" stop-color="#eaf3fa" stop-opacity="0.3"/><stop offset="0.8" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#7c98b3" stop-opacity="0.75"/></linearGradient><linearGradient id="k-steel"><stop offset="0" stop-color="#77859a" stop-opacity="1"/><stop offset="0.3" stop-color="#f7fafd" stop-opacity="1"/><stop offset="0.55" stop-color="#b4c0cf" stop-opacity="1"/><stop offset="0.8" stop-color="#eef3f8" stop-opacity="1"/><stop offset="1" stop-color="#66748a" stop-opacity="1"/></linearGradient><radialGradient id="k-bub" fx=".36" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.8" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#4f7396" stop-opacity="0.9"/></radialGradient><linearGradient id="k-pap"><stop offset="0" stop-color="#000" stop-opacity="0.16"/><stop offset="0.18" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/></linearGradient><radialGradient id="k-she" cx=".36" cy=".34" r=".78"><stop offset="0" stop-color="#FFEBD3" stop-opacity="1"/><stop offset="0.45" stop-color="#F0C598" stop-opacity="1"/><stop offset="0.85" stop-color="#C98D5B" stop-opacity="1"/><stop offset="1" stop-color="#A66B3C" stop-opacity="1"/></radialGradient><linearGradient id="k-shi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9BD9C" stop-opacity="1"/><stop offset="0.45" stop-color="#FFF6E8" stop-opacity="1"/><stop offset="1" stop-color="#EAD5B9" stop-opacity="1"/></linearGradient><radialGradient id="k-egw" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.55" stop-color="#F6F8FB" stop-opacity="1"/><stop offset="0.85" stop-color="#DDE4EE" stop-opacity="1"/><stop offset="1" stop-color="#B9C4D4" stop-opacity="1"/></radialGradient><radialGradient id="k-egh" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#C7D0DE" stop-opacity="1"/><stop offset="0.6" stop-color="#E6EBF2" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></radialGradient><linearGradient id="k-t1"><stop offset="0" stop-color="#FFFEF8" stop-opacity="1"/><stop offset="1" stop-color="#F6EED6" stop-opacity="1"/></linearGradient><linearGradient id="k-t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF4DF" stop-opacity="1"/><stop offset="1" stop-color="#E9DCB8" stop-opacity="1"/></linearGradient><linearGradient id="k-t3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3D4AB" stop-opacity="1"/><stop offset="1" stop-color="#C9B684" stop-opacity="1"/></linearGradient><filter id="k-b1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="k-b4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter><filter id="k-b8" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter></defs><symbol id="m-shell" viewBox="0 0 60 44"><path d="M6 17L12 12L18 14.500L26 8.500L34 13L44 9.500L54 18C50 26 40 29 30 29S10 26 6 17Z" fill="url(#k-shi)" stroke="#B98A60" stroke-width=".6"/><path d="M10 18Q30 28 50 18Q42 26.500 30 26.500T10 18Z" fill="#A9805A" opacity=".28"/>
+    <path d="M6 17L11 21.500L15 20.500L20 25L26 22.500L32 27L38 23L44 25L48 20.500L54 18C54.500 33 44 42 30 42S5.500 33 6 17Z" fill="url(#k-she)" stroke="#9B6438" stroke-width=".5"/><path d="M6 17L11 21.500L15 20.500L20 25L26 22.500L32 27L38 23L44 25L48 20.500L54 18" fill="none" stroke="#FFF7EA" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M26 22.500L24.500 29L28 33M38 23L40 28.500" fill="none" stroke="#9B6438" stroke-width=".5" opacity=".7"/><g fill="#9A5E30" opacity=".45"><circle cx="12" cy="37.1" r="0.4"/><circle cx="19.6" cy="35" r="0.5"/><circle cx="23.9" cy="35.3" r="0.6"/><circle cx="31.5" cy="34.5" r="0.5"/><circle cx="41.4" cy="29.7" r="0.4"/><circle cx="37.5" cy="34.7" r="0.3"/><circle cx="36.6" cy="32.1" r="0.7"/><circle cx="41.1" cy="28.4" r="0.5"/><circle cx="45.2" cy="34.6" r="0.5"/><circle cx="32.8" cy="37" r="0.7"/><circle cx="25.4" cy="30.7" r="0.6"/><circle cx="24" cy="28.7" r="0.4"/><circle cx="27.4" cy="30.2" r="0.7"/><circle cx="32.1" cy="35" r="0.6"/><circle cx="14.1" cy="30" r="0.5"/><circle cx="30.3" cy="31.6" r="0.3"/><circle cx="44.7" cy="27.6" r="0.4"/><circle cx="24.4" cy="34.3" r="0.7"/><circle cx="30.5" cy="28.8" r="0.4"/><circle cx="22.2" cy="31" r="0.4"/><circle cx="24" cy="32.8" r="0.5"/><circle cx="20.4" cy="37" r="0.5"/></g><ellipse cx="18" cy="30.500" rx="6" ry="3" transform="rotate(38 18 30.500)" fill="#fff" opacity=".5" filter="url(#k-b1)"/></symbol>
+  <symbol id="m-marble" viewBox="0 0 60 44"><path d="M33 38L35 23L46 15L57 26L54 39L43 42Z" fill="#CFD4E0"/><path d="M35 23L46 15L57 26L45 29Z" fill="#FDFDFE"/><path d="M45 29L57 26L54 39L43 42Z" fill="#AEB5C6"/><path d="M33 38L35 23L45 29L43 42Z" fill="#E1E4EC"/>
+    <path d="M4 35L8 18L21 9L34 18L32 36L17 42Z" fill="#DDE1EA"/><path d="M8 18L21 9L34 18L20 24Z" fill="#fff"/><path d="M20 24L34 18L32 36L17 42Z" fill="#BAC1D0"/><path d="M4 35L8 18L20 24L17 42Z" fill="#EBEDF3"/>
+    <g fill="none" stroke="#7F889E" stroke-width=".45" opacity=".6"><path d="M9 21Q13 26 11 31T14 40M12 15Q19 17 24 13T31 17M23 24Q28 28 24 33T28 37M37 25Q41 31 38 35M42 19Q47 22 52 22M48 29Q51 33 47 40"/></g><g fill="none" stroke="#B59C78" stroke-width=".45" opacity=".7"><path d="M11 31Q15 30 17 34M24 33Q28 31 32 32M16 20Q21 19 25 20"/></g>
+    <g fill="#fff"><path d="M7 27l2.500 1.500l-1 3l-2.500 -1.500zM13 33l2 .8l-.6 2.600l-2 -1zM26 22l3 -1.200l-.5 2.600l-2.600 1zM40 34l2 1l-.5 2.500l-2 -1zM51 30l2 -.6l-.4 2.400l-2 .6z" opacity=".85"/><path d="M8 18L20 24L34 18M20 24L17 42M35 23L45 29L57 26M45 29L43 42" fill="none" stroke="#fff" stroke-width=".8"/></g></symbol>
+  <symbol id="m-egg" viewBox="0 0 60 44"><path d="M6 27C6 13 22 5 37 7.500S56 21 53 31S37 42 24 41S6 37 6 27Z" fill="url(#k-egw)" stroke="#AEBACB" stroke-width=".6"/><path d="M9 31C13 38 24 40 34 39S50 34 52 28C50 37 40 42 26 41S8 36 9 31Z" fill="#9FB0C6" opacity=".35"/>
+    <ellipse cx="32" cy="24" rx="12.500" ry="9.500" fill="url(#k-egh)"/><path d="M20 22.500C21 17 27 14.500 32 14.500S44 18 44.500 24" fill="none" stroke="#93A3BA" stroke-width="1.100" opacity=".6"/><path d="M12 22C14 15 20 11.500 27 10.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="46" cy="32" rx="3.500" ry="1.600" transform="rotate(-38 46 32)" fill="#fff" opacity=".9"/></symbol>
+  <symbol id="m-tofu" viewBox="0 0 60 44"><path d="M6.500 16.500Q7 15 9 14L21 7.500Q22.500 6.700 24 6.700H51Q53.500 6.700 52 8.500L41.500 15.500Q40 16.500 38 16.500Z" fill="url(#k-t1)"/><path d="M6.500 17.500Q6.500 16 8 16H39Q40.500 16 40.500 17.500V37.500Q40.500 39.500 38.500 39.500H8.500Q6.500 39.500 6.500 37.500Z" fill="url(#k-t2)"/><path d="M40.500 17L51.500 8.500Q53 7.500 53 9.500V28Q53 29.500 52 30.500L42 38.600Q40.500 39.500 40.500 37.500Z" fill="url(#k-t3)"/>
+    <path d="M8 16.300H39.500L51.500 8" fill="none" stroke="#fff" stroke-width="1" opacity=".9"/><g fill="#C9B88C" opacity=".75"><ellipse cx="34" cy="30.4" rx="0.7" ry="0.4"/><ellipse cx="23.6" cy="31.4" rx="0.9" ry="0.4"/><ellipse cx="29.5" cy="23.5" rx="0.7" ry="0.4"/><ellipse cx="18.6" cy="26" rx="0.8" ry="0.6"/><ellipse cx="12.2" cy="33.7" rx="0.4" ry="0.4"/><ellipse cx="13.5" cy="20.4" rx="0.9" ry="0.3"/><ellipse cx="27.3" cy="21.6" rx="0.6" ry="0.5"/><ellipse cx="13" cy="35.6" rx="0.9" ry="0.6"/><ellipse cx="34.7" cy="35.3" rx="0.8" ry="0.3"/><ellipse cx="9.3" cy="23.5" rx="0.3" ry="0.3"/><ellipse cx="26.9" cy="23.2" rx="0.8" ry="0.4"/><ellipse cx="28.9" cy="23.3" rx="0.9" ry="0.3"/><ellipse cx="19.8" cy="35.1" rx="0.4" ry="0.4"/><ellipse cx="9.1" cy="35.4" rx="0.7" ry="0.6"/><ellipse cx="9.6" cy="35.2" rx="0.4" ry="0.6"/><ellipse cx="25.4" cy="31.2" rx="0.5" ry="0.3"/><ellipse cx="15.1" cy="29.2" rx="0.3" ry="0.5"/><ellipse cx="29.3" cy="31.9" rx="0.6" ry="0.3"/><ellipse cx="12.2" cy="35.5" rx="0.4" ry="0.5"/><ellipse cx="34.9" cy="19.7" rx="0.9" ry="0.6"/><ellipse cx="50.9" cy="27.5" rx=".5" ry=".7" fill="#A8935F"/><ellipse cx="49.1" cy="22.2" rx=".5" ry=".7" fill="#A8935F"/><ellipse cx="45" cy="25.3" rx=".5" ry=".7" fill="#A8935F"/><ellipse cx="50.1" cy="22" rx=".5" ry=".7" fill="#A8935F"/><ellipse cx="44.9" cy="22" rx=".5" ry=".7" fill="#A8935F"/><ellipse cx="50.1" cy="23.6" rx=".5" ry=".7" fill="#A8935F"/></g></symbol></svg>
+<main class="lab" id="lab">
+  <div class="tabs" id="tabs" role="group" data-aria="pickA"></div>
+  <section class="view" role="group" data-aria="viewA">
+      <div class="side" id="acid">
+        <p class="cap t-acid"><b><span class="cvd">▲ </span><span data-i="acidSol"></span></b> <small>(<span data-i="sub"></span>)</small></p>
+        <svg class="scene" viewBox="100 62 220 232" aria-hidden="true">
+          <defs><clipPath id="in-acid"><path d="M138 97V250C138 268 170 275 210 275S282 268 282 250V97Z"/></clipPath></defs><ellipse cx="224" cy="279" rx="112" ry="15" fill="url(#k-sh)" opacity="1"/><ellipse cx="262" cy="284" rx="66" ry="7" fill="url(#k-ca)" opacity=".5"/><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95Z" fill="#f4f9fd" opacity=".3"/><ellipse cx="210" cy="95" rx="77.500" ry="10" fill="#fff" fill-opacity=".3" stroke="#7c98b3" stroke-width="1.3"/><ellipse cx="210" cy="95.800" rx="73.500" ry="7.600" fill="none" stroke="#fff" stroke-width="1.2" opacity=".9"/>
+          <g clip-path="url(#in-acid)"><rect class="lv" x="130" y="152" width="160" height="150" fill="#f0d9b8" opacity=".5"/>
+            <ellipse class="ish" cx="210" cy="270" rx="46" ry="7" fill="url(#k-sh)" opacity="0"/><g class="item" opacity="0"><use width="84" height="62"/></g><g class="fuzz" opacity="0" filter="url(#k-b4)"><use width="84" height="62"/></g>
+            <rect class="cloud" x="130" y="152" width="160" height="150" fill="#F9F7F2" opacity="0"/><g class="wisp" opacity="0" filter="url(#k-b8)" fill="#FFFDF6"><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/></g>
+            <g class="cling" fill="url(#k-bub)" opacity="0"></g><g class="bubs" fill="url(#k-bub)" opacity="0"></g><rect class="lv" y="152" x="130" width="160" height="150" fill="url(#k-ly)"/><rect class="lv" y="152" x="138" width="144" height="190" fill="url(#k-lx)"/><ellipse cx="226" cy="266" rx="50" ry="11" fill="url(#k-ca)" opacity=".6"/></g>
+          <g><ellipse fill="#fbeedd" class="lt" cy="152" cx="210" rx="72" ry="8.500" opacity=".72"/><ellipse class="lt" cy="152" cx="210" rx="72" ry="8.500" fill="url(#k-top)"/><ellipse class="lt" cy="152" cx="210" rx="71.400" ry="8" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/><ellipse class="lt" cy="152" cx="210" rx="72.300" ry="8.900" fill="none" stroke="#38507a" stroke-width="0.7" opacity=".5"/></g>
+          <g class="foam" fill="url(#k-bub)" opacity="0"></g><g class="rip" fill="none" stroke="#fff" stroke-width="1.8"><ellipse cx="210" opacity="0"/><ellipse cx="210" opacity="0"/><ellipse cx="210" opacity="0"/></g>
+          <g class="air" opacity="0"><use width="84" height="62"/></g><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95Z" fill="url(#k-glass)" opacity=".8"/><path d="M138 252C139 269 171 275 210 275S281 269 282 252C284 272 252 279.500 210 279.500S136 272 138 252Z" fill="#fff" opacity=".55"/>
+  <path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95" fill="none" stroke="#fff" stroke-width="3.4" opacity=".75"/><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95" fill="none" stroke="#7c98b3" stroke-width="1.4"/><path d="M132 95A78 10 0 0 0 288 95" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/><path d="M132 95A78 10 0 0 0 288 95" fill="none" stroke="#7c98b3" stroke-width="1.1"/>
+  <path d="M136 89.500Q123 86 119 91.500Q125 99 135 102.500" fill="#fff" fill-opacity=".6" stroke="#7c98b3" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M147 112C145 150 145 214 150 252L159 256C155 214 155 150 157 113Z" fill="url(#k-spec)"/><path d="M163 114C161 150 161 200 164 236" fill="none" stroke="#fff" stroke-width="1.6" opacity=".55"/><path d="M276 118V238" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><g stroke="#58748f" stroke-width="1.300" opacity=".85" stroke-linecap="round"><path d="M256 152H274M264 173H274M256 194H274M264 215H274M256 236H274"/></g><g class="gm" text-anchor="end"><text x="252" y="155.500">150 mL</text><text x="252" y="197.500">100</text><text x="252" y="239.500">50</text></g>
+        </svg></div>
+      <div class="side" id="base">
+        <p class="cap t-base"><b><span class="cvd">● </span><span data-i="baseSol"></span></b></p>
+        <svg class="scene" viewBox="100 62 220 232" aria-hidden="true">
+          <defs><clipPath id="in-base"><path d="M138 97V250C138 268 170 275 210 275S282 268 282 250V97Z"/></clipPath></defs><ellipse cx="224" cy="279" rx="112" ry="15" fill="url(#k-sh)" opacity="1"/><ellipse cx="262" cy="284" rx="66" ry="7" fill="url(#k-ca)" opacity=".5"/><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95Z" fill="#f4f9fd" opacity=".3"/><ellipse cx="210" cy="95" rx="77.500" ry="10" fill="#fff" fill-opacity=".3" stroke="#7c98b3" stroke-width="1.3"/><ellipse cx="210" cy="95.800" rx="73.500" ry="7.600" fill="none" stroke="#fff" stroke-width="1.2" opacity=".9"/>
+          <g clip-path="url(#in-base)"><rect class="lv" x="130" y="152" width="160" height="150" fill="#b9d2e6" opacity=".5"/>
+            <ellipse class="ish" cx="210" cy="270" rx="46" ry="7" fill="url(#k-sh)" opacity="0"/><g class="item" opacity="0"><use width="84" height="62"/></g><g class="fuzz" opacity="0" filter="url(#k-b4)"><use width="84" height="62"/></g>
+            <rect class="cloud" x="130" y="152" width="160" height="150" fill="#F9F7F2" opacity="0"/><g class="wisp" opacity="0" filter="url(#k-b8)" fill="#FFFDF6"><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/></g>
+            <g class="cling" fill="url(#k-bub)" opacity="0"></g><g class="bubs" fill="url(#k-bub)" opacity="0"></g><rect class="lv" y="152" x="130" width="160" height="150" fill="url(#k-ly)"/><rect class="lv" y="152" x="138" width="144" height="190" fill="url(#k-lx)"/><ellipse cx="226" cy="266" rx="50" ry="11" fill="url(#k-ca)" opacity=".6"/></g>
+          <g><ellipse fill="#dbe8f2" class="lt" cy="152" cx="210" rx="72" ry="8.500" opacity=".72"/><ellipse class="lt" cy="152" cx="210" rx="72" ry="8.500" fill="url(#k-top)"/><ellipse class="lt" cy="152" cx="210" rx="71.400" ry="8" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/><ellipse class="lt" cy="152" cx="210" rx="72.300" ry="8.900" fill="none" stroke="#38507a" stroke-width="0.7" opacity=".5"/></g>
+          <g class="foam" fill="url(#k-bub)" opacity="0"></g><g class="rip" fill="none" stroke="#fff" stroke-width="1.8"><ellipse cx="210" opacity="0"/><ellipse cx="210" opacity="0"/><ellipse cx="210" opacity="0"/></g>
+          <g class="air" opacity="0"><use width="84" height="62"/></g><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95Z" fill="url(#k-glass)" opacity=".8"/><path d="M138 252C139 269 171 275 210 275S281 269 282 252C284 272 252 279.500 210 279.500S136 272 138 252Z" fill="#fff" opacity=".55"/>
+  <path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95" fill="none" stroke="#fff" stroke-width="3.4" opacity=".75"/><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95" fill="none" stroke="#7c98b3" stroke-width="1.4"/><path d="M132 95A78 10 0 0 0 288 95" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/><path d="M132 95A78 10 0 0 0 288 95" fill="none" stroke="#7c98b3" stroke-width="1.1"/>
+  <path d="M136 89.500Q123 86 119 91.500Q125 99 135 102.500" fill="#fff" fill-opacity=".6" stroke="#7c98b3" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M147 112C145 150 145 214 150 252L159 256C155 214 155 150 157 113Z" fill="url(#k-spec)"/><path d="M163 114C161 150 161 200 164 236" fill="none" stroke="#fff" stroke-width="1.6" opacity=".55"/><path d="M276 118V238" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><g stroke="#58748f" stroke-width="1.300" opacity=".85" stroke-linecap="round"><path d="M256 152H274M264 173H274M256 194H274M264 215H274M256 236H274"/></g><g class="gm" text-anchor="end"><text x="252" y="155.500">150 mL</text><text x="252" y="197.500">100</text><text x="252" y="239.500">50</text></g>
+        </svg></div>
+      <p class="note" data-i="note"></p>
+  </section>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button>
+  <section class="log" data-box data-aria="logA">
+    <table><thead><tr><th><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg></th><th><span class="cvd">▲ </span><span data-i="acidSol"></span></th><th><span class="cvd">● </span><span data-i="baseSol"></span></th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { acid: '▲', neutral: '◆', base: '●', none: '—' };
+const sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+
+/* ---------- 11개 언어 ---------- */
+const I18N = {
+  ko: {
+    acid: "산성",
+    base: "염기성",
+    acidSol: "산성 용액",
+    baseSol: "염기성 용액",
+    reset: "초기화",
+    title: "산성·염기성 반응 실험실",
+    pickA: "넣을 물질 선택",
+    viewA: "산성 용액 비커와 염기성 용액 비커",
+    logA: "관찰 결과 비교표",
+    shell: "달걀 껍데기",
+    marble: "대리암 조각",
+    egg: "삶은 달걀흰자",
+    tofu: "두부 조각",
+    sub: "묽은 식초",
+    fizz: "기포가 생기며 녹아요",
+    soft: "흐물흐물, 뿌옇게 돼요",
+    none: "변화 없음",
+    todo: "아직 실험 전",
+    note: "오래 걸리는 변화를 빠르게 보여 주는 가상 실험이에요.",
+    start: "물질을 하나 골라 두 비커에 동시에 넣어 보세요!",
+    drop: m=>`${m}: 두 비커에 넣고 관찰하는 중…`,
+    fizzMsg: m=>`${m}: 산성 용액에서만 기포가 생기며 조금씩 녹아요!`,
+    softMsg: m=>`${m}: 염기성 용액에서만 흐물흐물해지고 용액이 뿌옇게 돼요!`,
+    done: "비교 완성! 산성은 달걀 껍데기·대리암을, 염기성은 달걀흰자·두부를 변화시켜요.",
+    cleared: "기록을 모두 지웠어요. 처음부터 다시 실험해 봐요!"
+  },
+  'ko-easy': {
+    acid: "산성",
+    base: "염기성",
+    acidSol: "산성 용액",
+    baseSol: "염기성 용액",
+    reset: "처음부터",
+    title: "산성·염기성 용액에 넣어 보기",
+    pickA: "넣을 것 고르기",
+    viewA: "산성 용액 비커와 염기성 용액 비커",
+    logA: "살펴본 결과 표",
+    shell: "달걀 껍데기",
+    marble: "대리암 조각",
+    egg: "삶은 달걀흰자",
+    tofu: "두부 조각",
+    sub: "물 탄 식초",
+    fizz: "기체 방울이 나며 녹아요",
+    soft: "흐물흐물, 뿌옇게 돼요",
+    none: "그대로",
+    todo: "아직 실험 안 함",
+    note: "오래 걸리는 변화를 빠르게 보여 주는 가상 실험이에요.",
+    start: "하나를 골라 두 비커에 같이 넣어 보세요!",
+    drop: m=>`${m}: 두 비커에 넣고 살펴보고 있어요…`,
+    fizzMsg: m=>`${m}: 산성 용액에서만 공기 방울이 나며 조금씩 녹아요!`,
+    softMsg: m=>`${m}: 염기성 용액에서만 흐물흐물해지고 용액이 뿌옇게 돼요!`,
+    done: "다 비교했어요! 산성은 달걀 껍데기·대리암을 녹여요. 염기성은 달걀흰자·두부를 흐물흐물하게 해요.",
+    cleared: "기록을 다 지웠어요. 처음부터 다시 해 보세요!"
+  },
+  en: {
+    acid: "Acidic",
+    base: "Basic",
+    acidSol: "Acidic solution",
+    baseSol: "Basic solution",
+    reset: "Reset",
+    title: "Acid and Base Reaction Lab",
+    pickA: "Choose a material",
+    viewA: "Beakers of acidic and basic solution",
+    logA: "Results comparison",
+    shell: "Eggshell",
+    marble: "Marble chips",
+    egg: "Boiled egg white",
+    tofu: "Tofu",
+    sub: "Diluted vinegar",
+    fizz: "Bubbles and dissolves",
+    soft: "Goes soft and cloudy",
+    none: "No change",
+    todo: "Not tested yet",
+    note: "This virtual lab speeds up changes that take a long time.",
+    start: "Choose a material and drop it into both beakers!",
+    drop: m=>`${m}: dropping into both beakers…`,
+    fizzMsg: m=>`${m}: it bubbles and slowly dissolves only in the acidic solution!`,
+    softMsg: m=>`${m}: it goes soft and makes the liquid cloudy only in the basic solution!`,
+    done: "All compared! Acid changes eggshell and marble; base changes egg white and tofu.",
+    cleared: "The record is cleared. Start again!"
+  },
+  zh: {
+    acid: "酸性",
+    base: "碱性",
+    acidSol: "酸性溶液",
+    baseSol: "碱性溶液",
+    reset: "重置",
+    title: "酸碱反应实验室",
+    pickA: "选择要放入的物质",
+    viewA: "酸性溶液和碱性溶液烧杯",
+    logA: "观察结果比较表",
+    shell: "鸡蛋壳",
+    marble: "大理石碎块",
+    egg: "熟蛋白",
+    tofu: "豆腐块",
+    sub: "稀释的醋",
+    fizz: "冒泡并溶解",
+    soft: "变软、变浑浊",
+    none: "无变化",
+    todo: "还没有实验",
+    note: "这是把缓慢变化加快展示的虚拟实验。",
+    start: "选择一种物质，同时放入两个烧杯吧！",
+    drop: m=>`${m}：正在放入两个烧杯并观察…`,
+    fizzMsg: m=>`${m}：只在酸性溶液中冒泡并慢慢溶解！`,
+    softMsg: m=>`${m}：只在碱性溶液中变软，溶液变浑浊！`,
+    done: "比较完成！酸性使蛋壳和大理石变化，碱性使蛋白和豆腐变化。",
+    cleared: "记录已清除，重新开始实验吧！"
+  },
+  vi: {
+    acid: "Axit",
+    base: "Bazơ",
+    acidSol: "Dung dịch axit",
+    baseSol: "Dung dịch bazơ",
+    reset: "Làm lại",
+    title: "Phòng thí nghiệm phản ứng axit và bazơ",
+    pickA: "Chọn vật để thả vào",
+    viewA: "Cốc dung dịch axit và cốc dung dịch bazơ",
+    logA: "Bảng so sánh kết quả",
+    shell: "Vỏ trứng",
+    marble: "Mảnh đá hoa",
+    egg: "Lòng trắng trứng luộc",
+    tofu: "Miếng đậu phụ",
+    sub: "Giấm pha loãng",
+    fizz: "Sủi bọt và tan",
+    soft: "Mềm nhũn, vẩn đục",
+    none: "Không đổi",
+    todo: "Chưa thí nghiệm",
+    note: "Thí nghiệm ảo này tua nhanh những thay đổi diễn ra chậm.",
+    start: "Chọn một vật và thả vào cả hai cốc!",
+    drop: m=>`${m}: đang thả vào hai cốc…`,
+    fizzMsg: m=>`${m}: chỉ sủi bọt và tan dần trong dung dịch axit!`,
+    softMsg: m=>`${m}: chỉ mềm nhũn và làm đục nước trong dung dịch bazơ!`,
+    done: "So sánh xong! Axit làm biến đổi vỏ trứng và đá hoa; bazơ làm biến đổi lòng trắng trứng và đậu phụ.",
+    cleared: "Đã xóa kết quả. Hãy thí nghiệm lại nhé!"
+  },
+  ja: {
+    acid: "酸性",
+    base: "アルカリ性",
+    acidSol: "酸性の水溶液",
+    baseSol: "アルカリ性の水溶液",
+    reset: "リセット",
+    title: "酸性・アルカリ性の反応実験室",
+    pickA: "入れるものを選ぶ",
+    viewA: "酸性とアルカリ性の水溶液のビーカー",
+    logA: "観察結果の比較表",
+    shell: "卵のから",
+    marble: "大理石のかけら",
+    egg: "ゆで卵の白身",
+    tofu: "とうふ",
+    sub: "うすめた酢",
+    fizz: "あわを出してとける",
+    soft: "やわらかくなりにごる",
+    none: "変化なし",
+    todo: "まだ実験前",
+    note: "時間のかかる変化を速く見せる仮想実験です。",
+    start: "1つ選んで、2つのビーカーに同時に入れましょう！",
+    drop: m=>`${m}：2つのビーカーに入れて観察中…`,
+    fizzMsg: m=>`${m}：酸性の水溶液だけであわを出し、少しずつとけます！`,
+    softMsg: m=>`${m}：アルカリ性の水溶液だけでやわらかくなり、液がにごります！`,
+    done: "比較完成！酸性は卵のからと大理石を、アルカリ性は白身ととうふを変化させます。",
+    cleared: "記録を消しました。最初から実験しましょう！"
+  },
+  ru: {
+    acid: "Кислый",
+    base: "Щелочной",
+    acidSol: "Кислый раствор",
+    baseSol: "Щелочной раствор",
+    reset: "Сброс",
+    title: "Лаборатория: кислоты и щёлочи",
+    pickA: "Выбор вещества",
+    viewA: "Стаканы с кислым и щелочным растворами",
+    logA: "Сравнение результатов",
+    shell: "Яичная скорлупа",
+    marble: "Кусочки мрамора",
+    egg: "Белок варёного яйца",
+    tofu: "Кусочки тофу",
+    sub: "Разбавленный уксус",
+    fizz: "Пузырится и растворяется",
+    soft: "Размягчается и мутнеет",
+    none: "Без изменений",
+    todo: "Ещё не проверено",
+    note: "Виртуальный опыт: медленные изменения показаны быстро.",
+    start: "Выбери вещество и опусти его сразу в оба стакана!",
+    drop: m=>`${m}: опускаем в оба стакана…`,
+    fizzMsg: m=>`${m}: пузырьки и растворение только в кислом растворе!`,
+    softMsg: m=>`${m}: размягчается, и раствор мутнеет только в щёлочи!`,
+    done: "Готово! Кислота меняет скорлупу и мрамор, щёлочь — белок и тофу.",
+    cleared: "Записи стёрты. Начни сначала!"
+  },
+  th: {
+    acid: "กรด",
+    base: "เบส",
+    acidSol: "สารละลายกรด",
+    baseSol: "สารละลายเบส",
+    reset: "เริ่มใหม่",
+    title: "ห้องทดลองปฏิกิริยากรดและเบส",
+    pickA: "เลือกวัสดุที่จะใส่",
+    viewA: "บีกเกอร์สารละลายกรดและเบส",
+    logA: "ตารางเปรียบเทียบผล",
+    shell: "เปลือกไข่",
+    marble: "เศษหินอ่อน",
+    egg: "ไข่ขาวต้ม",
+    tofu: "ชิ้นเต้าหู้",
+    sub: "น้ำส้มสายชูเจือจาง",
+    fizz: "เกิดฟองและละลาย",
+    soft: "นิ่มเละและขุ่น",
+    none: "ไม่เปลี่ยนแปลง",
+    todo: "ยังไม่ได้ทดลอง",
+    note: "การทดลองจำลองนี้เร่งการเปลี่ยนแปลงที่ใช้เวลานาน",
+    start: "เลือกวัสดุหนึ่งอย่างแล้วใส่ลงในบีกเกอร์ทั้งสอง!",
+    drop: m=>`${m}: กำลังใส่ลงในบีกเกอร์ทั้งสอง…`,
+    fizzMsg: m=>`${m}: เกิดฟองและค่อย ๆ ละลายเฉพาะในสารละลายกรด!`,
+    softMsg: m=>`${m}: นิ่มเละและทำให้น้ำขุ่นเฉพาะในสารละลายเบส!`,
+    done: "เปรียบเทียบครบแล้ว! กรดทำให้เปลือกไข่กับหินอ่อนเปลี่ยน เบสทำให้ไข่ขาวกับเต้าหู้เปลี่ยน",
+    cleared: "ล้างบันทึกแล้ว เริ่มทดลองใหม่กันเลย!"
+  },
+  tl: {
+    acid: "Asidiko",
+    base: "Basiko",
+    acidSol: "Asidikong solusyon",
+    baseSol: "Basikong solusyon",
+    reset: "Ulitin",
+    title: "Lab ng Reaksiyon ng Asido at Base",
+    pickA: "Pumili ng ilalagay",
+    viewA: "Mga beaker ng asidiko at basikong solusyon",
+    logA: "Paghahambing ng resulta",
+    shell: "Balat ng itlog",
+    marble: "Piraso ng marmol",
+    egg: "Puti ng nilagang itlog",
+    tofu: "Piraso ng tokwa",
+    sub: "Pinalabnaw na suka",
+    fizz: "Bumubula at natutunaw",
+    soft: "Lumalambot at lumalabo",
+    none: "Walang pagbabago",
+    todo: "Hindi pa nasusubok",
+    note: "Pinabilis dito ang mga pagbabagong matagal mangyari.",
+    start: "Pumili ng isa at ihulog ito sa dalawang beaker!",
+    drop: m=>`${m}: inihuhulog sa dalawang beaker…`,
+    fizzMsg: m=>`${m}: bumubula at unti-unting natutunaw sa asidikong solusyon lamang!`,
+    softMsg: m=>`${m}: lumalambot at lumalabo ang likido sa basikong solusyon lamang!`,
+    done: "Kumpleto na! Binabago ng asido ang balat ng itlog at marmol; ng base ang puti ng itlog at tokwa.",
+    cleared: "Nabura na ang tala. Magsimula ulit!"
+  },
+  km: {
+    acid: "អាស៊ីត",
+    base: "បាស",
+    acidSol: "សូលុយស្យុងអាស៊ីត",
+    baseSol: "សូលុយស្យុងបាស",
+    reset: "សាជាថ្មី",
+    title: "កន្លែងពិសោធប្រតិកម្មអាស៊ីតនិងបាស",
+    pickA: "ជ្រើសរើសវត្ថុដែលត្រូវដាក់",
+    viewA: "កែវសូលុយស្យុងអាស៊ីតនិងបាស",
+    logA: "តារាងប្រៀបធៀបលទ្ធផល",
+    shell: "សំបកស៊ុត",
+    marble: "បំណែកថ្មម៉ាប",
+    egg: "ស៊ុតសស្ងោរ",
+    tofu: "ដុំតៅហ៊ូ",
+    sub: "ទឹកខ្មេះពង្រាវ",
+    fizz: "ចេញពពុះ ហើយរលាយ",
+    soft: "ទន់ ហើយល្អក់",
+    none: "មិនប្រែប្រួល",
+    todo: "មិនទាន់ពិសោធ",
+    note: "ពិសោធន៍និម្មិតនេះបង្ហាញការប្រែប្រួលយឺតឱ្យលឿន។",
+    start: "ជ្រើសរើសវត្ថុមួយ រួចដាក់ក្នុងកែវទាំងពីរ!",
+    drop: m=>`${m}៖ កំពុងដាក់ក្នុងកែវទាំងពីរ…`,
+    fizzMsg: m=>`${m}៖ ចេញពពុះ ហើយរលាយបន្តិចម្តងៗតែក្នុងអាស៊ីត!`,
+    softMsg: m=>`${m}៖ ទន់ ហើយធ្វើឱ្យទឹកល្អក់តែក្នុងបាស!`,
+    done: "ប្រៀបធៀបចប់ហើយ! អាស៊ីតធ្វើឱ្យសំបកស៊ុតនិងថ្មម៉ាបប្រែ បាសធ្វើឱ្យស៊ុតសនិងតៅហ៊ូប្រែ។",
+    cleared: "បានលុបកំណត់ត្រា។ សូមពិសោធម្តងទៀត!"
+  },
+  mn: {
+    acid: "Хүчиллэг",
+    base: "Шүлтлэг",
+    acidSol: "Хүчиллэг уусмал",
+    baseSol: "Шүлтлэг уусмал",
+    reset: "Дахин эхлэх",
+    title: "Хүчил ба шүлтийн урвалын туршилт",
+    pickA: "Хийх зүйлээ сонгох",
+    viewA: "Хүчиллэг ба шүлтлэг уусмалтай аяга",
+    logA: "Үр дүнгийн харьцуулалт",
+    shell: "Өндөгний хальс",
+    marble: "Гантигийн хэсэг",
+    egg: "Чанасан өндөгний цагаан",
+    tofu: "Дүпү",
+    sub: "Шингэлсэн цуу",
+    fizz: "Бөмбөлөг гарч уусна",
+    soft: "Зөөлөрч, булингартана",
+    none: "Өөрчлөлтгүй",
+    todo: "Туршиж үзээгүй",
+    note: "Удаан явагддаг өөрчлөлтийг хурдан харуулсан виртуал туршилт.",
+    start: "Нэгийг сонгоод хоёр аяганд зэрэг хийгээрэй!",
+    drop: m=>`${m}: хоёр аяганд хийж байна…`,
+    fizzMsg: m=>`${m}: зөвхөн хүчиллэг уусмалд бөмбөлөг гарч, аажим уусна!`,
+    softMsg: m=>`${m}: зөвхөн шүлтлэг уусмалд зөөлөрч, уусмал булингартана!`,
+    done: "Харьцууллаа! Хүчил нь хальс, гантигийг, шүлт нь өндөгний цагаан, дүпүг өөрчилнө.",
+    cleared: "Тэмдэглэлийг арилгалаа. Дахин эхлээрэй!"
+  },
+  uz: {
+    acid: "Kislotali",
+    base: "Ishqoriy",
+    acidSol: "Kislotali eritma",
+    baseSol: "Ishqoriy eritma",
+    reset: "Qaytadan",
+    title: "Kislota va ishqor tajribasi",
+    pickA: "Solinadigan narsani tanlash",
+    viewA: "Kislotali va ishqoriy eritmali stakanlar",
+    logA: "Natijalarni taqqoslash",
+    shell: "Tuxum poʻchogʻi",
+    marble: "Marmar boʻlaklari",
+    egg: "Qaynatilgan tuxum oqi",
+    tofu: "Tofu boʻlagi",
+    sub: "Suyultirilgan sirka",
+    fizz: "Pufakchalar chiqib eriydi",
+    soft: "Yumshab, xiralashadi",
+    none: "Oʻzgarmaydi",
+    todo: "Hali sinalmagan",
+    note: "Bu virtual tajriba sekin oʻzgarishlarni tez koʻrsatadi.",
+    start: "Bittasini tanlab, ikkala stakanga birga sol!",
+    drop: m=>`${m}: ikkala stakanga solinmoqda…`,
+    fizzMsg: m=>`${m}: faqat kislotali eritmada pufakchalar chiqib, asta eriydi!`,
+    softMsg: m=>`${m}: faqat ishqoriy eritmada yumshab, suyuqlik xiralashadi!`,
+    done: "Taqqoslandi! Kislota poʻchoq va marmarni, ishqor tuxum oqi va tofuni oʻzgartiradi.",
+    cleared: "Yozuvlar oʻchirildi. Qaytadan boshla!"
+  }
+};
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e);
+      const box = e.closest('[data-box]') || e;   // data-box: 표처럼 함께 높이를 지켜야 하는 상자
+      return e.matches('.over') ? e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1 : range.getBoundingClientRect().width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1
+        || (e.matches("button") && range.getBoundingClientRect().height > e.clientHeight + 1) || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const t0 = performance.now();
+  (function step() { const p = Math.min(1, (performance.now() - t0) / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+
+/* ---------- 유리 기구 공용 동작 ---------- */
+const lift = (e, y) => { e.querySelectorAll('.lv').forEach(r => r.setAttribute('y', y)); e.querySelectorAll('.lt').forEach(r => r.setAttribute('cy', y)); };
+/* 고무 꼭지 누르기 k: 0(뗌)~1(눌림) */
+function squeeze(e, k) { e.querySelector('.bulb').setAttribute('transform', `translate(0 -80) scale(${1 - .34 * k} ${1 + .03 * k}) translate(0 80)`); e.querySelector('.ink').setAttribute('transform', `scale(1 ${1 - .3 * k})`); }
+/* 물결: 고리 3개가 차례로 퍼진다 (p 0~1) */
+function rings(e, p, rx, ry, cy) { [...e.children].forEach((c, i) => { const q = Math.max(0, Math.min(1, p * 1.5 - i * .22)), k = 1 - (1 - q) ** 2; c.setAttribute('cy', cy); c.setAttribute('rx', 3 + (rx - 3) * k); c.setAttribute('ry', (3 + (rx - 3) * k) * ry / rx); c.setAttribute('opacity', q > 0 && q < 1 ? (1 - q) * .95 : 0); }); }
+/* 색소 구름: 수면에서 가라앉으며 넓게 퍼진다 */
+const PUFF = [[0, .95, 1, 0], [-.42, .62, .8, .06], [.46, .7, .85, .1], [-.2, .84, .6, .16], [.22, .48, .75, .04], [-.66, .36, .7, .2], [.7, .4, .65, .24]];
+function puff(e, p, x, y, w, h, r) { [...e.children].forEach((c, i) => { const [dx, dy, s, t] = PUFF[i], q = Math.max(0, Math.min(1, (p - t) / (1 - t))), k = 1 - (1 - q) ** 2; c.setAttribute('cx', x + w * dx * k + 4 * Math.sin(q * 6 + i)); c.setAttribute('cy', y + h * dy * k); c.setAttribute('rx', 3 + r * s * k); c.setAttribute('ry', 4 + r * s * k * .8); c.setAttribute('opacity', q ? .85 * (1 - k * .5) : 0); }); }
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const blend = (a, b, p) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) {
+  busy = b; $('lab').classList.toggle('busy', b);
+  document.querySelectorAll('button').forEach(e => e.setAttribute('aria-disabled', b));
+}
+
+/* 물질: 어느 용액에서 어떻게 변하는가 */
+const MAT = { shell: { on: 'acid', how: 'fizz' }, marble: { on: 'acid', how: 'fizz' }, egg: { on: 'base', how: 'soft' }, tofu: { on: 'base', how: 'soft' } };
+const IDS = Object.keys(MAT), SIDES = ['acid', 'base'];
+const GROUPS = ['.tabs button', '.sec', '.msg', '.cap', '.note', 'thead th', 'tbody th', 'tbody td'];
+const FIRST = () => T.start;
+let cur = '', rec = {};
+const q = (side, c) => document.querySelector('#' + side + ' .' + c);
+
+$('tabs').innerHTML = IDS.map(i => `<button type="button" data-m="${i}"><svg aria-hidden="true"><use href="#m-${i}"></use></svg><span></span></button>`).join('');
+/* 기포: 시료 표면에서 태어나 커지며 올라와 수면에서 터진다 */
+const seeded = n => { const v = Math.sin(n * 91.7) * 4375.5; return v - Math.floor(v); };
+SIDES.forEach(s => {
+  q(s, 'bubs').innerHTML = Array.from({ length: 34 }, (_, i) => { const x = 178 + 64 * seeded(i + 1), y = 226 + 34 * seeded(i + 40), t = 1.3 + 1.5 * seeded(i + 80);
+    return `<circle class="fz" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.8 + 4.2 * seeded(i + 120) ** 2).toFixed(1)}" style="--d:${(y - 156).toFixed(0)}px;--x:${(10 * seeded(i + 160) - 5).toFixed(0)}px;animation-duration:${t.toFixed(2)}s;animation-delay:-${(t * seeded(i + 200)).toFixed(2)}s"/>`; }).join('');
+  q(s, 'cling').innerHTML = Array.from({ length: 26 }, (_, i) => `<circle class="cl" cx="${(180 + 60 * seeded(i + 300)).toFixed(1)}" cy="${(234 + 32 * seeded(i + 340)).toFixed(1)}" r="${(1.1 + 1.6 * seeded(i + 380)).toFixed(1)}" style="animation-delay:-${(1.3 * seeded(i + 420)).toFixed(2)}s"/>`).join('');
+  q(s, 'foam').innerHTML = Array.from({ length: 30 }, (_, i) => { const r = i % 3 ? .93 : .5 + .4 * seeded(i + 500), t = i * 2.4; return `<circle cx="${(210 + 66 * r * Math.cos(t)).toFixed(1)}" cy="${(151 + 6.5 * r * Math.sin(t)).toFixed(1)}" r="${(1.6 + 2.6 * seeded(i + 540)).toFixed(1)}"/>`; }).join('');
+});
+
+/* 물질의 모습: y 위치, 반응 정도 p(0~1) */
+function place(side, y, p, seen = 1) {
+  const m = MAT[cur], hit = m && m.on === side, fizz = hit && m.how === 'fizz', soft = hit && m.how === 'soft', set = (c, o) => { const e = q(side, c); for (const k in o) e.setAttribute(k, o[k]); };
+  const shake = fizz && p > 0 && p < 1 ? Math.sin(p * 90) * .7 : 0;   // 기포에 밀려 살짝 흔들린다
+  const sx = fizz ? 1 - .3 * p : soft ? 1 + .14 * p : 1, sy = fizz ? 1 - .38 * p : soft ? 1 - .3 * p : 1;
+  const sway = y > 168 && y < 271 ? Math.sin(y / 13) * 5 : 0, tf = `translate(${210 + shake - 42 * sx} ${y - 62 * sy}) rotate(${sway} 42 31) scale(${sx} ${sy})`, wet = y > 168;
+  for (const [c, on] of [['item', wet], ['air', !wet], ['fuzz', false]]) { set(c, { transform: tf, opacity: seen && on ? 1 : 0 }); if (cur) q(side, c).firstElementChild.setAttribute('href', '#m-' + cur); }
+  // 염기성에서 흐물흐물: 또렷한 모습이 옅어지고, 흐린 테두리와 뿌연 물질이 번져 나온다
+  if (soft && wet && seen) { q(side, 'item').style.filter = p ? `blur(${(1.5 * p).toFixed(2)}px)` : ''; set('item', { opacity: 1 - .12 * p }); set('fuzz', { opacity: .9 * p }); } else q(side, 'item').style.filter = '';
+  set('ish', { opacity: seen && wet ? Math.max(0, (y - 230) / 42) * .8 : 0 });
+  set('cloud', { opacity: soft ? .42 * p * p : 0 }); set('wisp', { opacity: soft ? Math.min(1, p * 2) * (1 - .55 * p) : 0 }); if (soft) puff(q(side, 'wisp'), p, 210, 244, 62, -66, 24);
+  for (const c of ['bubs', 'cling']) { set(c, { opacity: fizz ? Math.min(1, p * 6) : 0 }); q(side, c).style.display = fizz ? '' : 'none'; } set('foam', { opacity: fizz ? Math.max(0, Math.min(1, p * 3 - .4)) : 0 });
+}
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b => { b.lastChild.textContent = T[b.dataset.m]; b.setAttribute('aria-pressed', b.dataset.m === cur); });
+  $('rows').innerHTML = IDS.map(id => `<tr class="${id === cur ? 'now' : ''}"><th scope="row">${T[id]}</th>` + SIDES.map(s =>
+    !rec[id] ? `<td aria-label="${T.todo}">${ico('question')}</td>`
+    : MAT[id].on === s ? `<td><span class="res ${s}">${sym(s)}${T[MAT[id].how]}</span></td>`
+    : `<td class="none">${sym('none')}${T.none}</td>`).join('') + '</tr>').join('');
+}
+async function run(id) {
+  cur = id; setBusy(true); render(); refit(); say(() => T.drop(T[id]));
+  // 공중에서는 빨라지며 떨어지고, 물속에서는 천천히 흔들리며 가라앉는다
+  await tween(1500, p => { const y = p < .28 ? 88 + 82 * (p / .28) ** 2 : 170 + 102 * (1 - (1 - (p - .28) / .72) ** 1.6); SIDES.forEach(s => { place(s, y, 0); rings(q(s, 'rip'), Math.max(0, (p - .24) / .76), 68, 8, 152); }); });
+  await tween(4200, p => SIDES.forEach(s => place(s, 272, p)));
+  rec[id] = true; render(); refit();
+  const n = IDS.filter(i => rec[i]).length, how = MAT[id].how + 'Msg';
+  say(() => n === 4 ? T.done : `${T[how](T[id])} (${n}/4)`, 'good', n === 4 ? 'sparkle' : 'check-circle');
+  setBusy(false);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || busy) return;
+  if (b.dataset.m) run(b.dataset.m);
+  else if (b.id === 'reset') { cur = ''; rec = {}; SIDES.forEach(s => place(s, 272, 0, 0)); render(); refit(); say(() => T.cleared); }
+});
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = (lang === 'ko-easy' ? 'ko' : lang); document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 글자 크기를 다시 맞춘다
+new ResizeObserver(() => refit()).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+
+last = [() => FIRST()]; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

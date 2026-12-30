@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생활 용액 6종 관찰 & 분류 보드 [6과09-01]</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  :root[lang=zh] body, :root[lang=ja] body { word-break: normal; }
+  :root[lang=ja] body { word-break: auto-phrase; }
+  :root[lang=ja] :is(th, dt, button, .card b, .mini b) { word-break: keep-all; }   /* 낱말 안의 끊을 자리는 폭 없는 공백으로 표시 */
+  /* 태국어·크메르어: 전용 글꼴, 위아래 부호가 잘리지 않는 줄간격 */
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) body, html:lang(km) body { word-break: normal; }
+  html:lang(th) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.45; }
+  html:lang(km) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.6; }
+  /* 색약 모드에서만 보이는 기호 */
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  :root {
+    --p: #7C5DFA; --p-soft: #ECE6FF; --p-deep: #4C2DB8; --paper: #FAFAF9;
+    --ink: #1e2433; --sub: #475066; --line: #dcd8eb; --ok: #14804a; --no: #c2334a;
+    --ico-fill: #d8ccff;
+    --lemon: #f6dc62; --soap: #dfdde6; --glass: #7cc3f0; --ok-soft: #d3f3df; --no-soft: #fde0e4;
+  }
+  /* 색약 모드: Okabe-Ito 팔레트 */
+  .cvd-mode { --ok: #0072B2; --no: #D55E00; --ok-soft: #d6ebf8; --no-soft: #ffe3cf; --lemon: #F0E442; --glass: #56B4E9; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* 모든 치수가 rem. 화면이 최소 40×29rem 을 항상 담도록 rem 을 정해 스크롤이 생기지 않는다. */
+  html { font-size: min(calc(100vw / 40), calc(100vh / 29), 24px); }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: var(--font);
+    background: var(--paper); color: var(--ink); line-height: 1.35; user-select: none;
+    word-break: keep-all;
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:focus-visible { outline: .18rem solid var(--p-deep); outline-offset: .12rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; }
+  .num { font-family: Outfit, "Pretendard Variable", sans-serif; }
+
+  .board {
+    width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem;
+    grid-template-rows: 2.5rem minmax(0, 1fr) 1.5rem minmax(0, 1fr);
+  }
+  header { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+  h1 { flex: 1; min-width: 0; font-size: 1.12rem; font-weight: 800; color: var(--p-deep); white-space: nowrap; margin-right: auto; }
+  h1 .ico { width: 1.45em; height: 1.45em; vertical-align: -.36em; margin-right: .3rem; }
+  .tabs { display: flex; gap: .2rem; background: var(--p-soft); border-radius: .7rem; padding: .22rem; height: 100%; }
+  .tabs button { padding: 0 .8rem; border-radius: .5rem; font-size: .92rem; font-weight: 700; color: var(--p-deep); white-space: nowrap; transition: background .2s, color .2s; }
+  .tabs button[aria-pressed=true] { background: var(--p); color: #fff; }
+  .reset { height: 100%; padding: 0 .8rem; border: .09rem solid #cfc6f2; border-radius: .7rem; background: #fff; font-size: .92rem; font-weight: 700; color: var(--p-deep); white-space: nowrap; }
+  .reset:hover { background: var(--p-soft); }
+
+  /* 선반 */
+  .shelf { position: relative; min-height: 0; }
+  .cards { height: 100%; display: grid; gap: .5rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .slot { border: .1rem dashed #d5cef0; border-radius: .8rem; min-height: 0; min-width: 0; }
+  .slot:has(.card) { border-color: transparent; }
+  .card {
+    width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .3rem; padding: .5rem .2rem .6rem; background: #fff; border: .1rem solid var(--line); border-radius: .75rem;
+    transition: transform .18s, border-color .18s, box-shadow .18s;
+  }
+  .card:hover { transform: translateY(-.2rem); border-color: var(--p); box-shadow: 0 .4rem 1rem rgba(76,45,184,.14); }
+  .card svg { flex: 1; min-height: 0; width: 100%; }
+  .card b { flex: none; max-width: 100%; font-size: .95rem; font-weight: 700; line-height: 1.15; text-align: center; }
+
+  .hint { text-align: center; font-size: .98rem; font-weight: 600; color: var(--sub); white-space: nowrap; }
+  .hint.ask { color: var(--p-deep); font-weight: 800; }
+
+  /* 관찰 팝업 / 결과: 선반 위만 덮어 바구니는 계속 누를 수 있다 */
+  .over {
+    position: absolute; inset: 0; z-index: 10; background: #fff; border: .14rem solid var(--p); border-radius: .9rem;
+    box-shadow: 0 .6rem 1.8rem rgba(76,45,184,.18); display: none;
+  }
+  .over.on { display: flex; animation: pop .28s cubic-bezier(.2,1.2,.4,1); }
+  @keyframes pop { from { opacity: 0; transform: scale(.94); } }
+  .look { font-size: 1rem; align-items: center; justify-content: center; gap: 1.6rem; padding: .5rem 1.4rem; }
+  .lens { height: 100%; aspect-ratio: 1; max-width: 32%; flex: none; }
+  .info { min-width: 0; }
+  .look h2 .ico { margin-right: .3rem; }
+  .info h2 { font-size: 1.35em; font-weight: 800; color: var(--p-deep); margin-bottom: .35rem; }
+  .info dl { display: grid; grid-template-columns: auto 1fr; gap: .28rem .8rem; }
+  .info dt { font-weight: 700; color: var(--p-deep); background: var(--p-soft); border-radius: .4rem; padding: .02rem .55rem; text-align: center; align-self: start; white-space: nowrap; }
+  .close { position: absolute; top: .5rem; right: .5rem; height: 1.9rem; padding: 0 .75rem; border-radius: .5rem; font-size: .9rem; font-weight: 700; color: var(--p-deep); }
+  .close:hover { background: var(--p-soft); }
+
+  .result { font-size: 1rem; align-items: center; justify-content: center; gap: 1.6rem; padding: .6rem 1.6rem; }
+  .score { flex: none; text-align: center; color: var(--p-deep); font-weight: 700; font-size: .95rem; }
+  .score .num { display: block; font-size: 3.4rem; line-height: 1; font-weight: 800; }
+  .score small { font-size: 1.4rem; }
+  .result h2 { font-size: 1.25em; font-weight: 800; margin-bottom: .3rem; }
+  .result p { color: var(--sub); }
+  .next { margin-top: .6rem; background: var(--p); color: #fff; font-weight: 700; font-size: .95em; padding: .42rem 1.1rem; border-radius: .6rem; --ico-fill: rgba(255,255,255,.28); }
+  .next .ico { margin-left: .35rem; }
+  .next:hover { background: var(--p-deep); }
+
+  /* 바구니 */
+  .baskets { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; min-height: 0; }
+  .basket {
+    position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column;
+    background: #F5F2FF; border: .14rem solid #cfc6f2; border-radius: .7rem .7rem 1.8rem 1.8rem;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+  }
+  .basket .drop { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+  .basket h3 {
+    display: flex; justify-content: center; align-items: center; gap: .5rem; height: 2.1rem; flex: none;
+    font-size: 1.05rem; font-weight: 800; color: var(--p-deep); background: var(--p-soft); border-radius: .55rem .55rem 0 0;
+  }
+  .basket h3 .num { background: #fff; border-radius: 1rem; min-width: 1.6rem; text-align: center; font-size: .92rem; padding: 0 .4rem; }
+  .basket h3, .items { pointer-events: none; position: relative; }
+  .ready .basket { border-color: var(--p); box-shadow: 0 0 0 .22rem rgba(124,93,250,.16); }
+  .ready .basket:hover { background: #e4dbff; }
+  .basket.nudge { animation: nudge .35s; }
+  @keyframes nudge { 30% { transform: translateX(-.3rem); } 70% { transform: translateX(.3rem); } }
+  .items { flex: 1; min-height: 0; padding: .35rem 1rem .5rem; display: grid; gap: .25rem; grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+  .few .items { grid-template-rows: minmax(0, 1fr); padding: .6rem 1rem .8rem; }
+  .mini { pointer-events: auto; position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; border-radius: .6rem; padding: .15rem 0; }
+  .mini:hover { background: #fff; }
+  .mini svg { flex: 1; min-height: 0; width: 100%; }
+  .mini b { flex: none; max-width: 100%; font-size: .86rem; line-height: 1.1; font-weight: 700; text-align: center; }
+  .mark { position: absolute; top: 0; left: calc(50% + .7rem); width: 1.5rem; height: 1.5rem; animation: pop .3s; }
+  .mark .ico { display: block; width: 100%; height: 100%; }
+  .mark.o { color: var(--ok); --ico-fill: var(--ok-soft); } .mark.x { color: var(--no); --ico-fill: var(--no-soft); }
+
+  .bub { animation: rise 1.8s linear infinite; }
+  @keyframes rise { from { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-22px); opacity: 0; } }
+
+  /* 세로로 긴 화면 */
+  @media (max-aspect-ratio: 1/1) {
+    html { font-size: min(calc(100vw / 27), calc(100vh / 45), 24px); }
+    .board { grid-template-rows: auto minmax(0, 1.15fr) 2.5rem minmax(0, 1fr); }
+    .hint { white-space: normal; line-height: 1.22; align-self: center; max-height: 100%; }
+    .lens { max-width: 27%; }
+    header { flex-wrap: wrap; row-gap: .5rem; }
+    header .reset, header h1 { height: 2.3rem; } header h1 { line-height: 2.3rem; }
+    .tabs { order: 3; width: 100%; height: 2.7rem; } .tabs button { flex: 1; }
+    .cards { grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+    .items { grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); padding: .4rem .5rem 1rem; }
+    .few .items { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .look, .result { gap: .7rem; padding: .6rem .8rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="board" id="board">
+  <header>
+    <h1><svg class="ico" aria-hidden="true"><use href="#ico-flask"></use></svg><span data-i="title"></span></h1>
+    <div class="tabs" role="group" data-aria="critA">
+      <button type="button" data-c="color"></button>
+      <button type="button" data-c="clear"></button>
+    </div>
+    <button type="button" class="reset" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button>
+  </header>
+
+  <section class="shelf" data-aria="shelfA">
+    <div class="cards" id="cards"></div>
+    <div class="over result" id="result">
+      <div class="score"><span class="num"><span id="sc"></span><small>/6</small></span><span data-i="score"></span></div>
+      <div><h2 id="rTitle"></h2><p id="rText"></p><button type="button" class="next" id="next"></button></div>
+    </div>
+    <div class="over look" id="look" role="dialog" data-aria="lookA">
+      <svg class="lens" id="lens" viewBox="0 0 120 120" aria-hidden="true"></svg>
+      <div class="info">
+        <h2><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg><span id="lName"></span></h2>
+        <dl><dt data-i="kColor"></dt><dd id="lColor"></dd><dt data-i="kClear"></dt><dd id="lClear"></dd><dt data-i="kFeat"></dt><dd id="lFeat"></dd></dl>
+      </div>
+      <button type="button" class="close" id="close" data-aria="closeA" data-i="close"></button>
+    </div>
+  </section>
+
+  <p class="hint" id="hint" aria-live="polite"></p>
+
+  <section class="baskets" id="baskets" data-aria="basketsA">
+    <div class="basket"><button type="button" class="drop" data-b="0"></button><h3><span></span><span class="num"></span></h3><div class="items"></div></div>
+    <div class="basket"><button type="button" class="drop" data-b="1"></button><h3><span></span><span class="num"></span></h3><div class="items"></div></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const eul = w => w + ((w.charCodeAt(w.length - 1) - 44032) % 28 ? '을' : '를');
+
+/* ---------- 11개 언어 ---------- */
+const I18N = {
+  ko: {
+    sep: ', ',
+    title: '용액 분류 보드',
+    reset: '초기화',
+    close: '닫기',
+    closeA: '관찰 닫기',
+    critA: '분류 기준',
+    shelfA: '용액 선반',
+    lookA: '돋보기 관찰',
+    basketsA: '분류 바구니',
+    tabs: { color: '기준 A · 색깔 유무', clear: '기준 B · 투명도' },
+    score: '맞힌 개수',
+    kColor: '색깔',
+    kClear: '투명도',
+    kFeat: '특징',
+    letter: '가',
+    bins: { color: ['색이 없음', '색이 있음'], clear: ['투명함', '반투명·불투명함'] },
+    good: { color: '식초·탄산수·베이킹소다수는 무색, 나머지 셋은 색이 있어요.', clear: '유리 세정제처럼 색이 있어도 투명할 수 있어요.' },
+    colors: { none: '색이 없어요 (무색)', yellow: '연한 노란색이에요', white: '뿌연 흰색이에요 (흰색도 색!)', blue: '연한 파란색이에요' },
+    sees: { clear: '뒤쪽 글자가 또렷하게 보여요 (투명)', blur: '뒤쪽 글자가 흐릿해요 (반투명)', none: '뒤쪽 글자가 안 보여요 (불투명)' },
+    feats: { vinegar: '코를 찌르는 신 냄새가 나요', lemon: '상큼한 냄새가 나요', soda: '작은 기포가 뽀글뽀글 올라와요', baking: '냄새가 나지 않아요', soap: '향긋한 비누 향이 나요', cleaner: '세정제 특유의 향이 나요' },
+    r6: '완벽해요! 훌륭한 관찰력이에요',
+    r4: '거의 다 왔어요!',
+    r0: '한 번 더 관찰해 볼까요?',
+    retry: n=>`물음표가 붙은 ${eul(n)} 눌러 다시 관찰해 보세요.`,
+    next: { color: '기준 A · 색깔 유무로 분류하기', clear: '기준 B · 투명도로 분류하기' },
+    ok: '정답',
+    no: '오답',
+    put: b=>`'${b}' 바구니에 담기`,
+    ask: n=>`관찰한 '${n}', 어느 바구니에 담을까요? 아래에서 골라요!`,
+    start: n=>`용액을 눌러 돋보기로 관찰해 보세요. (${n}/6 분류함)`,
+    again: '바구니 속 용액을 누르면 다시 분류할 수 있어요.',
+    end: '기준이 달라지면 분류 결과도 달라져요!',
+    first: '먼저 용액 하나를 눌러 관찰해 보세요!',
+    names: { vinegar: '식초', lemon: '레몬즙', soda: '탄산수', baking: '베이킹소다수', soap: '비눗물', cleaner: '유리 세정제' }
+  },
+  'ko-easy': {
+    sep: ', ',
+    title: '용액 나누기 놀이판',
+    reset: '처음부터',
+    close: '닫기',
+    closeA: '살펴보기 닫기',
+    critA: '나누는 기준',
+    shelfA: '용액을 놓은 곳',
+    lookA: '돋보기로 보기',
+    basketsA: '나누어 담는 바구니',
+    tabs: { color: '기준 A · 색깔', clear: '기준 B · 비치는 정도' },
+    score: '맞힌 수',
+    kColor: '색깔',
+    kClear: '비치는 정도',
+    kFeat: '특징',
+    letter: '가',
+    bins: { color: ['색이 없어요', '색이 있어요'], clear: ['잘 비쳐요', '흐리거나 안 비쳐요'] },
+    good: { color: '식초·탄산수·베이킹소다수는 색이 없어요. 다른 셋은 색이 있어요.', clear: '유리 세정제는 색이 있지만 잘 비쳐요(투명).' },
+    colors: { none: '색이 없어요', yellow: '연한 노란색이에요', white: '뿌연 흰색이에요 (흰색도 색!)', blue: '연한 파란색이에요' },
+    sees: { clear: '뒤 글자가 잘 보여요 (투명)', blur: '뒤 글자가 흐리게 보여요 (반투명)', none: '뒤 글자가 안 보여요 (불투명)' },
+    feats: { vinegar: '코를 톡 쏘는 신 냄새가 나요', lemon: '새콤한 냄새가 나요', soda: '작은 기체 방울이 올라와요', baking: '냄새가 안 나요', soap: '좋은 비누 냄새가 나요', cleaner: '세정제 냄새가 나요' },
+    r6: '다 맞았어요! 정말 잘 살펴봤어요',
+    r4: '거의 다 맞았어요!',
+    r0: '다시 한번 살펴볼까요?',
+    retry: n=>`물음표가 있는 ${eul(n)} 눌러 다시 살펴보세요.`,
+    next: { color: '기준 A · 색깔로 나누기', clear: '기준 B · 비치는 정도로 나누기' },
+    ok: '맞았어요',
+    no: '틀렸어요',
+    put: b=>`'${b}' 바구니에 담기`,
+    ask: n=>`'${n}', 어느 바구니에 담을까요? 아래에서 골라요!`,
+    start: n=>`용액을 누르고 돋보기로 살펴보세요. (${n}/6 나눔)`,
+    again: '바구니 속 용액을 누르면 다시 나눌 수 있어요.',
+    end: '나누는 기준이 바뀌면 결과도 바뀌어요!',
+    first: '먼저 용액 하나를 눌러 살펴보세요!',
+    names: { vinegar: '식초', lemon: '레몬즙', soda: '탄산수', baking: '베이킹소다수', soap: '비눗물', cleaner: '유리 세정제' }
+  },
+  en: {
+    sep: ', ',
+    title: 'Solution Sorting Board',
+    reset: 'Reset',
+    close: 'Close',
+    closeA: 'Close observation',
+    critA: 'Sorting rule',
+    shelfA: 'Solution shelf',
+    lookA: 'Magnifier view',
+    basketsA: 'Sorting baskets',
+    tabs: { color: 'Rule A · Color', clear: 'Rule B · Clarity' },
+    score: 'Correct',
+    kColor: 'Color',
+    kClear: 'Clarity',
+    kFeat: 'Feature',
+    letter: 'A',
+    bins: { color: ['No color', 'Has color'], clear: ['Transparent', 'Not transparent'] },
+    good: { color: 'Vinegar, sparkling water and baking soda solution are colorless. The other three have color.', clear: 'A liquid can have color and still be transparent, like glass cleaner.' },
+    colors: { none: 'It has no color (colorless)', yellow: 'It is pale yellow', white: 'It is cloudy white (white is a color too!)', blue: 'It is pale blue' },
+    sees: { clear: 'The letter behind looks sharp (transparent)', blur: 'The letter behind looks blurry (translucent)', none: 'The letter behind is hidden (opaque)' },
+    feats: { vinegar: 'It has a sharp, sour smell', lemon: 'It has a fresh, fruity smell', soda: 'Tiny bubbles keep rising', baking: 'It has no smell', soap: 'It has a pleasant soapy smell', cleaner: 'It smells like a cleaning product' },
+    r6: 'Perfect! You are a great observer',
+    r4: 'Almost there!',
+    r0: 'Shall we look once more?',
+    retry: n=>`Tap the ones with a question mark and look again: ${n}.`,
+    next: { color: 'Sort by Rule A · Color', clear: 'Sort by Rule B · Clarity' },
+    ok: 'Correct',
+    no: 'Incorrect',
+    put: b=>`Put in the "${b}" basket`,
+    ask: n=>`Which basket is right for "${n}"? Choose below!`,
+    start: n=>`Tap a solution to look at it closely. (${n}/6 sorted)`,
+    again: 'Tap a solution in a basket to sort it again.',
+    end: 'Change the rule, and the groups change too!',
+    first: 'Tap a solution first and look at it closely!',
+    names: { vinegar: 'Vinegar', lemon: 'Lemon juice', soda: 'Sparkling water', baking: 'Baking soda solution', soap: 'Soapy water', cleaner: 'Glass cleaner' }
+  },
+  zh: {
+    sep: '、',
+    title: '溶液分类板',
+    reset: '重置',
+    close: '关闭',
+    closeA: '关闭观察窗口',
+    critA: '分类标准',
+    shelfA: '溶液架',
+    lookA: '放大镜观察',
+    basketsA: '分类篮',
+    tabs: { color: '标准A · 有无颜色', clear: '标准B · 透明度' },
+    score: '答对数量',
+    kColor: '颜色',
+    kClear: '透明度',
+    kFeat: '特点',
+    letter: '文',
+    bins: { color: ['没有颜色', '有颜色'], clear: ['透明', '半透明或不透明'] },
+    good: { color: '醋、气泡水和小苏打溶液是无色的，其他三种有颜色。', clear: '像玻璃清洁剂这样，有颜色的液体也可以是透明的。' },
+    colors: { none: '没有颜色（无色）', yellow: '是淡黄色', white: '是浑浊的白色（白色也是颜色！）', blue: '是淡蓝色' },
+    sees: { clear: '后面的字看得很清楚（透明）', blur: '后面的字有点模糊（半透明）', none: '看不见后面的字（不透明）' },
+    feats: { vinegar: '有刺鼻的酸味', lemon: '有清新的果香', soda: '不断冒出小气泡', baking: '没有气味', soap: '有好闻的肥皂香味', cleaner: '有清洁剂特有的气味' },
+    r6: '太棒了！你的观察力真好',
+    r4: '就差一点了！',
+    r0: '再观察一次好吗？',
+    retry: n=>`点击带问号的溶液，再观察一次：${n}。`,
+    next: { color: '按标准A · 有无颜色分类', clear: '按标准B · 透明度分类' },
+    ok: '正确',
+    no: '错误',
+    put: b=>`放入“${b}”篮`,
+    ask: n=>`“${n}”应该放进哪个篮子？请在下面选择！`,
+    start: n=>`点击溶液，用放大镜观察。（已分类 ${n}/6）`,
+    again: '点击篮子里的溶液，可以重新分类。',
+    end: '分类标准不同，分类结果也不同！',
+    first: '请先点击一种溶液进行观察！',
+    names: { vinegar: '醋', lemon: '柠檬汁', soda: '气泡水', baking: '小苏打溶液', soap: '肥皂水', cleaner: '玻璃清洁剂' }
+  },
+  vi: {
+    sep: ', ',
+    title: 'Phân loại dung dịch',
+    reset: 'Làm lại',
+    close: 'Đóng',
+    closeA: 'Đóng cửa sổ quan sát',
+    critA: 'Tiêu chí phân loại',
+    shelfA: 'Kệ dung dịch',
+    lookA: 'Quan sát bằng kính lúp',
+    basketsA: 'Giỏ phân loại',
+    tabs: { color: 'A · Màu sắc', clear: 'B · Độ trong' },
+    score: 'Số câu đúng',
+    kColor: 'Màu sắc',
+    kClear: 'Độ trong',
+    kFeat: 'Đặc điểm',
+    letter: 'A',
+    bins: { color: ['Không màu', 'Có màu'], clear: ['Trong suốt', 'Không trong suốt'] },
+    good: { color: 'Giấm, nước có ga và dung dịch baking soda không có màu. Ba loại còn lại có màu.', clear: 'Chất lỏng có màu vẫn có thể trong suốt, như nước lau kính.' },
+    colors: { none: 'Không có màu (không màu)', yellow: 'Có màu vàng nhạt', white: 'Có màu trắng đục (trắng cũng là màu!)', blue: 'Có màu xanh dương nhạt' },
+    sees: { clear: 'Nhìn rõ chữ phía sau (trong suốt)', blur: 'Chữ phía sau bị mờ (trong mờ)', none: 'Không thấy chữ phía sau (đục)' },
+    feats: { vinegar: 'Có mùi chua nồng', lemon: 'Có mùi thơm tươi mát', soda: 'Bọt khí nhỏ liên tục nổi lên', baking: 'Không có mùi', soap: 'Có mùi xà phòng thơm', cleaner: 'Có mùi đặc trưng của chất tẩy rửa' },
+    r6: 'Hoàn hảo! Em quan sát rất giỏi',
+    r4: 'Sắp đúng hết rồi!',
+    r0: 'Mình quan sát lại nhé?',
+    retry: n=>`Hãy chạm vào dung dịch có dấu hỏi và quan sát lại: ${n}.`,
+    next: { color: 'Phân loại theo A · Màu sắc', clear: 'Phân loại theo B · Độ trong' },
+    ok: 'Đúng',
+    no: 'Sai',
+    put: b=>`Cho vào giỏ "${b}"`,
+    ask: n=>`Em sẽ cho "${n}" vào giỏ nào? Hãy chọn bên dưới!`,
+    start: n=>`Chạm vào dung dịch để quan sát kỹ. (Đã phân loại ${n}/6)`,
+    again: 'Chạm vào dung dịch trong giỏ để phân loại lại.',
+    end: 'Tiêu chí thay đổi thì kết quả cũng thay đổi!',
+    first: 'Trước tiên, hãy chạm vào một dung dịch để quan sát!',
+    names: { vinegar: 'Giấm', lemon: 'Nước chanh', soda: 'Nước có ga', baking: 'Dung dịch baking soda', soap: 'Nước xà phòng', cleaner: 'Nước lau kính' }
+  },
+  ja: {
+    sep: '、',
+    title: '水溶液の分類ボード',
+    reset: 'リセット',
+    close: '閉じる',
+    closeA: '観察を閉じる',
+    critA: '分類の基準',
+    shelfA: '水溶液のたな',
+    lookA: '虫めがねで観察',
+    basketsA: '分類かご',
+    tabs: { color: '基準A · 色の有無', clear: '基準B · 透明度' },
+    score: '正解の数',
+    kColor: '色',
+    kClear: '透明度',
+    kFeat: '特徴',
+    letter: 'あ',
+    bins: { color: ['色がない', '色がある'], clear: ['透明', '半透明・不透明'] },
+    good: { color: '酢・炭酸水・重そう水は無色で、残りの3つには色があります。', clear: 'ガラス用洗剤のように、色があっても透明なものがあります。' },
+    colors: { none: '色がありません（無色）', yellow: 'うすい黄色です', white: '白くにごっています（白も色！）', blue: 'うすい青色です' },
+    sees: { clear: '後ろの文字がはっきり見えます（透明）', blur: '後ろの文字がぼやけます（半透明）', none: '後ろの文字が見えません（不透明）' },
+    feats: { vinegar: 'つんとするすっぱいにおいです', lemon: 'さわやかなにおいです', soda: '小さなあわが次々と上がります', baking: 'においがしません', soap: 'せっけんのよい香りがします', cleaner: '洗剤らしいにおいがします' },
+    r6: 'かんぺき！すばらしい観察力です',
+    r4: 'あと少しです！',
+    r0: 'もう一度観察してみましょう',
+    retry: n=>`「?」がついた水溶液を押して、もう一度観察しましょう：${n}`,
+    next: { color: '基準A · 色の有無で分類する', clear: '基準B · 透明度で分類する' },
+    ok: '正解',
+    no: '不正解',
+    put: b=>`「${b}」のかごに入れる`,
+    ask: n=>`「${n}」はどちらのかごに入れますか？下から選びましょう！`,
+    start: n=>`水溶液を押して、虫めがねで観察しましょう。（${n}/6 分類済み）`,
+    again: 'かごの中の水溶液を押すと、分類し直せます。',
+    end: '基準が変わると、分類の結果も変わります！',
+    first: 'まず水溶液を1つ押して観察しましょう！',
+    names: { vinegar: '酢', lemon: 'レモン汁', soda: '炭酸水', baking: '重そう水', soap: '石けん水', cleaner: 'ガラス用​洗剤' }
+  },
+  ru: {
+    sep: ', ',
+    title: 'Сортировка растворов',
+    reset: 'Сброс',
+    close: 'Закрыть',
+    closeA: 'Закрыть наблюдение',
+    critA: 'Признак сортировки',
+    shelfA: 'Полка с растворами',
+    lookA: 'Наблюдение через лупу',
+    basketsA: 'Корзины для сортировки',
+    tabs: { color: 'A · Цвет', clear: 'B · Прозрачность' },
+    score: 'Верно',
+    kColor: 'Цвет',
+    kClear: 'Прозрачность',
+    kFeat: 'Свойство',
+    letter: 'Я',
+    bins: { color: ['Без цвета', 'Есть цвет'], clear: ['Прозрачные', 'Непрозрачные'] },
+    good: { color: 'Уксус, газированная вода и раствор соды бесцветны. У остальных трёх есть цвет.', clear: 'Цветная жидкость тоже может быть прозрачной, например средство для стёкол.' },
+    colors: { none: 'Цвета нет (бесцветный)', yellow: 'Бледно-жёлтый цвет', white: 'Мутно-белый цвет (белый — тоже цвет!)', blue: 'Бледно-голубой цвет' },
+    sees: { clear: 'Букву сзади видно чётко (прозрачный)', blur: 'Буква сзади размыта (полупрозрачный)', none: 'Буквы сзади не видно (непрозрачный)' },
+    feats: { vinegar: 'Резкий кислый запах', lemon: 'Свежий фруктовый запах', soda: 'Поднимаются мелкие пузырьки', baking: 'Запаха нет', soap: 'Приятно пахнет мылом', cleaner: 'Пахнет моющим средством' },
+    r6: 'Отлично! Прекрасная наблюдательность',
+    r4: 'Почти получилось!',
+    r0: 'Посмотрим ещё раз?',
+    retry: n=>`Нажми на растворы со знаком вопроса и посмотри ещё раз: ${n}.`,
+    next: { color: 'Сортировать по A · Цвет', clear: 'Сортировать по B · Прозрачность' },
+    ok: 'Верно',
+    no: 'Неверно',
+    put: b=>`Положить в корзину «${b}»`,
+    ask: n=>`«${n}»: в какую корзину? Выбери ниже!`,
+    start: n=>`Нажми на раствор, чтобы рассмотреть его. (${n}/6)`,
+    again: 'Нажми на раствор в корзине, чтобы выбрать заново.',
+    end: 'Другой признак — другие группы!',
+    first: 'Сначала нажми на раствор и рассмотри его!',
+    names: { vinegar: 'Уксус', lemon: 'Лимонный сок', soda: 'Газированная вода', baking: 'Раствор соды', soap: 'Мыльная вода', cleaner: 'Средство для стёкол' }
+  },
+  th: {
+    sep: ', ',
+    title: 'กระดานจำแนกสารละลาย',
+    reset: 'เริ่มใหม่',
+    close: 'ปิด',
+    closeA: 'ปิดหน้าต่างสังเกต',
+    critA: 'เกณฑ์การจำแนก',
+    shelfA: 'ชั้นวางสารละลาย',
+    lookA: 'สังเกตด้วยแว่นขยาย',
+    basketsA: 'ตะกร้าจำแนก',
+    tabs: { color: 'เกณฑ์ A · สี', clear: 'เกณฑ์ B · ความใส' },
+    score: 'ข้อที่ถูก',
+    kColor: 'สี',
+    kClear: 'ความใส',
+    kFeat: 'ลักษณะ',
+    letter: 'ก',
+    bins: { color: ['ไม่มีสี', 'มีสี'], clear: ['โปร่งใส', 'ไม่โปร่งใส'] },
+    good: { color: 'น้ำส้มสายชู น้ำโซดา และสารละลายเบกกิ้งโซดาไม่มีสี ส่วนอีกสามชนิดมีสี', clear: 'ของเหลวที่มีสีก็โปร่งใสได้ เช่น น้ำยาเช็ดกระจก' },
+    colors: { none: 'ไม่มีสี', yellow: 'สีเหลืองอ่อน', white: 'สีขาวขุ่น (สีขาวก็เป็นสี!)', blue: 'สีฟ้าอ่อน' },
+    sees: { clear: 'เห็นตัวอักษรด้านหลังชัดเจน (โปร่งใส)', blur: 'เห็นตัวอักษรด้านหลังไม่ชัด (โปร่งแสง)', none: 'มองไม่เห็นตัวอักษรด้านหลัง (ทึบแสง)' },
+    feats: { vinegar: 'มีกลิ่นเปรี้ยวฉุน', lemon: 'มีกลิ่นหอมสดชื่น', soda: 'มีฟองเล็ก ๆ ลอยขึ้นมา', baking: 'ไม่มีกลิ่น', soap: 'มีกลิ่นหอมของสบู่', cleaner: 'มีกลิ่นน้ำยาทำความสะอาด' },
+    r6: 'ยอดเยี่ยม! ช่างสังเกตมาก',
+    r4: 'เกือบถูกหมดแล้ว!',
+    r0: 'ลองสังเกตอีกครั้งไหม?',
+    retry: n=>`แตะสารละลายที่มีเครื่องหมายคำถามแล้วสังเกตอีกครั้ง: ${n}`,
+    next: { color: 'จำแนกตามเกณฑ์ A · สี', clear: 'จำแนกตามเกณฑ์ B · ความใส' },
+    ok: 'ถูก',
+    no: 'ผิด',
+    put: b=>`ใส่ในตะกร้า "${b}"`,
+    ask: n=>`จะใส่ "${n}" ในตะกร้าไหน? เลือกด้านล่างเลย!`,
+    start: n=>`แตะสารละลายเพื่อสังเกตใกล้ ๆ (จำแนกแล้ว ${n}/6)`,
+    again: 'แตะสารละลายในตะกร้าเพื่อจำแนกใหม่ได้',
+    end: 'เมื่อเกณฑ์เปลี่ยน ผลการจำแนกก็เปลี่ยน!',
+    first: 'แตะสารละลายหนึ่งชนิดเพื่อสังเกตก่อนนะ!',
+    names: { vinegar: 'น้ำส้มสายชู', lemon: 'น้ำมะนาว', soda: 'น้ำโซดา', baking: 'สารละลาย​เบ⁠กกิ้ง⁠โซดา', soap: 'น้ำสบู่', cleaner: 'น้ำยาเช็ดกระจก' }
+  },
+  tl: {
+    sep: ', ',
+    title: 'Pag-uuri ng mga Solusyon',
+    reset: 'Ulitin',
+    close: 'Isara',
+    closeA: 'Isara ang pagmamasid',
+    critA: 'Batayan ng pag-uuri',
+    shelfA: 'Istante ng mga solusyon',
+    lookA: 'Tingnan sa magnifying glass',
+    basketsA: 'Mga basket sa pag-uuri',
+    tabs: { color: 'A · Kulay', clear: 'B · Linaw' },
+    score: 'Tama',
+    kColor: 'Kulay',
+    kClear: 'Linaw',
+    kFeat: 'Katangian',
+    letter: 'A',
+    bins: { color: ['Walang kulay', 'May kulay'], clear: ['Malinaw', 'Hindi malinaw'] },
+    good: { color: 'Walang kulay ang suka, sparkling water, at solusyon ng baking soda. May kulay ang tatlong iba pa.', clear: 'Maaaring malinaw ang likido kahit may kulay, tulad ng panlinis ng salamin.' },
+    colors: { none: 'Wala itong kulay', yellow: 'Mapusyaw na dilaw', white: 'Malabong puti (kulay din ang puti!)', blue: 'Mapusyaw na asul' },
+    sees: { clear: 'Kitang-kita ang titik sa likod (malinaw)', blur: 'Malabo ang titik sa likod (medyo malinaw)', none: 'Hindi makita ang titik sa likod (hindi malinaw)' },
+    feats: { vinegar: 'Matapang at maasim ang amoy', lemon: 'Sariwa ang amoy', soda: 'May maliliit na bulang umaakyat', baking: 'Walang amoy', soap: 'Mabangong amoy-sabon', cleaner: 'Amoy panlinis' },
+    r6: 'Perpekto! Mahusay kang magmasid',
+    r4: 'Malapit na!',
+    r0: 'Tingnan natin ulit?',
+    retry: n=>`Pindutin ang mga may tandang pananong at tingnan ulit: ${n}.`,
+    next: { color: 'Uriin ayon sa A · Kulay', clear: 'Uriin ayon sa B · Linaw' },
+    ok: 'Tama',
+    no: 'Mali',
+    put: b=>`Ilagay sa basket na "${b}"`,
+    ask: n=>`Saang basket ilalagay ang "${n}"? Pumili sa ibaba!`,
+    start: n=>`Pindutin ang solusyon para masuri ito. (${n}/6 na ang nauri)`,
+    again: 'Pindutin ang solusyon sa basket para uriin ulit.',
+    end: 'Kapag iba ang batayan, iba rin ang resulta!',
+    first: 'Pindutin muna ang isang solusyon at tingnan ito!',
+    names: { vinegar: 'Suka', lemon: 'Katas ng lemon', soda: 'Sparkling water', baking: 'Solusyon ng baking soda', soap: 'Tubig na may sabon', cleaner: 'Panlinis ng salamin' }
+  },
+  km: {
+    sep: ', ',
+    title: 'ក្តារបែងចែកសូលុយស្យុង',
+    reset: 'ចាប់ផ្តើមឡើងវិញ',
+    close: 'បិទ',
+    closeA: 'បិទការសង្កេត',
+    critA: 'លក្ខណៈបែងចែក',
+    shelfA: 'ធ្នើរសូលុយស្យុង',
+    lookA: 'សង្កេតដោយកែវពង្រីក',
+    basketsA: 'កន្ត្រកបែងចែក',
+    tabs: { color: 'A · ពណ៌', clear: 'B · ភាពថ្លា' },
+    score: 'ត្រឹមត្រូវ',
+    kColor: 'ពណ៌',
+    kClear: 'ភាពថ្លា',
+    kFeat: 'លក្ខណៈ',
+    letter: 'ក',
+    bins: { color: ['គ្មានពណ៌', 'មានពណ៌'], clear: ['ថ្លា', 'មិនថ្លា'] },
+    good: { color: 'ទឹកខ្មេះ ទឹកមានហ្គាស និងទឹកម្សៅសូដា គ្មានពណ៌ទេ។ បីប្រភេទទៀតមានពណ៌។', clear: 'វត្ថុរាវមានពណ៌ក៏អាចថ្លាដែរ ដូចជាទឹកជូតកញ្ចក់។' },
+    colors: { none: 'គ្មានពណ៌', yellow: 'ពណ៌លឿងស្រាល', white: 'ពណ៌សល្អក់ (សក៏ជាពណ៌ដែរ!)', blue: 'ពណ៌ខៀវស្រាល' },
+    sees: { clear: 'ឃើញអក្សរខាងក្រោយច្បាស់ (ថ្លា)', blur: 'ឃើញអក្សរខាងក្រោយព្រាលៗ (ថ្លាខ្លះ)', none: 'មើលមិនឃើញអក្សរខាងក្រោយ (ស្រអាប់)' },
+    feats: { vinegar: 'មានក្លិនជូរខ្លាំង', lemon: 'មានក្លិនក្រអូបស្រស់', soda: 'មានពពុះតូចៗអណ្តែតឡើង', baking: 'គ្មានក្លិន', soap: 'មានក្លិនសាប៊ូក្រអូប', cleaner: 'មានក្លិនទឹកសម្អាត' },
+    r6: 'ល្អឥតខ្ចោះ! ប្អូនសង្កេតបានល្អណាស់',
+    r4: 'ជិតត្រូវទាំងអស់ហើយ!',
+    r0: 'សាកសង្កេតម្តងទៀតទេ?',
+    retry: n=>`ចុចលើសូលុយស្យុងដែលមានសញ្ញាសួរ ហើយសង្កេតម្តងទៀត៖ ${n}`,
+    next: { color: 'បែងចែកតាម A · ពណ៌', clear: 'បែងចែកតាម B · ភាពថ្លា' },
+    ok: 'ត្រូវ',
+    no: 'ខុស',
+    put: b=>`ដាក់ក្នុងកន្ត្រក «${b}»`,
+    ask: n=>`តើ «${n}» ត្រូវដាក់ក្នុងកន្ត្រកណា? សូមជ្រើសខាងក្រោម!`,
+    start: n=>`ចុចលើសូលុយស្យុងដើម្បីសង្កេត។ (${n}/6)`,
+    again: 'ចុចលើសូលុយស្យុងក្នុងកន្ត្រក ដើម្បីបែងចែកម្តងទៀត។',
+    end: 'លក្ខណៈបែងចែកប្តូរ លទ្ធផលក៏ប្តូរដែរ!',
+    first: 'សូមចុចលើសូលុយស្យុងមួយ ដើម្បីសង្កេតជាមុនសិន!',
+    names: { vinegar: 'ទឹកខ្មេះ', lemon: 'ទឹកក្រូចឆ្មា', soda: 'ទឹកមានហ្គាស', baking: 'ទឹកម្សៅសូដា', soap: 'ទឹកសាប៊ូ', cleaner: 'ទឹកជូតកញ្ចក់' }
+  },
+  mn: {
+    sep: ', ',
+    title: 'Уусмал ангилах самбар',
+    reset: 'Дахин эхлэх',
+    close: 'Хаах',
+    closeA: 'Ажиглалтыг хаах',
+    critA: 'Ангилах шинж',
+    shelfA: 'Уусмалын тавиур',
+    lookA: 'Томруулдаг шилээр ажиглах',
+    basketsA: 'Ангилах сагс',
+    tabs: { color: 'A · Өнгө', clear: 'B · Тунгалаг байдал' },
+    score: 'Зөв',
+    kColor: 'Өнгө',
+    kClear: 'Тунгалаг',
+    kFeat: 'Онцлог',
+    letter: 'А',
+    bins: { color: ['Өнгөгүй', 'Өнгөтэй'], clear: ['Тунгалаг', 'Тунгалаг биш'] },
+    good: { color: 'Цуу, хийжүүлсэн ус, содны уусмал өнгөгүй. Бусад гурав нь өнгөтэй.', clear: 'Шил цэвэрлэгч шиг өнгөтэй шингэн ч тунгалаг байж болно.' },
+    colors: { none: 'Өнгөгүй', yellow: 'Цайвар шар өнгөтэй', white: 'Булингартай цагаан (цагаан ч бас өнгө!)', blue: 'Цайвар цэнхэр өнгөтэй' },
+    sees: { clear: 'Ард байгаа үсэг тод харагдана (тунгалаг)', blur: 'Ард байгаа үсэг бүдэг харагдана (хагас тунгалаг)', none: 'Ард байгаа үсэг харагдахгүй (тунгалаг биш)' },
+    feats: { vinegar: 'Хурц исгэлэн үнэртэй', lemon: 'Сэнгэнэсэн сайхан үнэртэй', soda: 'Жижиг бөмбөлөг дээш хөөрнө', baking: 'Үнэргүй', soap: 'Савангийн сайхан үнэртэй', cleaner: 'Цэвэрлэгч бодисын үнэртэй' },
+    r6: 'Гайхалтай! Чи маш сайн ажиглалаа',
+    r4: 'Бараг л боллоо!',
+    r0: 'Дахиад нэг ажиглах уу?',
+    retry: n=>`Асуултын тэмдэгтэй уусмалыг дарж дахин ажиглаарай: ${n}.`,
+    next: { color: 'A · Өнгөөр ангилах', clear: 'B · Тунгалаг байдлаар ангилах' },
+    ok: 'Зөв',
+    no: 'Буруу',
+    put: b=>`"${b}" сагсанд хийх`,
+    ask: n=>`"${n}" аль сагсанд орох вэ? Доороос сонгоорой!`,
+    start: n=>`Уусмал дээр дарж ажиглаарай. (${n}/6 ангилсан)`,
+    again: 'Сагсан дахь уусмалыг дарж дахин ангилж болно.',
+    end: 'Ангилах шинж өөрчлөгдвөл үр дүн ч өөрчлөгдөнө!',
+    first: 'Эхлээд нэг уусмал дээр дарж ажиглаарай!',
+    names: { vinegar: 'Цуу', lemon: 'Нимбэгийн шүүс', soda: 'Хийжүүлсэн ус', baking: 'Содны уусмал', soap: 'Савантай ус', cleaner: 'Шил цэвэрлэгч' }
+  },
+  uz: {
+    sep: ', ',
+    title: 'Eritmalarni saralash',
+    reset: 'Qaytadan',
+    close: 'Yopish',
+    closeA: 'Kuzatishni yopish',
+    critA: 'Saralash belgisi',
+    shelfA: 'Eritmalar tokchasi',
+    lookA: 'Lupa bilan kuzatish',
+    basketsA: 'Saralash savatlari',
+    tabs: { color: 'A · Rangi', clear: 'B · Shaffofligi' },
+    score: 'Toʻgʻri',
+    kColor: 'Rangi',
+    kClear: 'Shaffofligi',
+    kFeat: 'Xususiyati',
+    letter: 'A',
+    bins: { color: ['Rangsiz', 'Rangli'], clear: ['Shaffof', 'Shaffof emas'] },
+    good: { color: 'Sirka, gazlangan suv va soda eritmasi rangsiz. Qolgan uchtasi rangli.', clear: 'Rangli suyuqlik ham shaffof boʻlishi mumkin, masalan, oyna tozalagich.' },
+    colors: { none: 'Rangi yoʻq (rangsiz)', yellow: 'Och sariq rangda', white: 'Xira oq rangda (oq ham rang!)', blue: 'Och koʻk rangda' },
+    sees: { clear: 'Orqadagi harf aniq koʻrinadi (shaffof)', blur: 'Orqadagi harf xira koʻrinadi (yarim shaffof)', none: 'Orqadagi harf koʻrinmaydi (shaffof emas)' },
+    feats: { vinegar: 'Oʻtkir nordon hidi bor', lemon: 'Yoqimli, tetik hidi bor', soda: 'Mayda pufakchalar koʻtariladi', baking: 'Hidi yoʻq', soap: 'Yoqimli sovun hidi bor', cleaner: 'Tozalash vositasi hidi bor' },
+    r6: 'Ajoyib! Juda yaxshi kuzatding',
+    r4: 'Oz qoldi!',
+    r0: 'Yana bir marta kuzatamizmi?',
+    retry: n=>`Soʻroq belgisi bor eritmalarni bosib, qayta kuzat: ${n}.`,
+    next: { color: 'A · Rangi boʻyicha saralash', clear: 'B · Shaffofligi boʻyicha saralash' },
+    ok: 'Toʻgʻri',
+    no: 'Notoʻgʻri',
+    put: b=>`"${b}" savatiga solish`,
+    ask: n=>`"${n}" qaysi savatga tushadi? Pastdan tanla!`,
+    start: n=>`Eritmani bosib, yaqindan kuzat. (${n}/6 saralandi)`,
+    again: 'Savatdagi eritmani bosib, qayta saralash mumkin.',
+    end: 'Belgi oʻzgarsa, saralash natijasi ham oʻzgaradi!',
+    first: 'Avval bitta eritmani bosib kuzat!',
+    names: { vinegar: 'Sirka', lemon: 'Limon sharbati', soda: 'Gazlangan suv', baking: 'Soda eritmasi', soap: 'Sovunli suv', cleaner: 'Oyna tozalagich' }
+  }
+};
+let lang = 'ko', T = I18N.ko, cvd = false;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e);
+      const box = e.closest('[data-box]') || e;   // data-box: 표처럼 함께 높이를 지켜야 하는 상자
+      return e.matches('.over') ? e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1 : range.getBoundingClientRect().width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1
+        || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+
+const NONE = ['#b9d2e6', .3];   // 무색 용액은 모두 같은 겉모습
+
+// color / clear: 정답 바구니 번호 (0 = 왼쪽, 1 = 오른쪽)
+// tint: 색깔 설명, see: 투명도 설명 (글은 I18N 에 있다)
+const SOL = {
+  vinegar: { fill: NONE, color: 0, clear: 0, tint: 'none', see: 'clear' },
+  lemon: { fill: ['var(--lemon)', .72], color: 1, clear: 1, tint: 'yellow', see: 'blur' },
+  soda: { fill: NONE, color: 0, clear: 0, tint: 'none', see: 'clear', bubbles: true },
+  baking: { fill: NONE, color: 0, clear: 0, tint: 'none', see: 'clear' },
+  soap: { fill: ['var(--soap)', 1], color: 1, clear: 1, tint: 'white', see: 'none', foam: true },
+  cleaner: { fill: ['var(--glass)', .5], color: 1, clear: 0, tint: 'blue', see: 'clear' }
+};
+const other = c => c === 'color' ? 'clear' : 'color';
+const IDS = Object.keys(SOL);
+const place = { color: {}, clear: {} };   // 기준마다 따로 기억
+let crit = 'color', sel = null;
+
+const LIQ = 'M16 27H44V50Q44 55 39 55H21Q16 55 16 50Z';
+function beaker(s) {
+  const bub = s.bubbles ? [[22,50,0],[29,52,.6],[36,49,1.1],[26,46,1.4],[40,52,.3]].map(([x,y,d]) =>
+    `<circle class="bub" cx="${x}" cy="${y}" r="1.5" fill="#fff" stroke="#7fa3bf" stroke-width=".7" style="animation-delay:-${d}s"/>`).join('') : '';
+  const foam = s.foam ? [[20,3],[26,3.6],[33,3],[39,3.4]].map(([x,r]) =>
+    `<circle cx="${x}" cy="26" r="${r}" fill="#fff" stroke="#b9b5c9" stroke-width=".8"/>`).join('') : '';
+  return `<path d="${LIQ}" fill="${s.fill[0]}" fill-opacity="${s.fill[1]}"/><path d="M16 27H44" stroke="#8aa5bb" stroke-width="1"/>${bub}${foam}
+    <path d="M11 8H49M15 8V50Q15 56 21 56H39Q45 56 45 50V8" fill="none" stroke="#5d6b86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M37 34H41M37 40H41M37 46H41" stroke="#5d6b86" stroke-width="1" opacity=".55"/>`;
+}
+const icon = id => `<svg viewBox="8 4 44 55" aria-hidden="true">${beaker(SOL[id])}</svg>`;
+
+function lens(id) {
+  const s = SOL[id];
+  const blur = s.see === 'blur' ? ' filter="url(#bl)" opacity=".6"' : '';
+  // 글자를 비커 뒤에 놓아 투명도를 눈으로 비교한다
+  return `<defs><clipPath id="lc"><circle cx="52" cy="52" r="43"/></clipPath><filter id="bl"><feGaussianBlur stdDeviation="1.1"/></filter></defs>
+    <path d="M84 84L110 110" stroke="#4C2DB8" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="52" cy="52" r="46" fill="#fff"/>
+    <g clip-path="url(#lc)"><g transform="translate(-4 -10) scale(1.86)">
+      <text x="28" y="47" font-size="17" font-weight="800" text-anchor="middle" fill="#4C2DB8"${blur}>${T.letter}</text>${beaker(s)}</g></g>
+    <circle cx="52" cy="52" r="46" fill="none" stroke="#7C5DFA" stroke-width="6"/>`;
+}
+
+function render() {
+  const pos = place[crit], bins = T.bins[crit];
+  const done = IDS.every(id => id in pos);
+  document.querySelectorAll('.tabs button').forEach(b => { b.textContent = T.tabs[b.dataset.c]; b.setAttribute('aria-pressed', b.dataset.c === crit); });
+
+  $('cards').innerHTML = IDS.map(id => `<div class="slot">${id in pos ? '' :
+    `<button type="button" class="card" data-id="${id}">${icon(id)}<b>${T.names[id]}</b></button>`}</div>`).join('');
+
+  document.querySelectorAll('.basket').forEach((el, b) => {
+    const mine = IDS.filter(id => pos[id] === b);
+    el.classList.toggle('few', mine.length <= 3);
+    el.querySelector('h3 span').textContent = bins[b];
+    el.querySelector('h3 .num').textContent = mine.length;
+    el.querySelector('.drop').setAttribute('aria-label', T.put(bins[b]));
+    el.querySelector('.items').innerHTML = mine.map(id => {
+      const ok = SOL[id][crit] === b;
+      const mark = done ? `<span class="mark ${ok ? 'o' : 'x'}" role="img" aria-label="${ok ? T.ok : T.no}">${ico(ok ? 'check-circle' : 'question')}</span>` : '';
+      return `<button type="button" class="mini" data-id="${id}">${icon(id)}<b>${T.names[id]}</b>${mark}</button>`;
+    }).join('');
+  });
+
+  $('board').classList.toggle('ready', !!sel);
+  $('look').classList.toggle('on', !!sel);
+  $('result').classList.toggle('on', done && !sel);
+  if (sel) {
+    const s = SOL[sel];
+    $('lens').innerHTML = lens(sel);
+    $('lName').textContent = T.names[sel]; $('lColor').textContent = T.colors[s.tint]; $('lClear').textContent = T.sees[s.see]; $('lFeat').textContent = T.feats[sel];
+  }
+
+  const wrong = IDS.filter(id => pos[id] !== SOL[id][crit]);
+  if (done) {
+    const n = 6 - wrong.length;
+    $('sc').textContent = n;
+    $('rTitle').innerHTML = n === 6 ? `${ico('sparkle')} ${T.r6}` : n >= 4 ? T.r4 : T.r0;
+    $('rText').textContent = n === 6 ? T.good[crit] : T.retry(wrong.map(id => T.names[id]).join(T.sep));
+    $('next').hidden = n !== 6;
+    $('next').innerHTML = `${T.next[other(crit)]}${ico('arrow-next')}`;
+  }
+  $('hint').classList.toggle('ask', !!sel);
+  $('hint').textContent = sel ? T.ask(T.names[sel])
+    : !done ? T.start(Object.keys(pos).length)
+    : wrong.length ? T.again : T.end;
+  refit();
+}
+function refit() { fit('h1', '.tabs button', '.reset', '.card b', '.hint', '.basket h3', '.mini b', '.over.on'); }
+const refresh = render;
+
+function pick(id) { sel = id; render(); $('close').focus({ preventScroll: true }); }
+function drop(b, basket) {
+  if (!sel) {
+    basket.classList.remove('nudge'); void basket.offsetWidth; basket.classList.add('nudge');
+    $('hint').textContent = T.first; fit('.hint');
+    return;
+  }
+  const id = sel, from = $('lens').getBoundingClientRect();
+  place[crit][id] = b; sel = null; render();
+  const el = document.querySelector(`.mini[data-id="${id}"]`), to = el.getBoundingClientRect();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dx = from.x + from.width / 2 - to.x - to.width / 2, dy = from.y + from.height / 2 - to.y - to.height / 2;
+  const k = from.height / to.height;
+  el.style.zIndex = 30;
+  el.animate([
+    { transform: `translate(${dx}px,${dy}px) scale(${k})`, opacity: .5 },
+    { transform: `translate(${dx * .45}px,${dy * .85}px) scale(${1 + (k - 1) * .5})`, opacity: 1, offset: .45 },
+    { transform: 'translate(0,0) scale(1.12,.9)', offset: .85 },
+    { transform: 'none' }
+  ], { duration: 650, easing: 'ease-in-out' }).onfinish = () => { el.style.zIndex = ''; };
+}
+function setCrit(c) { crit = c; sel = null; render(); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.id) pick(b.dataset.id);
+  else if (b.dataset.b) drop(+b.dataset.b, b.parentElement);
+  else if (b.dataset.c) setCrit(b.dataset.c);
+  else if (b.id === 'next') setCrit(other(crit));
+  else if (b.id === 'reset') { place[crit] = {}; sel = null; render(); }
+  else if (b.id === 'close') { sel = null; render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel) { sel = null; render(); } });
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+function applyStatic() {
+  document.documentElement.lang = (lang === 'ko-easy' ? 'ko' : lang); document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+}
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; applyStatic(); refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 글자 크기를 다시 맞춘다
+new ResizeObserver(() => refit()).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+
+applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

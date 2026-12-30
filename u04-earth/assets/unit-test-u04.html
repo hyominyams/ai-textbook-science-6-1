@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4단원 단원평가 · 지구의 운동 (초등 과학 6-1)</title>
+<script>/*!
+ * AI 교과서 2-Tone SVG 아이콘 팩 (20종)
+ *
+ * 사용법
+ *   
+ *   <svg class="ico" aria-hidden="true"><use href="#ico-flask"></use></svg>
+ *
+ * 색상
+ *   선   : 부모의 color (currentColor)
+ *   채움 : --ico-fill (기본값 #e4dcff)
+ *
+ * 외부 파일을 fetch 하지 않으므로 file:// 에서도 그대로 동작한다.
+ */
+(function () {
+  'use strict';
+
+  var SPRITE_ID = 'textbook-icon-sprite';
+  var STYLE_ID = 'textbook-icon-style';
+
+  // 각 아이콘: fill = 듀오톤 면(선 없음), line = 1.75 선, dot = 선 색으로 채운 작은 점·면
+  var ICONS = {
+    'ico-flask': {
+      fill: '<path d="M6.84 14c1.72-1 3.44-1 5.16 0s3.44 1 5.16 0l2.34 4a2 2 0 0 1-1.75 3H6.25a2 2 0 0 1-1.75-3Z"/>',
+      line: '<path d="M8.75 3h6.5M10 3v5.6L4.5 18a2 2 0 0 0 1.75 3h11.5a2 2 0 0 0 1.75-3L14 8.6V3"/>' +
+            '<path d="M6.84 14c1.72-1 3.44-1 5.16 0s3.44 1 5.16 0"/>',
+      dot: '<circle cx="9.7" cy="17.6" r="1"/><circle cx="13.9" cy="17.9" r=".75"/>'
+    },
+    'ico-motion': {
+      fill: '<circle cx="11" cy="7.25" r="4.25"/>',
+      line: '<circle cx="11" cy="7.25" r="4.25"/>' +
+            '<path stroke-dasharray=".01 3.3" d="M3 20.5c.4-4.4 1.6-8 3.9-10.6"/>' +
+            '<path d="M15.1 8.9c2.6 2 4 5.5 4.4 11.1M16.25 17.25 19.5 20.25l2.5-3.6"/>'
+    },
+    'ico-leaf': {
+      fill: '<path d="M20.5 3.5c.4 8-1.9 15-9 15C7.6 18.5 5 15.9 5 12.4 5 6.2 11.5 3.5 20.5 3.5Z"/>',
+      line: '<path d="M20.5 3.5c.4 8-1.9 15-9 15C7.6 18.5 5 15.9 5 12.4 5 6.2 11.5 3.5 20.5 3.5Z"/>' +
+            '<path d="M3.25 20.75C6.5 16 11 11 16.75 7.25"/>' +
+            '<path d="M9 14.1v-3.7M9 14.1l4.25.15M12.7 10.4V7.5M12.7 10.4l3.5.15"/>'
+    },
+    'ico-globe': {
+      fill: '<circle cx="12" cy="12" r="6.75"/>',
+      line: '<circle cx="12" cy="12" r="6.75"/>' +
+            '<path d="m14.7 5.81 1.15-2.64M9.3 18.19l-1.15 2.64"/>' +
+            '<path d="M18.7 12.2A9.8 3.2 23.5 0 1 21 15.9 9.8 3.2 23.5 0 1 3 8.1a9.8 3.2 23.5 0 1 4.3-.9"/>',
+      dot: '<path d="M8.3 6.4c1.5-1.05 3.3-1.45 5-1.05.3 1-.3 1.7-1.2 1.9-.9.25-.7 1.1-1.3 1.7-.7.7-1.9.2-2.6-.6-.45-.6-.4-1.4.1-1.95Z"/>' +
+           '<path d="M15.2 8.6c.9-.5 1.9-.5 2.6.1.5 1 .8 2 .8 3.1-1.2.7-2.4.3-3-.7-.5-.8-.9-1.9-.4-2.5Z"/>'
+    },
+    'ico-highlighter': {
+      fill: '<path transform="rotate(45 12 12)" d="M8.8 3a1 1 0 0 1 1-1h4.4a1 1 0 0 1 1 1v7.5H8.8Z"/>' +
+            '<rect x="3" y="18.25" width="18" height="3.5" rx="1.2"/>',
+      line: '<g transform="rotate(45 12 12)"><path d="M8.8 3a1 1 0 0 1 1-1h4.4a1 1 0 0 1 1 1v7.5l-1.4 2.7h-3.6l-1.4-2.7Z"/>' +
+            '<path d="M8.8 10.5h6.4M10.2 13.2v5.3l3.6-2v-3.3"/></g>' +
+            '<path d="M3.5 21h17"/>'
+    },
+    'ico-book': {
+      fill: '<path d="M12 6.6c2.2-1.7 5.2-2.4 8.5-2.3a.8.8 0 0 1 .75.8v12.5a.8.8 0 0 1-.8.8c-3.25 0-6.25.6-8.45 2.2Z"/>',
+      line: '<path d="M12 6.6C9.8 4.9 6.8 4.2 3.5 4.3a.8.8 0 0 0-.75.8v12.5a.8.8 0 0 0 .8.8c3.25 0 6.25.6 8.45 2.2 2.2-1.6 5.2-2.2 8.45-2.2a.8.8 0 0 0 .8-.8V5.1a.8.8 0 0 0-.75-.8c-3.3-.1-6.3.6-8.5 2.3ZM12 6.6v14"/>' +
+            '<path d="M6 8.6c1.1.1 2.1.3 3 .65M6 12.3c1.1.1 2.1.3 3 .65M18 8.6c-1.1.1-2.1.3-3 .65M18 12.3c-1.1.1-2.1.3-3 .65"/>'
+    },
+    'ico-search': {
+      fill: '<circle cx="10.5" cy="10.5" r="7.25"/>',
+      line: '<circle cx="10.5" cy="10.5" r="7.25"/><path d="M15.75 15.75 21 21"/><path d="M6.9 10.5a3.6 3.6 0 0 1 3.6-3.6"/>'
+    },
+    'ico-bulb': {
+      fill: '<path d="M9.4 17v-.6c0-.9-.5-1.6-1.1-2.2a5.25 5.25 0 1 1 7.4 0c-.6.6-1.1 1.3-1.1 2.2v.6Z"/>',
+      line: '<path d="M9.4 17v-.6c0-.9-.5-1.6-1.1-2.2a5.25 5.25 0 1 1 7.4 0c-.6.6-1.1 1.3-1.1 2.2v.6Z"/>' +
+            '<path d="m10.3 10.7 1.7 1.5 1.7-1.5M12 12.2V17M9.9 19.3h4.2M11.25 21.6h1.5"/>' +
+            '<path d="M12 1.75v.75M5.6 4.1l.55.55M18.4 4.1l-.55.55M3 10.5h.75M20.25 10.5H21"/>'
+    },
+    'ico-shield-alert': {
+      fill: '<path d="M12 2.9c2 1.7 4.6 2.6 7 2.7a.9.9 0 0 1 .9.9v5c0 4.6-2.9 7.9-7.9 9.7-5-1.8-7.9-5.1-7.9-9.7v-5a.9.9 0 0 1 .9-.9c2.4-.1 5-1 7-2.7Z"/>',
+      line: '<path d="M12 2.9c2 1.7 4.6 2.6 7 2.7a.9.9 0 0 1 .9.9v5c0 4.6-2.9 7.9-7.9 9.7-5-1.8-7.9-5.1-7.9-9.7v-5a.9.9 0 0 1 .9-.9c2.4-.1 5-1 7-2.7Z"/><path d="M12 8.25v4.25"/>',
+      dot: '<circle cx="12" cy="15.85" r="1.05"/>'
+    },
+    'ico-play-film': {
+      fill: '<rect x="2.75" y="4.25" width="18.5" height="15.5" rx="3.25"/>',
+      line: '<rect x="2.75" y="4.25" width="18.5" height="15.5" rx="3.25"/>' +
+            '<path d="M6.25 8.25h.01M6.25 12h.01M6.25 15.75h.01M17.75 8.25h.01M17.75 12h.01M17.75 15.75h.01"/>' +
+            '<path fill="currentColor" d="M10.25 9.25v5.5L14.75 12Z"/>'
+    },
+    'ico-expand': {
+      fill: '<rect x="6.75" y="6.75" width="10.5" height="10.5" rx="2.5"/>',
+      line: '<path d="M14.75 3.25h6v6M9.25 3.25h-6v6M14.75 20.75h6v-6M9.25 20.75h-6v-6"/>' +
+            '<path d="m20.75 3.25-6 6M3.25 3.25l6 6M20.75 20.75l-6-6M3.25 20.75l6-6"/>'
+    },
+    'ico-pin': {
+      fill: '<path transform="rotate(30 12 12)" d="M9.5 3v6.2l-2.7 3.4a.8.8 0 0 0 .6 1.3h9.2a.8.8 0 0 0 .6-1.3l-2.7-3.4V3Z"/>',
+      line: '<g transform="rotate(30 12 12)"><path d="M8.25 3h7.5M9.5 3v6.2l-2.7 3.4a.8.8 0 0 0 .6 1.3h9.2a.8.8 0 0 0 .6-1.3l-2.7-3.4V3M12 13.9v7.35"/></g>'
+    },
+    'ico-check-circle': {
+      fill: '<circle cx="12" cy="12" r="9"/>',
+      line: '<circle cx="12" cy="12" r="9"/><path d="m7.9 12.4 2.8 2.8 5.5-6.1"/>'
+    },
+    'ico-sparkle': {
+      fill: '<path d="M10.5 5c1.1 4.7 3.3 6.9 8 8-4.7 1.1-6.9 3.3-8 8-1.1-4.7-3.3-6.9-8-8 4.7-1.1 6.9-3.3 8-8Z"/>',
+      line: '<path d="M10.5 5c1.1 4.7 3.3 6.9 8 8-4.7 1.1-6.9 3.3-8 8-1.1-4.7-3.3-6.9-8-8 4.7-1.1 6.9-3.3 8-8Z"/><path d="M18.75 2.75v4.5M16.5 5H21"/>'
+    },
+    'ico-droplet': {
+      fill: '<path transform="translate(1.2 -1.2) rotate(45 12 12)" d="M10 10.5h4V14l-2 2.4L10 14Z"/>' +
+            '<path d="M6 13.6c1.9 2.2 3 3.7 3 5.1a3 3 0 0 1-6 0c0-1.4 1.1-2.9 3-5.1Z"/>',
+      line: '<g transform="translate(1.2 -1.2) rotate(45 12 12)"><rect x="9.8" y="1.8" width="4.4" height="5.4" rx="2.2"/><path d="M8.25 7.2h7.5M10 7.2V14l2 2.4 2-2.4V7.2"/></g>' +
+            '<path d="M6 13.6c1.9 2.2 3 3.7 3 5.1a3 3 0 0 1-6 0c0-1.4 1.1-2.9 3-5.1Z"/>'
+    },
+    'ico-litmus': {
+      fill: '<path d="M5 14h14v4.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5Z"/>',
+      line: '<path d="M3.25 8.25H4a1 1 0 0 1 1 1v9.25A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V9.25a1 1 0 0 1 1-1h.75"/>' +
+            '<path d="M5 14h4.7M13.3 14H19"/>' +
+            '<path d="m12.3 2.5 3.5.75-3.3 14.75-3.5-.75Z"/>',
+      dot: '<path fill-opacity=".55" d="m10.2 12 3.5.75-1.2 5.25-3.5-.75Z"/>'
+    },
+    'ico-question': {
+      fill: '<path d="M12 3c5 0 9 3.8 9 8.4s-4 8.4-9 8.4c-1.2 0-2.3-.2-3.3-.6l-4.1 1.7.9-3.9C3.9 15.5 3 13.5 3 11.4 3 6.8 7 3 12 3Z"/>',
+      line: '<path d="M12 3c5 0 9 3.8 9 8.4s-4 8.4-9 8.4c-1.2 0-2.3-.2-3.3-.6l-4.1 1.7.9-3.9C3.9 15.5 3 13.5 3 11.4 3 6.8 7 3 12 3Z"/>' +
+            '<path d="M9.55 9.2a2.45 2.45 0 1 1 3.75 2.1c-.8.5-1.3.9-1.3 1.7"/>',
+      dot: '<circle cx="12" cy="15.85" r="1"/>'
+    },
+    'ico-arrow-next': {
+      fill: '<circle cx="12" cy="12" r="9"/>',
+      line: '<circle cx="12" cy="12" r="9"/><path d="M7.75 12h8.25M12.5 8.5 16 12l-3.5 3.5"/>'
+    },
+    'ico-target': {
+      fill: '<circle cx="11" cy="13" r="8"/>',
+      line: '<path d="M18.25 9.62a8 8 0 1 1-3.87-3.87"/><path d="M14.6 11.3a4 4 0 1 1-1.9-1.9"/>' +
+            '<path d="m11 13 6-6M17 7V4.5l2.25-2.25.5 2 2 .5L19.5 7Z"/>'
+    },
+    'ico-refresh': {
+      fill: '<circle cx="12" cy="12" r="5"/>',
+      line: '<path d="M4.06 11a8 8 0 0 1 15.27-2.2M19.94 13a8 8 0 0 1-15.27 2.2"/>' +
+            '<path d="M19.9 4.2v4.6h-4.6M4.1 19.8v-4.6h4.6"/>'
+    }
+  };
+
+  function symbol(id) {
+    var i = ICONS[id];
+    return '<symbol id="' + id + '" viewBox="0 0 24 24">' +
+      '<g fill="var(--ico-fill, #e4dcff)" stroke="none">' + i.fill + '</g>' +
+      (i.dot ? '<g fill="currentColor" stroke="none">' + i.dot + '</g>' : '') +
+      '<g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + i.line + '</g>' +
+      '</symbol>';
+  }
+
+  // <head> 맨 앞에 넣어 페이지 CSS가 언제나 기본값을 덮어쓸 수 있게 한다.
+  function injectStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    var style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = '.ico{width:1em;height:1em;vertical-align:-0.15em;display:inline-block;flex-shrink:0}';
+    var head = document.head || document.documentElement;
+    head.insertBefore(style, head.firstChild);
+  }
+
+  function injectSprite() {
+    if (document.getElementById(SPRITE_ID)) return;
+    var box = document.createElement('div');
+    box.innerHTML = '<svg id="' + SPRITE_ID + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" ' +
+      'style="position:absolute;width:0;height:0;overflow:hidden">' + Object.keys(ICONS).map(symbol).join('') + '</svg>';
+    document.body.insertBefore(box.firstChild, document.body.firstChild);
+  }
+
+  injectStyle();
+  if (document.body) injectSprite();
+  else document.addEventListener('DOMContentLoaded', injectSprite);
+})();
+</script>
+  <style>
+    :root {
+      --sky: #4F46E5; --sky-deep: #3730A3; --sky-soft: #EEF2FF; --sky-pastel: #e0e7ff;
+      --ink: #1e293b; --muted: #52637a; --line: #cbdceb; --paper: #ffffff;
+      --red: #dc2626; --red-soft: #fef2f2; --good: #059669;
+      --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+      --disp: "NanumSquareRound", var(--font);
+      --num: "Outfit", sans-serif;
+      --hand: "Gowun Dodum", var(--font);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: #eff1fa;
+      color: var(--ink);
+      padding: 20px 16px 40px;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .ico { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+
+    /* 상단 액션 바 */
+    .toolbar {
+      max-width: 1020px; margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; color: var(--sky-deep); }
+    .tag { background: var(--sky-deep); color: #fff; font-family: var(--num); font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+    .toolbar-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      font: 700 13px var(--font); padding: 7px 13px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--line); background: #fff; color: var(--sky-deep);
+      display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+    }
+    .btn:hover { background: var(--sky-soft); border-color: var(--sky); }
+    .btn.primary { background: var(--sky-deep); color: #fff; border-color: var(--sky-deep); --ico-fill: rgba(255,255,255,.3); }
+    .btn.primary:hover { background: #02527d; }
+    .btn[hidden] { display: none; }
+
+    /* A4 출판 시험지 시트 */
+    .sheet {
+      position: relative;
+      max-width: 1020px; margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid #c5d7e8;
+      border-radius: 4px;
+      box-shadow: 0 14px 36px rgba(18, 43, 72, 0.12);
+      padding: 28px 34px 30px;
+    }
+
+    /* 시험지 머리글 */
+    .exam-header {
+      display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end;
+      border-bottom: 2.5px solid var(--sky-deep); padding-bottom: 14px; margin-bottom: 20px;
+    }
+    .exam-kicker { font-size: 12px; font-weight: 800; color: var(--sky-deep); letter-spacing: .04em; margin-bottom: 4px; }
+    .exam-title { font-family: var(--disp); font-size: 27px; font-weight: 800; color: #0f2942; display: flex; align-items: center; gap: 10px; }
+    .exam-title .u-badge {
+      font-family: var(--num); font-size: 15px; font-weight: 900;
+      color: var(--sky-deep); background: var(--sky-pastel); border: 1.5px solid var(--sky);
+      padding: 2px 10px; border-radius: 6px;
+    }
+    .student-meta {
+      display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted);
+    }
+    .meta-box {
+      border: 1px solid #9ec5df; border-radius: 6px; padding: 5px 10px; background: var(--sky-soft);
+      display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--sky-deep);
+    }
+    .meta-box input {
+      width: 82px; border: none; border-bottom: 1.5px solid var(--sky-deep); background: transparent;
+      font: 700 13.5px var(--font); color: var(--ink); text-align: center; outline: none;
+    }
+    .score-box {
+      min-width: 112px; border: 1.5px solid var(--sky-deep); border-radius: 8px;
+      text-align: center; padding: 4px 12px; background: #fff;
+    }
+    .score-box small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .score-box strong { font-family: var(--num); font-size: 24px; font-weight: 900; color: var(--sky-deep); }
+    .score-box.graded strong { color: var(--red); }
+
+    /* 선생님 빨간 도장 */
+    .stamp {
+      position: absolute; top: 22px; right: 162px;
+      width: 96px; height: 96px; border-radius: 50%;
+      border: 3.5px solid var(--red); color: var(--red);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transform: rotate(-14deg) scale(.85); opacity: 0; pointer-events: none;
+      background: rgba(254, 242, 242, 0.88);
+      box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px var(--red);
+      transition: transform .35s cubic-bezier(.2, 1.5, .4, 1), opacity .25s;
+    }
+    .stamp.show { opacity: .94; transform: rotate(-12deg) scale(1); }
+    .stamp b { font-family: var(--num); font-size: 24px; font-weight: 900; line-height: 1; }
+    .stamp span { font-family: var(--hand); font-size: 12px; font-weight: 700; margin-top: 3px; }
+
+    /* 2단 시험지 본문 */
+    .exam-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; position: relative;
+    }
+    .exam-grid::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 1px; background: #d6e4f0;
+    }
+    .col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+
+    /* 개별 문항 */
+    .q-block { position: relative; padding-bottom: 16px; border-bottom: 1px dashed #d7e5f2; }
+    .q-block:last-child { border-bottom: 0; padding-bottom: 0; }
+    .q-block.hide-correct { opacity: .38; pointer-events: none; }
+    .q-head {
+      display: flex; align-items: baseline; gap: 7px; margin-bottom: 8px;
+      font-size: 14.5px; font-weight: 700; line-height: 1.5; color: #13283d;
+    }
+    .q-num {
+      font-family: var(--num); font-size: 17px; font-weight: 900; color: var(--sky-deep);
+      flex: none; position: relative; display: inline-block; min-width: 24px;
+    }
+    .q-pts {
+      flex: none; margin-left: auto; font-size: 11px; font-weight: 700;
+      color: var(--muted); background: #f1f6fb; padding: 1px 6px; border-radius: 4px;
+    }
+    .q-type {
+      display: inline-block; font-size: 11px; font-weight: 800; color: var(--sky-deep);
+      background: var(--sky-pastel); padding: 1px 7px; border-radius: 4px; margin-right: 4px;
+      vertical-align: 1px;
+    }
+
+    /* 빨간 색연필 채점 마크 (○ / /) */
+    .grade-mark {
+      position: absolute; left: -12px; top: -10px; width: 46px; height: 46px;
+      pointer-events: none; opacity: 0; transform: scale(.7); transition: all .25s ease;
+    }
+    .q-block.is-right .grade-mark.mark-o,
+    .q-block.is-wrong .grade-mark.mark-x { opacity: .92; transform: scale(1); }
+
+    /* 자료 박스 */
+    .data-box {
+      border: 1px solid #c5dced; border-radius: 8px; background: #fafdff;
+      padding: 10px 12px; margin: 8px 0 10px;
+    }
+    .data-box svg { display: block; width: 100%; height: auto; }
+
+    /* 유형 1: 4지선다 원형 번호 */
+    .mc-list { list-style: none; display: grid; gap: 6px; }
+    .mc-opt {
+      display: flex; align-items: baseline; gap: 8px; padding: 6px 9px;
+      border: 1px solid #dce8f2; border-radius: 7px; cursor: pointer;
+      font-size: 13.5px; line-height: 1.45; background: #fff; transition: all .12s;
+    }
+    .mc-opt:hover { border-color: var(--sky); background: var(--sky-soft); }
+    .mc-opt.selected { border-color: var(--sky-deep); background: var(--sky-pastel); font-weight: 700; color: #0c3b5e; }
+    .mc-opt.ans-good { border-color: var(--good); background: #ecfdf5; color: #065f46; font-weight: 700; }
+    .mc-opt.ans-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+    .mc-circ {
+      flex: none; width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid #6b859e; display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--num); font-size: 11.5px; font-weight: 800; color: #36506b;
+    }
+    .mc-opt.selected .mc-circ { background: var(--sky-deep); border-color: var(--sky-deep); color: #fff; }
+
+    /* 유형 2: 빈칸 단어 칩 채우기 */
+    .blank-sentence {
+      background: var(--sky-soft); border: 1px solid #bde0f5; border-radius: 8px;
+      padding: 12px 14px; font-size: 14.5px; font-weight: 700; line-height: 2; text-align: center;
+      margin-bottom: 10px;
+    }
+    .slot {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 78px; height: 28px;
+      padding: 0 10px; margin: 0 3px; border: 1.5px dashed var(--sky-deep); border-radius: 6px;
+      background: #fff; color: var(--sky-deep); font-weight: 800; cursor: pointer; vertical-align: middle;
+    }
+    .slot.filled { border-style: solid; background: var(--sky-pastel); }
+    .slot.slot-good { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+    .slot.slot-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+    .chip-bank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .word-chip {
+      font: 700 12.5px var(--font); padding: 5px 11px; border-radius: 99px;
+      border: 1px solid #9cc7e2; background: #fff; color: var(--sky-deep); cursor: pointer;
+    }
+    .word-chip:hover { background: var(--sky-pastel); }
+    .word-chip.used { opacity: .35; cursor: default; }
+
+    /* 유형 3: 단답·숫자 입력 */
+    .calc-box {
+      background: #f8fbfe; border: 1px solid #cce0f0; border-radius: 8px;
+      padding: 12px 14px; font-size: 14px; line-height: 1.7;
+    }
+    .num-input {
+      width: 68px; padding: 4px 8px; margin: 0 4px; text-align: center;
+      font: 800 16px var(--num); color: var(--sky-deep);
+      border: 1.5px solid var(--sky-deep); border-radius: 6px; background: #fff;
+    }
+    .num-input.inp-good { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+    .num-input.inp-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+
+    /* 유형 4: SVG 선 긋기 짝짓기 */
+    .match-wrap { position: relative; display: grid; grid-template-columns: 1fr 56px 1fr; align-items: stretch; gap: 0; margin-top: 6px; }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-node {
+      font: 700 12.5px var(--font); padding: 8px 10px; border-radius: 8px;
+      border: 1.5px solid #bfd7ea; background: #fff; color: var(--ink); cursor: pointer;
+      text-align: center; min-height: 40px; display: flex; align-items: center; justify-content: center;
+      transition: all .12s;
+    }
+    .match-node:hover { border-color: var(--sky); background: var(--sky-soft); }
+    .match-node.active { border-color: var(--sky-deep); background: var(--sky-pastel); color: var(--sky-deep); box-shadow: 0 0 0 2px rgba(14,165,233,.25); }
+    .match-node.paired { border-color: var(--sky-deep); background: #f2faff; }
+    .match-svg { position: relative; width: 56px; height: 100%; overflow: visible; }
+
+    /* 유형 5: 서술형 + 핵심어 체크 */
+    .essay-area {
+      width: 100%; min-height: 78px; padding: 10px 12px; border: 1.5px solid #b5d2e8; border-radius: 8px;
+      font: 500 13.5px/1.55 var(--font); color: var(--ink); resize: vertical; background: #fff;
+    }
+    .essay-area:focus { outline: none; border-color: var(--sky-deep); background: #fcfeff; }
+    .kw-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; align-items: center; font-size: 11.5px; color: var(--muted); }
+    .kw-pill { padding: 2px 8px; border-radius: 99px; border: 1px solid #cbd9e6; background: #f8fafc; font-weight: 700; color: #64748b; }
+    .kw-pill.hit { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+
+    /* 해설 박스 */
+    .explain {
+      display: none; margin-top: 9px; padding: 8px 11px; border-radius: 7px;
+      background: #f5f9fd; border: 1px solid #cbe0f0; font-size: 12.5px; line-height: 1.5; color: #26415c;
+    }
+    .explain.show { display: block; }
+    .explain strong { color: var(--sky-deep); }
+    .explain .hand-tip { font-family: var(--hand); color: #8a3a10; margin-top: 3px; display: block; }
+
+    /* A4 인쇄 모드 */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none !important; }
+      .sheet { box-shadow: none; border: none; max-width: 100%; padding: 10mm 12mm; }
+      .stamp { opacity: 0 !important; }
+    }
+    @media (max-width: 820px) {
+      .exam-grid { grid-template-columns: 1fr; }
+      .exam-grid::before { display: none; }
+      .col + .col { margin-top: 22px; }
+    }
+
+    .toolbar{position:sticky;top:0;z-index:4;box-shadow:0 3px 15px #2425630c}
+    .mc-opt{font-family:inherit;text-align:left;color:inherit}
+    .mc-circ{flex:none}
+    .data-box{padding:0;overflow:hidden}
+    #q4 .mc-list{grid-template-columns:1fr 1fr}
+    .kw-pill.hit:before{content:"✓ "}
+    .match-svg{align-self:stretch;height:100%;min-height:0}
+    .q-block.hide-correct{display:none}
+    .stamp{right:335px;top:9px;z-index:2}
+    .cvd-mode{--sky:#0072b2;--sky-deep:#005384;--sky-soft:#edf7ff;--sky-pastel:#dbeeff;--good:#0072b2;--red:#b04100}
+    .cvd-mode :is(.ans-good,.slot-good,.inp-good,.kw-pill.hit){background:#def3ff;color:#00436c;border:2px solid #0072b2}
+    .cvd-mode :is(.ans-bad,.slot-bad,.inp-bad){background:#fff2da;color:#853800;border:2px dashed #b04100}
+    .cvd-mode .grade-mark>*{stroke:var(--red)}
+    @media(max-width:930px){.exam-header{grid-template-columns:1fr;gap:8px}.stamp{right:22px;top:6px;width:84px;height:84px}}
+    @media(max-width:600px){body{padding:5px}.sheet{padding:16px 13px}.toolbar{padding:7px}.toolbar-left{display:none}.btn{font-size:12px;padding:6px}.toolbar-btns{gap:4px}.exam-title{font-size:19px}.student-meta{gap:4px}.meta-box input{width:70px}.stamp{top:94px;right:24px;width:74px;height:74px}.stamp b{font-size:18px}.stamp span{font-size:10px}.exam-header:has(.graded){padding-bottom:80px}.q-head{font-size:14px}.mc-opt{padding:5px;font-size:13px}.exam-kicker{font-size:10px}}
+    #blank-exam{display:none}
+    @page{size:A4 portrait;margin:10mm}
+    @media print{
+      body{padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      body>main,.grade-mark,.stamp,.explain,.kw-row{display:none!important}
+      body>#blank-exam{display:block!important;padding:0;border:none}
+      .exam-header{grid-template-columns:1fr auto;margin-bottom:14px}
+      .exam-title{font-size:21px}
+      .exam-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+      .col+.col{margin:0}
+      .q-block{margin:0 0 12px;padding:0 0 12px;break-inside:avoid}
+      .q-head,.mc-opt,.blank-sentence,.calc-box,.slot,.word-chip,.match-node{font-size:11.5px}
+      .q-head{gap:4px}.mc-opt{padding:4px}.chip-bank{gap:4px}.word-chip{padding:4px}
+      .essay-area{height:110px;resize:none}.slot{min-width:88px}
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <span class="tag">UNIT 04 TEST</span>
+      <span>실전 단원평가  · 6문항 · 100점</span>
+    </div>
+    <div class="toolbar-btns">
+      <button type="button" class="btn primary" id="gradeBtn"><svg class="ico"><use href="#ico-check-circle"></use></svg> 채점하기</button>
+      <button type="button" class="btn" id="retryWrongBtn" hidden><svg class="ico"><use href="#ico-refresh"></use></svg> 오답만 다시 풀기</button>
+      <button type="button" class="btn" id="resetBtn"><svg class="ico"><use href="#ico-refresh"></use></svg> 초기화</button>
+      <button type="button" class="btn" onclick="window.print()"><svg class="ico"><use href="#ico-book"></use></svg> A4 시험지 인쇄</button>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <!-- 빨간 선생님 도장 -->
+    <div class="stamp" id="stamp" aria-hidden="true">
+      <b id="stampScore">100</b>
+      <span id="stampText">참 잘했어요!</span>
+    </div>
+
+    <header class="exam-header">
+      <div>
+        <div class="exam-kicker">초등학교 6학년 1학기 과학 · 2022 개정 교육과정</div>
+        <h1 class="exam-title"><span class="u-badge">4단원</span> 지구의 운동 단원평가</h1>
+      </div>
+      <div class="student-meta">
+        <div class="meta-box">이름 <input type="text" placeholder="이름을 쓰세요" aria-label="학생 이름"></div>
+        <div class="score-box" id="scoreBox">
+          <small>내 점수 / 100점</small>
+          <strong id="scoreVal" aria-live="polite">—</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="exam-grid">
+      <!-- 왼쪽 컬럼 (01 ~ 03) -->
+      <div class="col">
+        <!-- 01. 자료 해석 4지선다 -->
+        <article class="q-block" id="q1" data-pts="15">
+          <svg class="grade-mark mark-o" viewBox="0 0 46 46"><circle cx="23" cy="23" r="17" fill="none" stroke="#dc2626" stroke-width="3.6" stroke-linecap="round"/></svg>
+          <svg class="grade-mark mark-x" viewBox="0 0 46 46"><path d="M36 9 L10 37" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/></svg>
+          <div class="q-head"><span class="q-num">01</span><span><span class="q-type">자료 해석</span> 남쪽을 바라보고 기록한 태양의 위치를 단순하게 나타냈습니다. 태양이 움직여 보이는 방향과 그 까닭이 바르게 짝지어진 것은 무엇인가요?</span><span class="q-pts">15점</span></div>
+<div class="data-box"><svg viewBox="0 0 420 130" role="img" aria-label="남쪽을 바라본 하늘. 06시 동쪽, 12시 남쪽 높이, 18시 서쪽에 태양이 있다.">
+<defs><linearGradient id="air" x2="0" y2="1"><stop stop-color="#bdd8ff"/><stop offset="1" stop-color="#fff1cb"/></linearGradient><g id="sun"><circle r="14" fill="#fff8c6"/><circle r="10" fill="#ffbd36" stroke="#d57418"/></g></defs>
+<rect width="420" height="130" fill="url(#air)"/><path d="M0 91 Q57 72 155 98 Q300 74 420 91 V130H0" fill="#94bfb3"/><path d="M0 106 Q150 73 420 103V130H0" fill="#416975"/>
+<path d="M43 80 Q210 -35 377 80" fill="none" stroke="#766092" stroke-dasharray="5 4" stroke-width="2"/>
+<g fill="#3730a3"><path d="M124 36l13 -1 -9 10Z M286 33l12 9 -15 1Z"/></g>
+<use href="#sun" x="43" y="80"/><g font-size="14" text-anchor="middle" font-weight="bold"><text x="43" y="57" fill="#24305d">06시</text><text x="43" y="121" fill="white">동</text></g><use href="#sun" x="210" y="23"/><g font-size="14" text-anchor="middle" font-weight="bold"><text x="210" y="56" fill="#24305d">12시</text><text x="210" y="121" fill="white">남</text></g><use href="#sun" x="377" y="80"/><g font-size="14" text-anchor="middle" font-weight="bold"><text x="377" y="57" fill="#24305d">18시</text><text x="377" y="121" fill="white">서</text></g></svg></div><div class="mc-list" data-q="q1" data-ans="1"><button class="mc-opt" data-v="0"><span class="mc-circ">1</span>동 → 남 → 서 · 지구가 공전하기 때문</button><button class="mc-opt" data-v="1"><span class="mc-circ">2</span>동 → 남 → 서 · 지구가 서쪽에서 동쪽으로 자전하기 때문</button><button class="mc-opt" data-v="2"><span class="mc-circ">3</span>서 → 남 → 동 · 지구가 동쪽에서 서쪽으로 자전하기 때문</button><button class="mc-opt" data-v="3"><span class="mc-circ">4</span>서 → 남 → 동 · 태양이 하루에 한 번 지구를 돌기 때문</button></div>
+<div class="explain" id="exp-q1"><strong>정답 ②</strong> 지구와 함께 동쪽으로 도는 우리 눈에는 태양이 반대로 서쪽을 향해 움직이는 것처럼 보입니다.</div>
+</article>
+
+        <!-- 02. 빈칸 단어 칩 채우기 -->
+        <article class="q-block" id="q2" data-pts="15">
+          <svg class="grade-mark mark-o" viewBox="0 0 46 46"><circle cx="23" cy="23" r="17" fill="none" stroke="#dc2626" stroke-width="3.6"/></svg>
+          <svg class="grade-mark mark-x" viewBox="0 0 46 46"><path d="M36 9 L10 37" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/></svg>
+          <div class="q-head"><span class="q-num">02</span><span><span class="q-type">빈칸 채우기</span> 보기를 순서대로 눌러 문장을 완성하세요. 채운 칸을 누르면 다시 고를 수 있어요.</span><span class="q-pts">15점</span></div>
+<div class="blank-sentence">지구는 <button class="slot" data-slot="0" data-ans="서쪽에서 동쪽" aria-label="1번째 빈칸">?</button> 방향으로 자전합니다.<br>자전 한 바퀴에는 약 <button class="slot" data-slot="1" data-ans="하루(24시간)" aria-label="2번째 빈칸">?</button>, 태양 둘레를 한 바퀴 공전하는 데에는 약 <button class="slot" data-slot="2" data-ans="1년(365일)" aria-label="3번째 빈칸">?</button>이 걸립니다.</div><div class="chip-bank" id="chipBank"><button class="word-chip" data-word="1년(365일)">1년(365일)</button><button class="word-chip" data-word="동쪽에서 서쪽">동쪽에서 서쪽</button><button class="word-chip" data-word="하루(24시간)">하루(24시간)</button><button class="word-chip" data-word="한 달(30일)">한 달(30일)</button><button class="word-chip" data-word="서쪽에서 동쪽">서쪽에서 동쪽</button></div>
+<div class="explain" id="exp-q2"><strong>서쪽에서 동쪽 · 하루 · 1년</strong> 지구가 태양 둘레를 한 바퀴 도는 동안 낮과 밤이 약 365번 반복됩니다.</div>
+</article>
+
+        <!-- 03. 단답형 -->
+        <article class="q-block" id="q3" data-pts="15">
+          <svg class="grade-mark mark-o" viewBox="0 0 46 46"><circle cx="23" cy="23" r="17" fill="none" stroke="#dc2626" stroke-width="3.6"/></svg>
+          <svg class="grade-mark mark-x" viewBox="0 0 46 46"><path d="M36 9 L10 37" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/></svg>
+          <div class="q-head"><span class="q-num">03</span><span><span class="q-type">단답형</span> 첫째 칸에는 운동의 이름을, 둘째 칸에는 시각을 숫자로 쓰세요.</span><span class="q-pts">15점</span></div>
+<div class="calc-box">지구가 자전축을 중심으로 하루에 한 바퀴 도는 운동은 <input class="num-input" id="inp-q3a" aria-label="운동의 이름">입니다.<br>1월에 런던은 서울보다 9시간 느립니다. 서울이 오후 3시(15시)일 때 런던은 오전 <input class="num-input" id="inp-q3b" inputmode="numeric" aria-label="런던의 시각">시입니다.</div>
+<div class="explain" id="exp-q3"><strong>자전 · 오전 6시</strong> 서울 시각에서 9시간을 뺍니다. 15 − 9 = 6입니다.</div>
+</article>
+      </div>
+
+      <!-- 오른쪽 컬럼 (04 ~ 06) -->
+      <div class="col">
+        <!-- 04. 공전 모형 해석 4지선다 -->
+        <article class="q-block" id="q4" data-pts="20">
+          <svg class="grade-mark mark-o" viewBox="0 0 46 46"><circle cx="23" cy="23" r="17" fill="none" stroke="#dc2626" stroke-width="3.6"/></svg>
+          <svg class="grade-mark mark-x" viewBox="0 0 46 46"><path d="M36 9 L10 37" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/></svg>
+          <div class="q-head"><span class="q-num">04</span><span><span class="q-type">그림 해석</span> 지구가 B에 있을 때, 우리나라에서 한밤중에 태양 반대편을 향해 남쪽 하늘을 보면 어떤 별자리가 보일까요?</span><span class="q-pts">20점</span></div>
+<div class="data-box"><svg viewBox="0 0 420 206" role="img" aria-label="태양을 중심으로 위 A 봄 사자자리, 왼쪽 B 여름 백조자리, 아래 C 가을 페가수스자리, 오른쪽 D 겨울 오리온자리 순서로 각 지구의 바깥쪽에 별자리가 있다.">
+<rect width="420" height="206" fill="#192453"/>
+<circle cx="0" cy="7" r=".85" fill="#8ea9e4"/><circle cx="127" cy="36" r=".85" fill="#8ea9e4"/><circle cx="254" cy="123" r=".85" fill="#8ea9e4"/><circle cx="381" cy="63" r=".85" fill="#8ea9e4"/><circle cx="92" cy="61" r=".85" fill="#8ea9e4"/><circle cx="219" cy="117" r=".85" fill="#8ea9e4"/><circle cx="346" cy="26" r=".85" fill="#8ea9e4"/><circle cx="57" cy="198" r=".85" fill="#8ea9e4"/><circle cx="184" cy="18" r=".85" fill="#8ea9e4"/><circle cx="311" cy="101" r=".85" fill="#8ea9e4"/><circle cx="22" cy="37" r=".85" fill="#8ea9e4"/><circle cx="149" cy="31" r=".85" fill="#8ea9e4"/><circle cx="276" cy="83" r=".85" fill="#8ea9e4"/><circle cx="403" cy="193" r=".85" fill="#8ea9e4"/><circle cx="114" cy="156" r=".85" fill="#8ea9e4"/><circle cx="241" cy="177" r=".85" fill="#8ea9e4"/><circle cx="368" cy="51" r=".85" fill="#8ea9e4"/><circle cx="79" cy="188" r=".85" fill="#8ea9e4"/><circle cx="206" cy="178" r=".85" fill="#8ea9e4"/><circle cx="333" cy="21" r=".85" fill="#8ea9e4"/><circle cx="44" cy="127" r=".85" fill="#8ea9e4"/><circle cx="171" cy="86" r=".85" fill="#8ea9e4"/><circle cx="298" cy="103" r=".85" fill="#8ea9e4"/><circle cx="9" cy="178" r=".85" fill="#8ea9e4"/><circle cx="136" cy="106" r=".85" fill="#8ea9e4"/><circle cx="263" cy="92" r=".85" fill="#8ea9e4"/><circle cx="390" cy="136" r=".85" fill="#8ea9e4"/><circle cx="101" cy="33" r=".85" fill="#8ea9e4"/><circle cx="228" cy="193" r=".85" fill="#8ea9e4"/><circle cx="355" cy="1" r=".85" fill="#8ea9e4"/><circle cx="66" cy="72" r=".85" fill="#8ea9e4"/><circle cx="193" cy="201" r=".85" fill="#8ea9e4"/><circle cx="320" cy="183" r=".85" fill="#8ea9e4"/><circle cx="31" cy="18" r=".85" fill="#8ea9e4"/><circle cx="158" cy="116" r=".85" fill="#8ea9e4"/><circle cx="285" cy="67" r=".85" fill="#8ea9e4"/><circle cx="412" cy="76" r=".85" fill="#8ea9e4"/><circle cx="123" cy="143" r=".85" fill="#8ea9e4"/><circle cx="250" cy="63" r=".85" fill="#8ea9e4"/><circle cx="377" cy="41" r=".85" fill="#8ea9e4"/><circle cx="88" cy="77" r=".85" fill="#8ea9e4"/><circle cx="215" cy="171" r=".85" fill="#8ea9e4"/><circle cx="342" cy="118" r=".85" fill="#8ea9e4"/><circle cx="53" cy="123" r=".85" fill="#8ea9e4"/><circle cx="180" cy="186" r=".85" fill="#8ea9e4"/><circle cx="307" cy="102" r=".85" fill="#8ea9e4"/><circle cx="18" cy="76" r=".85" fill="#8ea9e4"/><circle cx="145" cy="108" r=".85" fill="#8ea9e4"/><circle cx="272" cy="198" r=".85" fill="#8ea9e4"/><circle cx="399" cy="141" r=".85" fill="#8ea9e4"/><circle cx="110" cy="142" r=".85" fill="#8ea9e4"/><circle cx="237" cy="201" r=".85" fill="#8ea9e4"/><circle cx="364" cy="113" r=".85" fill="#8ea9e4"/><circle cx="75" cy="83" r=".85" fill="#8ea9e4"/><circle cx="202" cy="111" r=".85" fill="#8ea9e4"/><circle cx="329" cy="197" r=".85" fill="#8ea9e4"/><circle cx="40" cy="136" r=".85" fill="#8ea9e4"/><circle cx="167" cy="133" r=".85" fill="#8ea9e4"/><circle cx="294" cy="188" r=".85" fill="#8ea9e4"/><circle cx="5" cy="96" r=".85" fill="#8ea9e4"/><circle cx="132" cy="62" r=".85" fill="#8ea9e4"/><circle cx="259" cy="86" r=".85" fill="#8ea9e4"/><circle cx="386" cy="168" r=".85" fill="#8ea9e4"/><circle cx="97" cy="103" r=".85" fill="#8ea9e4"/><circle cx="224" cy="96" r=".85" fill="#8ea9e4"/><circle cx="351" cy="147" r=".85" fill="#8ea9e4"/><circle cx="62" cy="51" r=".85" fill="#8ea9e4"/><circle cx="189" cy="13" r=".85" fill="#8ea9e4"/><circle cx="316" cy="33" r=".85" fill="#8ea9e4"/><circle cx="27" cy="111" r=".85" fill="#8ea9e4"/><circle cx="154" cy="42" r=".85" fill="#8ea9e4"/><circle cx="281" cy="31" r=".85" fill="#8ea9e4"/><circle cx="408" cy="78" r=".85" fill="#8ea9e4"/><circle cx="119" cy="183" r=".85" fill="#8ea9e4"/><circle cx="246" cy="141" r=".85" fill="#8ea9e4"/><circle cx="373" cy="157" r=".85" fill="#8ea9e4"/><circle cx="84" cy="26" r=".85" fill="#8ea9e4"/><circle cx="211" cy="158" r=".85" fill="#8ea9e4"/><circle cx="338" cy="143" r=".85" fill="#8ea9e4"/><circle cx="49" cy="186" r=".85" fill="#8ea9e4"/><circle cx="176" cy="82" r=".85" fill="#8ea9e4"/><circle cx="303" cy="36" r=".85" fill="#8ea9e4"/><circle cx="14" cy="48" r=".85" fill="#8ea9e4"/><circle cx="141" cy="118" r=".85" fill="#8ea9e4"/><circle cx="268" cy="41" r=".85" fill="#8ea9e4"/><circle cx="395" cy="22" r=".85" fill="#8ea9e4"/><circle cx="106" cy="61" r=".85" fill="#8ea9e4"/>
+<ellipse cx="210" cy="103" rx="118" ry="54" fill="none" stroke="#bccbff" stroke-dasharray="4 3"/>
+<path d="M137 55l-15 11 19 -2 M283 151l15 -11 -19 2" fill="#ffdf8d"/>
+<circle cx="210" cy="103" r="23" fill="#fca344" opacity=".3"/><circle cx="210" cy="103" r="18" fill="#ffce60"/><text x="210" y="108" text-anchor="middle" font-weight="bold" font-size="13" fill="#673200">태양</text>
+<g transform="translate(163 17)"><polyline points="0,6 12,-4 23,5 0,6 31,5 26,-5 34,-10 41,-7" fill="none" stroke="#9bc6ff"/><circle cx="0" cy="6" r="2" fill="white"/><circle cx="12" cy="-4" r="2" fill="white"/><circle cx="23" cy="5" r="2" fill="white"/><circle cx="0" cy="6" r="2" fill="white"/><circle cx="31" cy="5" r="2" fill="white"/><circle cx="26" cy="-5" r="2" fill="white"/><circle cx="34" cy="-10" r="2" fill="white"/><circle cx="41" cy="-7" r="2" fill="white"/></g><g transform="translate(210 49)"><circle r="11" fill="#72beff" stroke="white"/><path d="M-9 -4L-3 -9 4 -4 0 2 5 5 -1 10 -4 2Z" fill="#94e7b7"/></g><g font-size="13" text-anchor="middle" font-weight="bold"><text x="239" y="54" fill="#ffe5a6">A 봄</text><text x="239" y="22" fill="white">사자자리</text></g><g transform="translate(13 86)"><polyline points="0,0 17,10 34,21 17,10 24,-3 10,23" fill="none" stroke="#9bc6ff"/><circle cx="0" cy="0" r="2" fill="white"/><circle cx="17" cy="10" r="2" fill="white"/><circle cx="34" cy="21" r="2" fill="white"/><circle cx="17" cy="10" r="2" fill="white"/><circle cx="24" cy="-3" r="2" fill="white"/><circle cx="10" cy="23" r="2" fill="white"/></g><g transform="translate(92 103)"><circle r="11" fill="#72beff" stroke="white"/><path d="M-9 -4L-3 -9 4 -4 0 2 5 5 -1 10 -4 2Z" fill="#94e7b7"/></g><g font-size="13" text-anchor="middle" font-weight="bold"><text x="100" y="134" fill="#ffe5a6">B 여름</text><text x="37" y="64" fill="white">백조자리</text></g><g transform="translate(145 186)"><polyline points="0,3 11,-7 35,-7 35,9 11,9 11,-7" fill="none" stroke="#9bc6ff"/><circle cx="0" cy="3" r="2" fill="white"/><circle cx="11" cy="-7" r="2" fill="white"/><circle cx="35" cy="-7" r="2" fill="white"/><circle cx="35" cy="9" r="2" fill="white"/><circle cx="11" cy="9" r="2" fill="white"/><circle cx="11" cy="-7" r="2" fill="white"/></g><g transform="translate(210 157)"><circle r="11" fill="#72beff" stroke="white"/><path d="M-9 -4L-3 -9 4 -4 0 2 5 5 -1 10 -4 2Z" fill="#94e7b7"/></g><g font-size="13" text-anchor="middle" font-weight="bold"><text x="174" y="162" fill="#ffe5a6">C 가을</text><text x="235" y="193" fill="white">페가수스자리</text></g><g transform="translate(366 100)"><polyline points="0,-16 24,-12 15,0 10,2 5,4 1,20 23,17 15,0 0,-16" fill="none" stroke="#9bc6ff"/><circle cx="0" cy="-16" r="2" fill="white"/><circle cx="24" cy="-12" r="2" fill="white"/><circle cx="15" cy="0" r="2" fill="white"/><circle cx="10" cy="2" r="2" fill="white"/><circle cx="5" cy="4" r="2" fill="white"/><circle cx="1" cy="20" r="2" fill="white"/><circle cx="23" cy="17" r="2" fill="white"/><circle cx="15" cy="0" r="2" fill="white"/><circle cx="0" cy="-16" r="2" fill="white"/></g><g transform="translate(328 103)"><circle r="11" fill="#72beff" stroke="white"/><path d="M-9 -4L-3 -9 4 -4 0 2 5 5 -1 10 -4 2Z" fill="#94e7b7"/></g><g font-size="13" text-anchor="middle" font-weight="bold"><text x="315" y="81" fill="#ffe5a6">D 겨울</text><text x="380" y="143" fill="white">오리온자리</text></g></svg></div><div class="mc-list" data-q="q4" data-ans="2"><button class="mc-opt" data-v="0"><span class="mc-circ">1</span>사자자리</button><button class="mc-opt" data-v="1"><span class="mc-circ">2</span>오리온자리</button><button class="mc-opt" data-v="2"><span class="mc-circ">3</span>백조자리</button><button class="mc-opt" data-v="3"><span class="mc-circ">4</span>페가수스자리</button></div>
+<div class="explain" id="exp-q4"><strong>정답 ③</strong> 태양에서 B를 지나 바깥쪽으로 선을 이어 보세요. 여름 한밤중에 보이는 백조자리를 만날 수 있습니다.</div>
+</article>
+
+        <!-- 05. SVG 선 긋기 짝짓기 -->
+        <article class="q-block" id="q5" data-pts="15">
+          <svg class="grade-mark mark-o" viewBox="0 0 46 46"><circle cx="23" cy="23" r="17" fill="none" stroke="#dc2626" stroke-width="3.6"/></svg>
+          <svg class="grade-mark mark-x" viewBox="0 0 46 46"><path d="M36 9 L10 37" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/></svg>
+          <div class="q-head"><span class="q-num">05</span><span><span class="q-type">선 긋기</span> 계절을 먼저 누르고 그 계절을 대표하는 별자리를 눌러 연결하세요.</span><span class="q-pts">15점</span></div>
+<div class="match-wrap" id="matchWrap"><div class="match-col" id="leftCol"><button class="match-node" data-side="L" data-id="0">봄철</button><button class="match-node" data-side="L" data-id="1">여름철</button><button class="match-node" data-side="L" data-id="2">겨울철</button></div><svg class="match-svg" id="matchSvg" viewBox="0 0 56 136" preserveAspectRatio="none"></svg><div class="match-col" id="rightCol"><button class="match-node" data-side="R" data-id="2">오리온자리</button><button class="match-node" data-side="R" data-id="0">사자자리</button><button class="match-node" data-side="R" data-id="1">백조자리</button></div></div>
+<div class="explain" id="exp-q5"><strong>봄철 · 사자자리 / 여름철 · 백조자리 / 겨울철 · 오리온자리</strong></div>
+</article>
+
+        <!-- 06. 서술형 (핵심어 자동 체크) -->
+        <article class="q-block" id="q6" data-pts="20">
+          <svg class="grade-mark mark-o" viewBox="0 0 46 46"><circle cx="23" cy="23" r="17" fill="none" stroke="#dc2626" stroke-width="3.6"/></svg>
+          <svg class="grade-mark mark-x" viewBox="0 0 46 46"><path d="M36 9 L10 37" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/></svg>
+          <div class="q-head"><span class="q-num">06</span><span><span class="q-type">서술형</span> 우리나라에서 여름 한밤중에 잘 보이던 백조자리를 겨울 한밤중에는 보기 어려운 까닭을 지구의 공전과 관련지어 쓰세요.</span><span class="q-pts">20점</span></div>
+<textarea class="essay-area" id="essayInput" aria-label="서술형 답안" placeholder="지구가 태양 둘레를 도는 동안 무엇이 달라지는지 생각해 보세요."></textarea><div class="kw-row" id="kwRow">핵심어 확인 <span class="kw-pill" data-kw="공전">공전</span><span class="kw-pill" data-kw="위치|이동">위치 또는 이동</span><span class="kw-pill" data-kw="태양|반대">태양 또는 반대</span><span class="kw-pill" data-kw="밤하늘|방향">밤하늘 또는 방향</span></div>
+<div class="explain" id="exp-q6"><strong>모범 답안</strong> 지구가 공전하면서 태양 둘레에서 지구의 위치가 달라집니다. 한밤중에 태양 반대편을 바라보는 방향도 바뀌어 겨울 한밤중에는 백조자리를 보기 어렵습니다.<span class="hand-tip">핵심어 3묶음 이상은 20점, 2묶음은 10점입니다. 글의 뜻도 모범 답안과 비교해 보세요.</span></div>
+</article>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 1. 4지선다 클릭
+    const mcAns = {};
+    document.querySelectorAll('.mc-list').forEach(list => {
+      const q = list.dataset.q;
+      list.addEventListener('click', e => {
+        const opt = e.target.closest('.mc-opt'); if (!opt) return;
+        list.querySelectorAll('.mc-opt').forEach(o => o.classList.remove('selected', 'ans-good', 'ans-bad'));
+        opt.classList.add('selected');
+        mcAns[q] = opt.dataset.v;
+      });
+    });
+
+    // 2. 빈칸 단어 칩 채우기
+    const slots = [...document.querySelectorAll('.slot')];
+    const chips = [...document.querySelectorAll('.word-chip')];
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        if (chip.classList.contains('used')) return;
+        const empty = slots.find(s => !s.dataset.val);
+        if (!empty) return;
+        empty.dataset.val = chip.dataset.word;
+        empty.textContent = chip.dataset.word;
+        empty.classList.add('filled');
+        chip.classList.add('used');
+      });
+    });
+    slots.forEach(slot => {
+      slot.addEventListener('click', () => {
+        if (!slot.dataset.val) return;
+        const word = slot.dataset.val;
+        const chip = chips.find(c => c.dataset.word === word && c.classList.contains('used'));
+        if (chip) chip.classList.remove('used');
+        delete slot.dataset.val;
+        slot.textContent = '?';
+        slot.classList.remove('filled', 'slot-good', 'slot-bad');
+      });
+    });
+
+    // 3. SVG 선 긋기 짝짓기
+    let selLeft = null;
+    const pairs = {}; // leftId -> rightId
+    const svg = document.getElementById('matchSvg');
+    const L_Y = [20, 68, 116];
+    const R_ORDER = ['2', '0', '1'];
+    function nodeY(side, id, fallback) {
+      const wrap = svg.getBoundingClientRect();
+      const el = document.querySelector(`[data-side="${side}"][data-id="${id}"]`);
+      if (!wrap.height || !el) return fallback;
+      const r = el.getBoundingClientRect();
+      return ((r.top + r.height / 2 - wrap.top) / wrap.height) * 144;
+    }
+    function drawLines(graded = false) {
+      svg.innerHTML = Object.entries(pairs).map(([l, r]) => {
+        const y1 = nodeY('L', l, L_Y[+l]), y2 = nodeY('R', r, L_Y[R_ORDER.indexOf(r)]);
+        const col = graded ? (l === r ? 'var(--good)' : 'var(--red)') : 'var(--sky-deep)';
+        return `<path d="M0 ${y1.toFixed(1)} C26 ${y1.toFixed(1)}, 30 ${y2.toFixed(1)}, 56 ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-dasharray="${graded && l!==r ? 5 : 0}" stroke-width="2.6" stroke-linecap="round"/>` +
+               `<circle cx="2" cy="${y1.toFixed(1)}" r="3.5" fill="${col}"/><circle cx="54" cy="${y2.toFixed(1)}" r="3.5" fill="${col}"/>`;
+      }).join('');
+    }
+    new ResizeObserver(() => drawLines(document.getElementById('q5').classList.contains('is-right') || document.getElementById('q5').classList.contains('is-wrong'))).observe(document.getElementById('matchWrap'));
+    document.getElementById('matchWrap').addEventListener('click', e => {
+      const btn = e.target.closest('.match-node'); if (!btn) return;
+      if (btn.dataset.side === 'L') {
+        document.querySelectorAll('[data-side="L"]').forEach(b => b.classList.remove('active'));
+        selLeft = btn.dataset.id;
+        btn.classList.add('active');
+      } else if (selLeft !== null) {
+        // 기존에 같은 오른쪽에 연결된 왼쪽 제거
+        for (const [k, v] of Object.entries(pairs)) if (v === btn.dataset.id) delete pairs[k];
+        pairs[selLeft] = btn.dataset.id;
+        document.querySelectorAll('[data-side="L"]').forEach(b => b.classList.remove('active'));
+        selLeft = null;
+        document.querySelectorAll('.match-node').forEach(b => b.classList.remove('paired'));
+        Object.entries(pairs).forEach(([l, r]) => {
+          document.querySelector(`[data-side="L"][data-id="${l}"]`).classList.add('paired');
+          document.querySelector(`[data-side="R"][data-id="${r}"]`).classList.add('paired');
+        });
+        drawLines(false);
+      }
+    });
+
+    // 4. 서술형 실시간 핵심어 체크
+    const essay = document.getElementById('essayInput');
+    const kwPills = [...document.querySelectorAll('.kw-pill')];
+    function checkKeywords() {
+      const txt = essay.value.replace(/\s/g,'');
+      let hits = 0;
+      kwPills.forEach(p => {
+        const ok = p.dataset.kw.split('|').some(k => txt.includes(k));
+        p.classList.toggle('hit', ok);
+        if (ok) hits++;
+      });
+      return hits;
+    }
+    essay.addEventListener('input', checkKeywords);
+
+    // 5. 채점하기
+    function markBlock(id, isRight) {
+      const el = document.getElementById(id);
+      el.classList.remove('is-right', 'is-wrong');
+      el.classList.add(isRight ? 'is-right' : 'is-wrong');
+      document.getElementById('exp-' + id).classList.add('show');
+    }
+    document.getElementById('gradeBtn').addEventListener('click', () => {
+      let total = 0;
+      // q1 & q4
+      ['q1', 'q4'].forEach(qid => {
+        const list = document.querySelector(`.mc-list[data-q="${qid}"]`);
+        const ans = list.dataset.ans;
+        const ok = mcAns[qid] === ans;
+        list.querySelectorAll('.mc-opt').forEach(o => {
+          o.classList.remove('ans-good', 'ans-bad');
+          if (o.dataset.v === ans) o.classList.add('ans-good');
+          else if (o.dataset.v === mcAns[qid]) o.classList.add('ans-bad');
+        });
+        if (ok) total += +document.getElementById(qid).dataset.pts;
+        markBlock(qid, ok);
+      });
+      // q2
+      let q2ok = true;
+      slots.forEach(s => {
+        const ok = s.dataset.val === s.dataset.ans;
+        s.classList.remove('slot-good', 'slot-bad');
+        s.classList.add(ok ? 'slot-good' : 'slot-bad');
+        if (!ok) q2ok = false;
+      });
+      if (q2ok) total += 15;
+      markBlock('q2', q2ok);
+      // q3
+      const a = document.getElementById('inp-q3a'), b = document.getElementById('inp-q3b');
+      const aOk = /^(지구의?)?자전(운동)?$/.test(a.value.replace(/\s/g,'')), bOk = /^(오전)?0?6(시|:00)?$/.test(b.value.normalize('NFKC').replace(/\s/g,''));
+      a.classList.toggle('inp-good', aOk); a.classList.toggle('inp-bad', !aOk);
+      b.classList.toggle('inp-good', bOk); b.classList.toggle('inp-bad', !bOk);
+      if (aOk && bOk) total += 15;
+      else if (aOk || bOk) total += 7;
+      markBlock('q3', aOk && bOk);
+      // q5
+      const q5ok = ['0', '1', '2'].every(k => pairs[k] === k);
+      drawLines(true);
+      if (q5ok) total += 15;
+      markBlock('q5', q5ok);
+      // q6
+      const hits = checkKeywords();
+      if (hits >= 3) total += 20;
+      else if (hits === 2) total += 10;
+      markBlock('q6', hits >= 3);
+
+      // 점수 & 빨간 도장
+      document.getElementById('scoreVal').textContent = total;
+      document.getElementById('scoreBox').classList.add('graded');
+      document.getElementById('stampScore').textContent = total + '점';
+      document.getElementById('stampText').textContent = total >= 85 ? '참 잘했어요!' : total >= 60 ? '조금만 더!' : '다시 도전!';
+      document.getElementById('stamp').classList.add('show');
+      document.querySelectorAll('.q-block').forEach(b=>{b.inert=true;b.classList.remove('hide-correct')});
+      document.getElementById('gradeBtn').hidden=true;
+      document.getElementById('retryWrongBtn').hidden = (total === 100);
+      window.scrollTo(0,0);
+    });
+
+
+    function clearAnswers(wrongOnly) {
+      for (const b of document.querySelectorAll('.q-block')) {
+        if(wrongOnly && b.classList.contains('is-right')) {b.classList.add('hide-correct');continue}
+        b.inert=false;
+        b.className='q-block';
+        b.querySelector('.explain').classList.remove('show');
+        delete mcAns[b.id];
+        b.querySelectorAll('button,input').forEach(el=>{
+          el.classList.remove('selected','ans-good','ans-bad','inp-good','inp-bad','filled','slot-good','slot-bad','used','active','paired');
+          if(el.matches('.slot')) {delete el.dataset.val;el.textContent='?'}
+          if(el.matches('input'))el.value='';
+        });
+        if(b.id==='q5'){selLeft=null;Object.keys(pairs).forEach(k=>delete pairs[k]);drawLines()}
+        if(b.id==='q6'){essay.value='';checkKeywords()}
+      }
+      document.getElementById('gradeBtn').hidden=false;
+      document.getElementById('retryWrongBtn').hidden=true;
+      document.getElementById('stamp').classList.remove('show');
+      document.getElementById('scoreBox').classList.remove('graded');
+      document.getElementById('scoreVal').textContent='—';
+      if(!wrongOnly)document.querySelector('.meta-box input').value='';
+      window.scrollTo(0,0)
+    }
+    document.getElementById('retryWrongBtn').onclick=()=>clearAnswers(true);
+    document.getElementById('resetBtn').onclick=()=>clearAnswers(false);
+    window.addEventListener('message',e=>{
+      if(e.source===parent && e.data?.type==='set-cvd')document.body.classList.toggle('cvd-mode',!!e.data.enabled)
+    });
+    window.addEventListener('beforeprint',()=>{
+      const copy=document.querySelector('main').cloneNode(true);
+      copy.id='blank-exam';
+      copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+      copy.querySelectorAll('input,textarea').forEach(el=>{el.value='';el.placeholder=''});
+      copy.querySelectorAll('.slot').forEach(el=>el.textContent='　');
+      copy.querySelector('.score-box strong').textContent='　';
+      copy.querySelectorAll('.q-block').forEach(b=>{b.className='q-block';b.inert=false});
+      copy.querySelectorAll('button,input').forEach(el=>el.className=el.classList[0]);
+      copy.querySelector('.match-svg').replaceChildren();
+      document.body.append(copy);
+    });
+    window.addEventListener('afterprint',()=>document.getElementById('blank-exam')?.remove());
+  </script>
+</body>
+</html>

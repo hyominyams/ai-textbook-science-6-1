@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빠르기 비교 트랙 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    --p: #0EA5E9; --p-deep: #0369A1; --p-soft: #E0F2FE; --paper: #F6FAFD; --ink: #16283a; --sub: #44586b; --line: #cfe0ec;
+    --a: #0284C7; --b: #E4632A; --c: #7B4FB3; --good: #11623a; --bad: #B4322B; --ico-fill: #BAE6FD; --disp: var(--font); }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  /* 색약 모드: Okabe-Ito 고대비 + 기호 */
+  .cvd-mode { --a: #0072B2; --b: #D55E00; --c: #CC79A7; --good: #005f46; --bad: #a84300; }
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  :is(:root[lang=zh], :root[lang=ja], html:lang(th), html:lang(km)) body { word-break: normal; } :root[lang=ja] body { word-break: auto-phrase; }
+  html:lang(th) :is(p, b, button, th, td, span, small, label) { line-height: 1.4; } html:lang(km) :is(p, b, button, th, td, span, small, label) { line-height: 1.55; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+  button:focus-visible, input:focus-visible { outline: .2rem solid #b45309; outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .lab > * > * { min-width: 0; min-height: 0; }
+  .view { grid-area: view; position: relative; border: .1rem solid #a9c6d8; border-radius: .9rem; overflow: hidden; background: #cfe8f6; box-shadow: inset 0 0 0 .1rem rgba(255,255,255,.5); }
+  .view > svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene text { font-family: Outfit, var(--font); font-weight: 700; } .scene .w { font-family: var(--font); }
+  .main { background: linear-gradient(#0a86c4, var(--p-deep)); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.2rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); box-shadow: 0 .15rem 0 #02486f; }
+  .main:active { transform: translateY(.1rem); } .main .ico { width: 1.6rem; height: 1.6rem; }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .98rem; line-height: 1.15; font-weight: 700; padding: 0 .5rem; } .sec:hover { background: #c9e8fb; }
+  .opt { background: #fff; border: .1rem solid var(--line); border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.15; padding: .2rem .4rem; } .opt:hover { border-color: var(--p); }
+  .opt[aria-pressed=true] { background: var(--p-soft); border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); color: var(--p-deep); }
+  .busy :is(.main, .opt) { opacity: .55; cursor: default; } .busy .opt[aria-pressed=true] { opacity: 1; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: #075483; font-size: 1.05rem; line-height: 1.22; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; } .msg.good { background: #DDF5E6; color: var(--good); --ico-fill: #b5e6c8; } .msg.bad { background: #FDEBDD; color: #8a3a10; --ico-fill: #ffd3b0; }
+  .cvd-mode .msg.good { background: #d9f0ea; } .card { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; }
+  .watch { position: absolute; width: 6.6rem; top: .5rem; right: .6rem; filter: drop-shadow(0 .2rem .25rem rgba(10,30,50,.35)); } .watch svg { display: block; width: 100%; } .watch text { font-family: Outfit, sans-serif; font-weight: 700; }
+  .fast { position: absolute; top: .6rem; left: .6rem; background: rgba(9,30,48,.78); color: #fff; border-radius: 1rem; padding: .15rem .6rem; font: 700 1rem/1.4 Outfit, sans-serif; --ico-fill: rgba(255,255,255,.25); } .fast[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+html { font-size: min(calc(100vw / 46), calc(100vh / 38), 22px); }
+  .lab { grid-template: "tabs tabs" 3.1rem "view view" minmax(0, 1fr) "cmp cmp" 6rem "go reset" 3.3rem "msg msg" 3.6rem / minmax(0, 1fr) 9rem; }
+  .tabs { grid-area: tabs; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; } .tabs .opt { font-size: 1.1rem; font-weight: 800; }
+  .cmp { grid-area: cmp; padding: .5rem .8rem; display: grid; grid-template: 1.4rem repeat(2, minmax(0, 1fr)) / 7rem minmax(0, 1fr) 6.2rem; gap: .25rem .6rem; align-items: center; }
+  .cmp small { grid-column: 1 / -1; font-size: 1rem; line-height: 1.4rem; font-weight: 700; color: var(--sub); text-align: center; } .cmp b { font-size: 1rem; line-height: 1.2; } .cmp output { font: 800 1.2rem/1.2 Outfit, sans-serif; text-align: right; }
+  .cmp i { display: block; height: 1.15rem; border-radius: .6rem; background: #e6eff5; overflow: hidden; } .cmp i u { display: block; height: 100%; width: 0; border-radius: .6rem; background: linear-gradient(rgba(255,255,255,.45), transparent 50%, rgba(0,30,60,.2)), var(--col); }
+  .board { position: absolute; top: .5rem; left: 50%; transform: translateX(-50%); background: linear-gradient(#25323d, #0d151c); border: .16rem solid #8fa1ae; border-radius: .6rem; box-shadow: 0 .25rem .5rem rgba(10,30,50,.4), inset 0 0 .6rem #000; padding: .2rem .7rem; display: grid; grid-template-columns: auto 5.4rem 5.6rem; gap: 0 .5rem; font: 700 1.3rem/1.6rem Outfit, sans-serif; color: #ffd66b; font-variant-numeric: tabular-nums; }
+  .board span { text-align: right; } .board b { color: #fff; } .board b i { display: inline-block; width: .8em; height: .8em; border-radius: .2em; background: var(--col); margin-right: .3em; }
+  #go { grid-area: go; } #reset { grid-area: reset; } .t { font-size: calc(var(--u) * .95px); }
+  .badge { position: absolute; transform: translate(-50%, -100%); background: #fff; color: var(--col); border: .16rem solid var(--col); border-radius: 1rem; padding: .1rem .7rem; font: 800 1.1rem/1.4 var(--disp); white-space: nowrap; box-shadow: 0 .2rem .4rem rgba(10,30,50,.3); } .badge[hidden] { display: none; }
+  .fast { left: auto; right: .6rem; }
+  .scale { position: absolute; left: 0; right: 0; bottom: .2rem; text-align: center; font-size: .85rem; line-height: 1.25 !important; font-weight: 600; color: #fff; text-shadow: 0 0 .25rem #12331a, 0 0 .25rem #12331a; padding: 0 .5rem; white-space: nowrap; }
+  @media (min-aspect-ratio: 3/2) { html { font-size: min(calc(100vw / 62), calc(100vh / 36), 22px); } }
+  @media (max-aspect-ratio: 6/5) { html { font-size: min(calc(100vw / 38), calc(100vh / 42), 22px); } .scale { font-size: 1rem; }  }   /* 책 속 크기: 글자를 키운다 */
+  @media (max-aspect-ratio: 4/5) { html { font-size: min(calc(100vw / 34), calc(100vh / 54), 22px); } .lab { grid-template: "tabs tabs" 3.6rem "view view" 25rem "cmp cmp" minmax(0, 1fr) "go reset" 4rem "msg msg" 6.6rem / minmax(0, 1fr) 9rem; } .t { font-size: calc(var(--u) * .8px); } .fast { top: 4.3rem; } .scale { top: 6.4rem; bottom: auto; font-size: .95rem; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g-shade" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".38" stop-color="#fff" stop-opacity=".08"/><stop offset=".56" stop-color="#001a30" stop-opacity="0"/><stop offset="1" stop-color="#001a30" stop-opacity=".42"/></linearGradient>
+<linearGradient id="g-win" x1=".1" x2=".7" y2="1"><stop offset="0" stop-color="#e9f8ff"/><stop offset=".45" stop-color="#8fbdd6"/><stop offset=".47" stop-color="#5f8fab"/><stop offset="1" stop-color="#36576d"/></linearGradient>
+<radialGradient id="g-tire"><stop offset=".6" stop-color="#1b232b"/><stop offset=".82" stop-color="#3a454f"/><stop offset="1" stop-color="#12181d"/></radialGradient>
+<linearGradient id="g-rim" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b9c6d0"/><stop offset="1" stop-color="#74838f"/></linearGradient>
+<radialGradient id="g-sh"><stop offset="0" stop-color="#0a1620" stop-opacity=".6"/><stop offset=".55" stop-color="#0a1620" stop-opacity=".32"/><stop offset="1" stop-color="#0a1620" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-metal" x2="0" y2="1"><stop offset="0" stop-color="#f7fafc"/><stop offset=".3" stop-color="#c4d0d9"/><stop offset=".55" stop-color="#8d9ca8"/><stop offset="1" stop-color="#5f6e7a"/></linearGradient>
+<linearGradient id="g-dark" x2="0" y2="1"><stop offset="0" stop-color="#4d5c69"/><stop offset=".2" stop-color="#26323c"/><stop offset="1" stop-color="#111a22"/></linearGradient>
+<linearGradient id="g-sky" x2="0" y2="1"><stop offset="0" stop-color="#4fa9de"/><stop offset=".6" stop-color="#a9dbf5"/><stop offset="1" stop-color="#eaf7fd"/></linearGradient>
+<linearGradient id="g-cat" x2="0" y2="1"><stop offset="0" stop-color="#e2a548"/><stop offset=".6" stop-color="#d08b32"/><stop offset="1" stop-color="#f5e3bd"/></linearGradient>
+<radialGradient id="g-leaf" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#a9d77a"/><stop offset=".55" stop-color="#5c9f4d"/><stop offset="1" stop-color="#2f6b3c"/></radialGradient>
+<radialGradient id="g-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#fff3c4" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-red"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="#ff5a48" stop-opacity=".85"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<main class="lab" id="lab">
+<section class="tabs"><button type="button" class="opt" data-m="d"><span data-i="modeD"></span></button><button type="button" class="opt" data-m="t"><span data-i="modeT"></span></button></section>
+  <section class="view">
+    <svg class="scene" id="sc" role="img" data-aria="viewA"></svg>
+    <p class="scale" data-i="scale"></p><div class="board" id="board" aria-hidden="true"></div><div class="badge" id="badge" hidden></div><div class="fast" id="fast" hidden><svg class="ico" aria-hidden="true"><use href="#ico-play-film"></use></svg> ×2</div>
+  </section>
+  <section class="cmp card" id="cmp"></section>
+  <button type="button" class="main" id="go"></button>
+  <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+/* ---------- 11개 언어 + 쉬운 한국어 ---------- */
+const I18N = {
+  ko: {
+    title: "빠르기 비교 트랙 실험실",
+    viewA: "출발선에 나란히 선 모형 자동차 두 대와 전광판",
+    modeD: "같은 거리 비교",
+    modeT: "같은 시간 비교",
+    go: "출발!",
+    run: "달리는 중…",
+    time: "걸린 시간",
+    dist: "이동 거리",
+    win: "더 빨라요!",
+    reset: "초기화",
+    first: "두 자동차가 똑같이 100 m를 달려요. 어느 쪽이 더 짧은 시간에 도착할까요?",
+    firstT: "두 자동차가 똑같이 5초 동안 달려요. 어느 쪽이 더 멀리 갈까요?",
+    resD: "같은 100 m를 {w}는 {a}초, {l}는 {b}초에 달렸어요. 시간이 짧은 {w}가 더 빨라요!",
+    resT: "같은 5초 동안 {w}는 {a} m, {l}는 {b} m를 갔어요. 더 멀리 간 {w}가 더 빨라요!",
+    carA: "A 자동차",
+    carB: "B 자동차",
+    scale: "물체 크기는 실제 비율과 다를 수 있어요."
+  },
+  "ko-easy": {
+    title: "누가 더 빠를까? 자동차 경주",
+    viewA: "출발선에 나란히 있는 장난감 자동차 두 대와 기록판",
+    modeD: "같은 거리 달리기",
+    modeT: "같은 시간 달리기",
+    go: "출발!",
+    run: "달리고 있어요…",
+    time: "걸린 시간",
+    dist: "움직인 거리",
+    win: "더 빨라요!",
+    reset: "처음부터",
+    first: "두 자동차가 똑같이 100 m를 달려요. 누가 먼저 도착할까요?",
+    firstT: "두 자동차가 똑같이 5초 동안 달려요. 누가 더 멀리 갈까요?",
+    resD: "똑같이 100 m를 달렸어요. {w}는 {a}초, {l}는 {b}초 걸렸어요. 시간이 짧은 {w}가 더 빨라요!",
+    resT: "똑같이 5초를 달렸어요. {w}는 {a} m, {l}는 {b} m 갔어요. 더 멀리 간 {w}가 더 빨라요!",
+    carA: "A 자동차",
+    carB: "B 자동차",
+    scale: "물체 크기는 진짜와 다를 수 있어요."
+  },
+  en: {
+    title: "Speed Comparison Track Lab",
+    viewA: "Two model cars side by side at the start line and a scoreboard",
+    modeD: "Same distance",
+    modeT: "Same time",
+    go: "Go!",
+    run: "Racing…",
+    time: "Time taken",
+    dist: "Distance",
+    win: "Faster!",
+    reset: "Reset",
+    first: "Both cars run the same 100 m. Which one will take less time?",
+    firstT: "Both cars run for the same 5 seconds. Which one will go farther?",
+    resD: "Over the same 100 m, {w} took {a} s and {l} took {b} s. {w} took less time, so it is faster!",
+    resT: "In the same 5 s, {w} went {a} m and {l} went {b} m. {w} went farther, so it is faster!",
+    carA: "Car A",
+    carB: "Car B",
+    scale: "Objects may not be drawn to scale."
+  },
+  zh: {
+    title: "快慢比较赛道实验室",
+    viewA: "并排停在起点线的两辆模型车和记分牌",
+    modeD: "相同距离比较",
+    modeT: "相同时间比较",
+    go: "出发！",
+    run: "行驶中…",
+    time: "所用时间",
+    dist: "移动距离",
+    win: "更快！",
+    reset: "重置",
+    first: "两辆车都跑100 m。哪辆用的时间更短？",
+    firstT: "两辆车都跑5秒。哪辆跑得更远？",
+    resD: "同样跑100 m，{w}用了{a}秒，{l}用了{b}秒。用时更短的{w}更快！",
+    resT: "同样跑5秒，{w}跑了{a} m，{l}跑了{b} m。跑得更远的{w}更快！",
+    carA: "A车",
+    carB: "B车",
+    scale: "物体大小可能与实际比例不同。"
+  },
+  vi: {
+    title: "Đường đua so sánh nhanh chậm",
+    viewA: "Hai xe mô hình đứng cạnh nhau ở vạch xuất phát và bảng điện tử",
+    modeD: "Cùng quãng đường",
+    modeT: "Cùng thời gian",
+    go: "Xuất phát!",
+    run: "Đang chạy…",
+    time: "Thời gian",
+    dist: "Quãng đường",
+    win: "Nhanh hơn!",
+    reset: "Làm lại",
+    first: "Hai xe cùng chạy 100 m. Xe nào mất ít thời gian hơn?",
+    firstT: "Hai xe cùng chạy trong 5 giây. Xe nào đi xa hơn?",
+    resD: "Cùng quãng đường 100 m, {w} mất {a} giây, {l} mất {b} giây. {w} mất ít thời gian hơn nên nhanh hơn!",
+    resT: "Cùng trong 5 giây, {w} đi {a} m, {l} đi {b} m. {w} đi xa hơn nên nhanh hơn!",
+    carA: "Xe A",
+    carB: "Xe B",
+    scale: "Kích thước vật có thể không đúng tỉ lệ thật."
+  },
+  ja: {
+    title: "速さ比べトラック実験室",
+    viewA: "スタートラインに並んだ2台の模型自動車と電光掲示板",
+    modeD: "同じ距離で比べる",
+    modeT: "同じ時間で比べる",
+    go: "スタート！",
+    run: "走行中…",
+    time: "かかった時間",
+    dist: "移動距離",
+    win: "速い！",
+    reset: "リセット",
+    first: "2台とも同じ100 mを走ります。短い時間で着くのはどちらでしょう？",
+    firstT: "2台とも同じ5秒間走ります。遠くまで行くのはどちらでしょう？",
+    resD: "同じ100 mを{w}は{a}秒、{l}は{b}秒で走りました。時間が短い{w}のほうが速いです！",
+    resT: "同じ5秒間に{w}は{a} m、{l}は{b} m進みました。遠くまで進んだ{w}のほうが速いです！",
+    carA: "A車",
+    carB: "B車",
+    scale: "物体の大きさは実際の比率とちがうことがあります。"
+  },
+  ru: {
+    title: "Трек для сравнения скоростей",
+    viewA: "Две модели машин у линии старта и табло",
+    modeD: "Равный путь",
+    modeT: "Равное время",
+    go: "Старт!",
+    run: "Едут…",
+    time: "Время",
+    dist: "Путь",
+    win: "Быстрее!",
+    reset: "Сброс",
+    first: "Обе машины проедут одинаковые 100 м. Какая потратит меньше времени?",
+    firstT: "Обе машины едут одинаковые 5 секунд. Какая уедет дальше?",
+    resD: "Одинаковые 100 м: {w} — {a} с, {l} — {b} с. {w} тратит меньше времени, значит, она быстрее!",
+    resT: "За одинаковые 5 с: {w} — {a} м, {l} — {b} м. {w} уехала дальше, значит, она быстрее!",
+    carA: "Машина A",
+    carB: "Машина B",
+    scale: "Размеры предметов могут быть не в масштабе."
+  },
+  th: {
+    title: "สนามทดลองเปรียบเทียบความเร็ว",
+    viewA: "รถจำลองสองคันจอดคู่กันที่เส้นเริ่มและป้ายคะแนน",
+    modeD: "ระยะทางเท่ากัน",
+    modeT: "เวลาเท่ากัน",
+    go: "ออกตัว!",
+    run: "กำลังวิ่ง…",
+    time: "เวลาที่ใช้",
+    dist: "ระยะทาง",
+    win: "เร็วกว่า!",
+    reset: "เริ่มใหม่",
+    first: "รถทั้งสองวิ่ง 100 m เท่ากัน คันไหนใช้เวลาน้อยกว่า?",
+    firstT: "รถทั้งสองวิ่ง 5 วินาทีเท่ากัน คันไหนไปได้ไกลกว่า?",
+    resD: "ระยะ 100 m เท่ากัน {w} ใช้ {a} วินาที {l} ใช้ {b} วินาที {w} ใช้เวลาน้อยกว่าจึงเร็วกว่า!",
+    resT: "ในเวลา 5 วินาทีเท่ากัน {w} ไปได้ {a} m {l} ไปได้ {b} m {w} ไปไกลกว่าจึงเร็วกว่า!",
+    carA: "รถ A",
+    carB: "รถ B",
+    scale: "ขนาดของวัตถุอาจไม่ตรงตามสัดส่วนจริง"
+  },
+  tl: {
+    title: "Track ng Paghahambing ng Bilis",
+    viewA: "Dalawang modelong kotse sa linya ng simula at isang scoreboard",
+    modeD: "Pantay na distansiya",
+    modeT: "Pantay na oras",
+    go: "Simula!",
+    run: "Tumatakbo…",
+    time: "Lumipas na oras",
+    dist: "Distansiya",
+    win: "Mas mabilis!",
+    reset: "Ulitin",
+    first: "Parehong tatakbo ng 100 m ang dalawa. Alin ang mas maikli ang oras?",
+    firstT: "Parehong tatakbo ng 5 segundo ang dalawa. Alin ang mas malayo ang mararating?",
+    resD: "Sa parehong 100 m, {a} s ang {w} at {b} s ang {l}. Mas maikli ang oras ng {w} kaya mas mabilis ito!",
+    resT: "Sa parehong 5 s, {a} m ang {w} at {b} m ang {l}. Mas malayo ang narating ng {w} kaya mas mabilis ito!",
+    carA: "Kotse A",
+    carB: "Kotse B",
+    scale: "Maaaring hindi ayon sa tunay na sukat ang mga bagay."
+  },
+  km: {
+    title: "ទីលានប្រៀបធៀបល្បឿន",
+    viewA: "ឡានគំរូពីរនៅខ្សែចាប់ផ្ដើម និងផ្ទាំងពិន្ទុ",
+    modeD: "ចម្ងាយស្មើគ្នា",
+    modeT: "ពេលស្មើគ្នា",
+    go: "ចេញដំណើរ!",
+    run: "កំពុងរត់…",
+    time: "រយៈពេល",
+    dist: "ចម្ងាយ",
+    win: "លឿនជាង!",
+    reset: "សាជាថ្មី",
+    first: "ឡានទាំងពីររត់ 100 m ដូចគ្នា។ មួយណាប្រើពេលតិចជាង?",
+    firstT: "ឡានទាំងពីររត់ 5 វិនាទីដូចគ្នា។ មួយណាទៅបានឆ្ងាយជាង?",
+    resD: "ចម្ងាយ 100 m ដូចគ្នា {w} ប្រើ {a} វិនាទី {l} ប្រើ {b} វិនាទី។ {w} ប្រើពេលតិចជាង ដូច្នេះលឿនជាង!",
+    resT: "ក្នុង 5 វិនាទីដូចគ្នា {w} ទៅបាន {a} m {l} ទៅបាន {b} m។ {w} ទៅឆ្ងាយជាង ដូច្នេះលឿនជាង!",
+    carA: "ឡាន A",
+    carB: "ឡាន B",
+    scale: "ទំហំវត្ថុអាចខុសពីសមាមាត្រពិត។"
+  },
+  mn: {
+    title: "Хурд харьцуулах замын лаборатори",
+    viewA: "Гарааны шугам дээрх хоёр загвар машин ба онооны самбар",
+    modeD: "Ижил зай",
+    modeT: "Ижил хугацаа",
+    go: "Гараа!",
+    run: "Уралдаж байна…",
+    time: "Хугацаа",
+    dist: "Туулсан зам",
+    win: "Илүү хурдан!",
+    reset: "Дахин эхлэх",
+    first: "Хоёр машин ижил 100 м явна. Аль нь бага хугацаа зарцуулах вэ?",
+    firstT: "Хоёр машин ижил 5 секунд явна. Аль нь илүү хол явах вэ?",
+    resD: "Ижил 100 м-ийг {w} {a} секундэд, {l} {b} секундэд туулав. Бага хугацаа зарцуулсан {w} илүү хурдан!",
+    resT: "Ижил 5 секундэд {w} {a} м, {l} {b} м явав. Илүү хол явсан {w} илүү хурдан!",
+    carA: "A машин",
+    carB: "B машин",
+    scale: "Биетийн хэмжээ бодит харьцаанаас өөр байж болно."
+  },
+  uz: {
+    title: "Tezlikni solishtirish yo‘lkasi",
+    viewA: "Start chizig‘idagi ikki model avtomobil va tablo",
+    modeD: "Teng masofa",
+    modeT: "Teng vaqt",
+    go: "Olg‘a!",
+    run: "Yurmoqda…",
+    time: "Sarflangan vaqt",
+    dist: "Masofa",
+    win: "Tezroq!",
+    reset: "Qaytadan",
+    first: "Ikkala mashina ham 100 m yuradi. Qaysi biri kamroq vaqt sarflaydi?",
+    firstT: "Ikkala mashina ham 5 soniya yuradi. Qaysi biri uzoqroqqa boradi?",
+    resD: "Bir xil 100 m ni {w} {a} soniyada, {l} {b} soniyada bosib o‘tdi. Kam vaqt sarflagan {w} tezroq!",
+    resT: "Bir xil 5 soniyada {w} {a} m, {l} {b} m yurdi. Uzoqroqqa borgan {w} tezroq!",
+    carA: "A mashina",
+    carB: "B mashina",
+    scale: "Jismlar o‘lchami haqiqiy nisbatdan farq qilishi mumkin."
+  }
+};
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { a: '●', b: '▲', c: '◆' }, sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e); const r = range.getBoundingClientRect(), box = e.closest('[data-box]') || e;
+      return r.width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1 || r.height - parseFloat(c.fontSize) * .5 > e.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+/* 장면 틀: 최소 W×H가 늘 보이고, 남는 자리에는 하늘·바닥이 더 보인다. --u는 1rem의 장면 길이 */
+function frame(svg, W, H, cx, base) {
+  const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return null;
+  const s = Math.min(w / W, h / H), v = { s, x: cx - w / s / 2, y: base - h / s, w: w / s, h: h / s };
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  svg.style.setProperty('--u', parseFloat(getComputedStyle(document.documentElement).fontSize) / s); return v;
+}
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) { busy = b; $('lab').classList.toggle('busy', b); document.querySelectorAll('.main, .opt').forEach(e => e.setAttribute('aria-disabled', b)); }
+
+/* ---------- 움직임과 그림 부품 ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const f1 = v => +v.toFixed(1), put = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+/* 씨앗이 같은 난수: 다시 그려도 같은 무늬 */
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const specks = (x0, x1, y0, y1, n, seed, len = 1.6) => { const r = rnd(seed); return many(n, () => `M${f1(x0 + (x1 - x0) * r())} ${f1(y0 + (y1 - y0) * r())}h${len}`); };
+/* 멈춤 단추를 누르면 gen이 바뀌어 진행 중이던 움직임이 모두 끝난다 */
+let gen = 0;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const g = gen; let t = 0, was = performance.now();
+  (function step() { if (g !== gen) return; const n = performance.now(); t += Math.min(60, n - was); was = n; const p = Math.min(1, t / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+/* 물리 계산용: f(dt)가 참을 돌려줄 때까지 반복한다 */
+const loop = f => new Promise(done => {
+  if (calm) { while (!f(1 / 60)); return done(); }
+  const g = gen; let was = performance.now();
+  (function step() { if (g !== gen) return; const n = performance.now(), dt = Math.min(.06, (n - was) / 1000); was = n; f(dt) ? done() : requestAnimationFrame(step); })();
+});
+const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="url(#g-tire)"/><g class="wh" data-r="${r}"><circle r="${f1(r * .68)}" fill="url(#g-rim)"/><path d="${many(5, i => { const a = i * 1.2566; return `M0 0L${f1(Math.sin(a) * r * .6)} ${f1(-Math.cos(a) * r * .6)}`; })}" stroke="#53626e" stroke-width="${f1(r * .16)}"/><circle r="${f1(r * .17)}" fill="#e9eff3" stroke="#53626e" stroke-width=".6"/></g><path d="M${f1(-r * .75)} ${f1(-r * .42)}A${r * .86} ${r * .86} 0 0 1 ${f1(-r * .1)} ${f1(-r * .85)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="${f1(r * .1)}"/></g>`;
+const roll = (el, d) => el.querySelectorAll('.wh').forEach(w => w.setAttribute('transform', `rotate(${f1(d / w.dataset.r * 57.3 % 360)})`));
+const shadow = (rx, ry = 5) => `<ellipse class="sh" rx="${rx}" ry="${ry}" cy="1" fill="url(#g-sh)"/>`;
+/* 자동차 옆모습: 원점은 바퀴 닿는 곳 가운데, 오른쪽을 향한다 */
+const CAR = 'M-60 -14C-62 -25 -58 -31 -49 -33L-39 -35C-31 -47 -20 -53 -4 -53H8C21 -53 29 -45 38 -35C51 -33 60 -29 62 -20V-12C62 -9 60 -8 56 -8H-55C-59 -8 -60 -10 -60 -14Z';
+const car = (col, extra = '') => `${shadow(72, 7)}<path d="${CAR}" fill="${col}"/><path d="${CAR}" fill="url(#g-shade)"/><path d="M-57 -13H60V-10C60 -8 58 -7 55 -7H-54C-57 -7 -57 -9 -57 -13Z" fill="#202b34"/>
+<path d="M-31 -36C-26 -45 -18 -48.500 -6 -48.500H-3V-35H-31Z M2 -48.500H8C17 -48.500 23 -43 31 -35H2Z" fill="url(#g-win)" stroke="#1c2b37" stroke-width="1.200"/><path d="M-22 -36L-14 -47.500H-10L-18 -36Z M10 -35.500L6 -48H9L15 -35.500Z" fill="#fff" opacity=".45"/>
+<path d="M-52 -29C-20 -33 20 -33 56 -27" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.300"/><path d="M-.500 -34V-14M-32 -34C-34 -26 -33 -20 -30 -15" fill="none" stroke="#001a30" stroke-opacity=".4" stroke-width="1"/><path d="M-13 -28.500H-6M13 -28.500H20" stroke="#fff" stroke-opacity=".85" stroke-width="1.800" stroke-linecap="round"/>
+<path d="M30 -38L35 -41V-36Z" fill="${col}" stroke="#001a30" stroke-opacity=".35" stroke-width=".7"/><path d="M50 -29C56 -28 60 -25 61 -21L52 -23Z" fill="#fffbe0" stroke="#7d8b95" stroke-width=".6"/><path d="M-60 -24C-60 -28 -57 -30 -53 -31L-52 -25Z" fill="#c9281e"/><ellipse class="brk" cx="-60" cy="-27" rx="18" ry="11" fill="url(#g-red)" opacity="0"/>
+<path d="M-50 -8A15 15 0 0 1 -20 -8Z M21 -8A15 15 0 0 1 51 -8Z" fill="#131a20"/>${wheel(-35, -11, 11)}${wheel(36, -11, 11)}${extra}`;
+/* 초시계: 금속 테두리 + 눈금판 + 실시간 초침 + LCD */
+const WATCH = `<svg viewBox="0 0 100 114" aria-hidden="true"><rect x="42" y="1" width="16" height="12" rx="3" fill="url(#g-metal)"/><rect x="76" y="13" width="12" height="9" rx="2.500" fill="url(#g-metal)" transform="rotate(42 82 17)"/><circle cx="50" cy="62" r="49" fill="url(#g-metal)"/><circle cx="50" cy="62" r="49" fill="none" stroke="#fff" stroke-opacity=".7"/><circle cx="50" cy="62" r="43" fill="#0f1a23"/><circle cx="50" cy="62" r="41" fill="#f8fbfd"/><path d="${many(60, i => { const a = i * .10472, r = i % 5 ? 37 : 33; return `M${f1(50 + 40 * Math.sin(a))} ${f1(62 - 40 * Math.cos(a))}L${f1(50 + r * Math.sin(a))} ${f1(62 - r * Math.cos(a))}`; })}" stroke="#33475a" stroke-width=".9"/><rect x="21" y="66" width="58" height="23" rx="4" fill="#12222c" stroke="#8fa2b0"/><rect x="22.500" y="67.500" width="55" height="9" rx="3" fill="#fff" opacity=".09"/><text id="lcd" x="50" y="84" text-anchor="middle" font-size="18.500" fill="#7df0c4">0.00</text><g transform="translate(50 62)"><path id="hand" d="M0 9V-35" stroke="#e0342b" stroke-width="2" stroke-linecap="round"/><circle r="3.500" fill="#33475a"/></g><path d="M20 40A38 38 0 0 1 48 23L44 34A30 30 0 0 0 28 46Z" fill="#fff" opacity=".7"/></svg>`;
+function clock(t) { $('lcd').textContent = t.toFixed(2); $('hand').setAttribute('transform', `rotate(${f1(t * 36 % 360)})`); }   // 한 바퀴 10초
+const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="6" rx="26" ry="5" fill="url(#g-sh)"/><path d="M-3 0L-2 -30H3L4 0Z" fill="#7a5638"/><circle cx="-11" cy="-36" r="15" fill="url(#g-leaf)"/><circle cx="12" cy="-38" r="16" fill="url(#g-leaf)"/><circle cx="0" cy="-54" r="18" fill="url(#g-leaf)"/></g>`;
+const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".85"><ellipse rx="46" ry="13"/><circle cx="-16" cy="-9" r="15"/><circle cx="9" cy="-14" r="20"/></g>`;
+/* 관람석 한 칸(폭 720): 지붕, 기둥, 좌석 줄, 관중 */
+const stand = x => { const r = rnd(9), C = ['#d9705c', '#e9c46a', '#5b8fb0', '#f3f1ea', '#4f7a68', '#8c6fa8']; return `<g transform="translate(${x} 0)"><path d="M40 0L66 -70H654L680 0Z" fill="#a9b9c6"/>${many(6, i => `<path d="M${44 + i * 4.3} ${-10 - i * 11}H${676 - i * 4.3}" stroke="${i % 2 ? '#7d93a5' : '#8ea4b5'}" stroke-width="7"/>`)}${many(150, i => { const row = i % 6, X = 56 + row * 4 + r() * (608 - row * 8); return `<circle cx="${f1(X)}" cy="${-15 - row * 11}" r="3" fill="${C[Math.floor(r() * 6)]}" opacity=".8"/>`; })}<path d="M58 -84H662L684 -96H36Z" fill="#eef4f8"/><path d="M36 -96H684V-93H36Z" fill="#c5d3dd"/>${[90, 270, 450, 630].map(v => `<path d="M${v} 0V-84" stroke="#dfe8ee" stroke-width="4"/>`).join('')}<path d="M20 0H700V-9H20Z" fill="#f4f8fa"/><path d="M20 -9H700" stroke="#0a5f92" stroke-width="3"/>${tree(8, 2, .8)}${tree(712, 2, .8)}</g>`; };
+
+/* ---------- 실험 ---------- */
+const GROUPS = ['.tabs .opt', '.main', '.sec', '.msg', '.cmp small', '.cmp b', '.scale'];
+const PAIRS = [[10, 8], [8, 12.5], [12.5, 10], [6.25, 8]];   // 두 자동차의 속력(m/s). 달릴 때마다 바뀐다
+const RATE = 2, X = m => 70 + m * 5.6, LANE = { A: 0, B: 46 }, COL = { A: 'var(--a)', B: 'var(--b)' }, S = { A: 'a', B: 'b' };
+let mode = 'd', turn = 0, t = 0, over = 0, fin = false;   // t: 흐른 시간(초), over: 결승선을 지난 뒤의 시간
+const speed = k => PAIRS[turn % PAIRS.length][k === 'A' ? 0 : 1];
+const end = k => mode === 'd' ? 100 / speed(k) : 5;
+const dist = k => Math.min(t, end(k)) * speed(k);
+const name = k => k === 'A' ? T.carA : T.carB;
+
+$('sc').innerHTML = `<defs><linearGradient id="grass" x2="0" y2="1"><stop offset="0" stop-color="#8fc97a"/><stop offset="1" stop-color="#4f9550"/></linearGradient><linearGradient id="ure" x2="0" y2="1"><stop offset="0" stop-color="#c9694c"/><stop offset="1" stop-color="#a94a33"/></linearGradient></defs>
+  <rect x="-900" y="-1000" width="2600" height="930" fill="url(#g-sky)"/>${cloud(40, -210, .9)}${cloud(520, -240, 1.1)}${cloud(300, -330, 1.3)}${cloud(-240, -190, 1)}${cloud(960, -200, 1)}
+  <g transform="translate(0 -52)">${[-1, 0, 1].map(i => stand(i * 720)).join('')}</g>
+  <rect x="-900" y="-60" width="2600" height="900" fill="url(#grass)"/><path d="${specks(-300, 1050, -56, -32, 260, 3, 2.5)}" stroke="#2f7a3a" stroke-opacity=".5" stroke-width="1.500"/>
+  <path d="M-900 -30H1700V68H-900Z" fill="url(#ure)"/><path d="${specks(-300, 1050, -28, 66, 620, 8)}" stroke="#7d2f1e" stroke-opacity=".55" stroke-width="1.300"/><path d="${specks(-300, 1050, -28, 66, 420, 21)}" stroke="#f0a78f" stroke-opacity=".5" stroke-width="1.200"/>
+  <path d="M-900 -30H1700M-900 18H1700M-900 68H1700" stroke="#fff" stroke-width="3" opacity=".95"/><path d="M-900 70H1700V76H-900Z" fill="#1d4a24" opacity=".35"/>
+  <path d="M70 -30L62 68" stroke="#fff" stroke-width="5"/><g id="ticks">${many(11, i => `<path d="M${X(i * 10)} 68v9" stroke="#fff" stroke-width="2"/>` + (i % 2 ? '' : `<text class="t" x="${X(i * 10)}" y="94" text-anchor="middle" fill="#fff" stroke="#23572b" stroke-width="3" paint-order="stroke">${i * 10}${i === 10 ? ' m' : ''}</text>`))}</g>
+  <g id="gate">${many(20, i => `<rect x="${630 + i % 2 * 6}" y="${-30 + Math.floor(i / 2) * 9.8}" width="6" height="4.900" fill="#fff"/><rect x="${636 - i % 2 * 6}" y="${-30 + Math.floor(i / 2) * 9.8}" width="6" height="4.900" fill="#17212a"/>`)}<path d="M636 -32V-112" stroke="url(#g-metal)" stroke-width="5"/><path d="M634 -32V-112" stroke="#8796a2" stroke-width="3"/><g transform="translate(636 -112)">${many(12, i => `<rect x="${i % 4 * 9}" y="${Math.floor(i / 4) * 8}" width="9" height="8" fill="${(i % 4 + Math.floor(i / 4)) % 2 ? '#17212a' : '#fff'}"/>`)}<path d="M0 0H36V24H0Z" fill="url(#g-shade)"/></g></g>
+  <g id="drop"></g><g id="carA"></g><g id="carB"></g>`;
+
+let V;
+const layout = () => { V = frame($('sc'), 690, 282, 365, 122); };
+const xOf = k => { const v = speed(k), late = mode === 'd' ? Math.max(0, t + over - end(k)) : 0; return dist(k) + 9 * (1 - Math.exp(-late * v / 9)); };   // 결승선을 지나면 서서히 멈춘다
+function draw() {
+  for (const k of 'AB') {
+    const x = X(xOf(k)) - 34, y = LANE[k] + 6, g = $('car' + k);   // 앞 범퍼가 출발선에 맞는다
+    g.setAttribute('transform', `translate(${f1(x)} ${y}) scale(.56)`); roll(g, xOf(k) * 10);
+    $('t' + k).textContent = Math.min(t, end(k)).toFixed(2) + ' s'; $('d' + k).textContent = dist(k).toFixed(1) + ' m';
+    const val = mode === 'd' ? Math.min(t, end(k)) : dist(k), max = mode === 'd' ? 16 : 65;
+    $('u' + k).style.width = val / max * 100 + '%'; $('o' + k).textContent = val ? (mode === 'd' ? val.toFixed(2) + ' s' : val.toFixed(1) + ' m') : '—';
+  }
+  const w = fin && win(); $('badge').hidden = !w;
+  if (w && V) { $('badge').innerHTML = sym(S[w]) + name(w) + ' · ' + T.win; $('badge').style.setProperty('--col', COL[w]); const bw = $('badge').offsetWidth / 2 + 6; $('badge').style.left = clamp((X(xOf(w)) - 40 - V.x) * V.s, bw, V.w * V.s - bw) + 'px'; $('badge').style.top = (LANE[w] - 28 - V.y) * V.s + 'px'; }
+}
+const win = () => speed('A') > speed('B') ? 'A' : 'B';
+function render() {
+  $('gate').style.display = mode === 'd' ? '' : 'none';
+  $('board').innerHTML = [...'AB'].map(k => `<b style="--col:${COL[k]}"><i></i>${k}</b><span id="t${k}"></span><span id="d${k}"></span>`).join('');
+  $('cmp').innerHTML = `<small>${mode === 'd' ? T.time : T.dist}</small>` + [...'AB'].map(k => `<b>${sym(S[k])}${name(k)}</b><i style="--col:${COL[k]}"><u id="u${k}"></u></i><output id="o${k}"></output>`).join('');
+  for (const k of 'AB') $('car' + k).innerHTML = car(COL[k], `<circle cx="12" cy="-21" r="8" fill="#fff"/><text x="12" y="-17" text-anchor="middle" font-size="12" fill="#17212a">${k}</text>`);
+  document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+  $('go').innerHTML = ico('motion') + `<span>${busy ? T.run : T.go}</span>`; $('fast').hidden = !busy; draw();
+}
+async function race() {
+  const g = gen; if (fin) turn++; fin = false; t = over = 0; $('drop').innerHTML = ''; setBusy(true); render(); refit();
+  const last = Math.max(end('A'), end('B'));
+  await tween(last * 1000 / RATE, p => { t = p * last; draw(); });
+  if (mode === 'd') await tween(900, p => { over = p * 1.8; draw(); });
+  else {   // 5초가 되는 순간을 정지 화면으로 잡고, 도착한 곳에 깃발을 세운다
+    $('drop').innerHTML = [...'AB'].map(k => `<g transform="translate(${f1(X(dist(k)))} ${LANE[k] + 14})"><path d="M0 0V-46" stroke="#fff" stroke-width="2.500"/><path d="M0 -46H26L20 -39L26 -32H0Z" fill="${COL[k]}" stroke="#fff" stroke-width="1"/></g>`).join('');
+  }
+  if (g !== gen) return;
+  fin = true; setBusy(false); render(); refit(); const w = win(), l = w === 'A' ? 'B' : 'A', m = mode, [a, b] = m === 'd' ? [end(w), end(l)] : [dist(w), dist(l)];
+  say(() => put(m === 'd' ? T.resD : T.resT, { w: name(w), l: name(l), a: +a.toFixed(2), b: +b.toFixed(2) }), 'good', 'check-circle');
+}
+const hello = () => say(() => mode === 'd' ? T.first : T.firstT, '', 'bulb');
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'reset' || (b.dataset.m && !busy)) { gen++; if (b.dataset.m) mode = b.dataset.m; t = over = 0; fin = false; $('drop').innerHTML = ''; setBusy(false); render(); refit(); hello(); }
+  else if (b.id === 'go' && !busy) race();
+});
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { layout(); render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 장면과 글자 크기를 다시 맞춘다
+new ResizeObserver(() => { layout(); render(); refit(); }).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+last = [() => T.first, '', 'bulb']; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

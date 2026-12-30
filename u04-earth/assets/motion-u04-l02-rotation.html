@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지구 자전 연동 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    --p: #4F46E5; --p-deep: #3730A3; --p-soft: #E0E7FF; --paper: #EEF2FF; --ink: #1c1d3f; --sub: #4b4f78; --line: #c7cdf3;
+    --sun: #B45309; --star: #4338CA; --good: #11623a; --ico-fill: #C7D2FE; --disp: var(--font);
+    --s0: #2F855A; --s1: #C2410C; --s2: #92400E; --s3: #1D4ED8; }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  /* 색약 모드: Okabe-Ito + 기호 */
+  .cvd-mode { --sun: #A84300; --star: #0072B2; --good: #005f46; --s0: #007A59; --s1: #A84300; --s2: #8A5A00; --s3: #0072B2; }
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.25; user-select: none; word-break: keep-all; overflow-wrap: break-word; }
+  :is(:root[lang=zh], :root[lang=ja], html:lang(th), html:lang(km)) body { word-break: normal; } :root[lang=ja] body { word-break: auto-phrase; }
+  html:lang(th) :is(p, b, button, th, td, span, small, label) { line-height: 1.4; } html:lang(km) :is(p, b, button, th, td, span, small, label) { line-height: 1.5; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+  button:focus-visible, input:focus-visible, canvas:focus-visible { outline: .2rem solid #b45309; outline-offset: .1rem; }
+  b, h2, h3 { font-weight: 800; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  html { font-size: min(calc(100vw / 62), calc(100vh / 36), 22px); }
+  .lab { width: 100vw; height: 100vh; padding: .7rem; display: grid; gap: .55rem; grid-template: "view side" minmax(0, 1fr) "ctl ctl" 3.5rem "msg msg" 3.1rem / minmax(0, 1fr) var(--side-w, 16rem); }
+  .lab > *, .lab > * > * { min-width: 0; min-height: 0; }
+  .view { grid-area: view; position: relative; border-radius: .9rem; overflow: hidden; background: #070b24; box-shadow: 0 0 0 .1rem #2b2f6b, 0 .25rem .8rem rgba(30,27,90,.25); }
+  .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .side { grid-area: side; display: grid; gap: .5rem; }
+  .ctl { grid-area: ctl; display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 7rem; gap: .6rem; }
+  .main { background: linear-gradient(#5b53ee, var(--p-deep)); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.15rem; font-weight: 800; line-height: 1.15; padding: .2rem .6rem; display: flex; align-items: center; justify-content: center; gap: .45rem; --ico-fill: rgba(255,255,255,.3); box-shadow: 0 .15rem 0 #221d73; }
+  .main:active { transform: translateY(.1rem); } .main .ico { width: 1.5rem; height: 1.5rem; }
+  .main[aria-disabled=true] { background: #a9acd0; box-shadow: none; }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .98rem; line-height: 1.15; font-weight: 700; padding: 0 .5rem; } .sec:hover { background: #cdd7fe; }
+  .opt { background: #fff; border: .1rem solid var(--line); border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.15; padding: .15rem .4rem; } .opt:hover { border-color: var(--p); }
+  .opt[aria-pressed=true] { background: var(--p-soft); border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); color: var(--p-deep); }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: #312e81; font-size: 1.05rem; line-height: 1.22; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.5rem; height: 1.5rem; } .msg.good { background: #DDF5E6; color: var(--good); --ico-fill: #b5e6c8; } .cvd-mode .msg.good { background: #d9f0ea; }
+  .card { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; }
+  .bar { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; padding: .3rem 1rem .1rem; display: grid; grid-template-rows: 1.4rem minmax(0, 1fr); }
+  .bar .ticks { position: relative; margin: 0 .6rem; } .ticks span { position: absolute; transform: translateX(-50%); font: 700 .95rem/1.3 Outfit, var(--font); color: var(--sub); white-space: nowrap; }
+  input[type=range] { appearance: none; width: 100%; height: 1.4rem; background: none; cursor: pointer; display: block; }
+  input[type=range]::-webkit-slider-runnable-track { height: .55rem; border-radius: 1rem; background: var(--track, linear-gradient(90deg, #a5b4fc, #4F46E5)); box-shadow: inset 0 .08rem .15rem rgba(20,20,70,.35); }
+  input[type=range]::-moz-range-track { height: .55rem; border-radius: 1rem; background: var(--track, linear-gradient(90deg, #a5b4fc, #4F46E5)); }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 1.3rem; height: 1.3rem; margin-top: -.38rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #dfe4ff 55%, #a5b0f5); border: .14rem solid var(--p-deep); box-shadow: 0 .1rem .25rem rgba(20,20,70,.45); }
+  input[type=range]::-moz-range-thumb { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; border: .14rem solid var(--p-deep); }
+  @media (max-aspect-ratio: 13/10) { html { font-size: min(calc(100vw / 42), calc(100vh / 40), 22px); } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--side-h, 8rem) "ctl" 3.5rem "msg" 3.3rem / minmax(0, 1fr); } }
+  @media (max-aspect-ratio: 4/5) { html { font-size: min(calc(100vw / 33), calc(100vh / 52), 22px); } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--side-t, var(--side-h, 8rem)) "ctl" 6.6rem "msg" 5.6rem / minmax(0, 1fr); } .ctl { grid-template: 3.4rem minmax(0, 1fr) / 1fr 1fr; gap: .4rem; } .ctl .bar { order: -1; grid-column: 1 / -1; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .lab { grid-template: "view view2" minmax(0, 1fr) "side side" 3rem "ctl ctl" 3.5rem "msg msg" 3.1rem / minmax(0, 1fr) minmax(0, 1.25fr); }
+  .view2 { grid-area: view2; } .side { grid-template-columns: repeat(4, minmax(0, 1fr)); } .side .opt { font-size: 1.05rem; }
+  .cap { position: absolute; left: 0; right: 0; top: 0; padding: .35rem .6rem .5rem; color: #fff; background: linear-gradient(rgba(10,12,48,.85), rgba(10,12,48,0)); text-align: center; pointer-events: none; }
+  .cap b { display: block; font-family: var(--disp); font-size: 1.08rem; line-height: 1.3; } .cap span { display: block; font-size: .95rem; font-weight: 700; color: #fde68a; line-height: 1.3; }
+  .clock { position: absolute; right: .6rem; bottom: .5rem; font: 800 1.4rem/1.2 Outfit, sans-serif; color: #fff; background: rgba(15,18,60,.75); border-radius: .6rem; padding: .1rem .6rem; }
+  @media (max-aspect-ratio: 13/10) { .lab { grid-template: "view view2" minmax(0, 1fr) "side side" 3rem "ctl ctl" 3.5rem "msg msg" 3.3rem / minmax(0, 1fr) minmax(0, 1fr); } .cap b { font-size: 1rem; } .cap span { font-size: .9rem; } }
+  @media (max-aspect-ratio: 4/5) { .lab { grid-template: "view" minmax(0, 1.15fr) "view2" minmax(0, 1fr) "side" 3rem "ctl" 6.6rem "msg" 4.8rem / minmax(0, 1fr); } }
+  #time { --track: linear-gradient(90deg, #fbbf24, #fde68a 25%, #fbbf24 46%, #f97316 50%, #312e81 56%, #14173f 75%, #312e81 96%, #f97316); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ico-pause4" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75"/></symbol>
+<symbol id="ico-sun4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4" fill="#FFD66B" stroke="currentColor" stroke-width="1.75"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+<symbol id="ico-moon4" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z" fill="#C7D2FE" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M17 4.2v3M15.5 5.7h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="ico-star4" viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7-5.1-2.8-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<main class="lab" id="lab">
+<section class="view"><canvas id="space" role="img" data-aria="spaceA"></canvas><p class="cap"><b data-i="spaceT"></b><span id="capE"></span></p></section>
+<section class="view view2"><canvas id="sky" role="img" data-aria="skyA"></canvas><p class="cap"><b data-i="skyT"></b><span id="capS"></span></p><div class="clock" id="clock"></div></section>
+<section class="side" id="chips"></section>
+<section class="ctl"><button type="button" class="main" id="play"></button>
+  <div class="bar"><input type="range" id="time" min="6" max="30" step="0.05" data-aria="timeA"><div class="ticks" id="ticks"></div></div>
+  <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button></section>
+<p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+/* ---------- 11개 언어 + 쉬운 한국어 ---------- */
+const I18N = {
+  ko: {
+    play: "재생",
+    pause: "멈춤",
+    reset: "초기화",
+    dirs: ["북","북동","동","남동","남","남서","서","북서"],
+    title: "지구 자전 연동 실험실",
+    spaceT: "우주에서 본 지구 (북극 위)",
+    skyT: "관측자가 본 남쪽 하늘",
+    turn: "지구가 도는 방향: {a} → {b}",
+    seem: "태양·별이 움직여 보이는 방향: {a} → {b}",
+    spaceA: "북극 위에서 내려다본 지구와 관측자. 끌어서 돌릴 수 있어요.",
+    skyA: "관측자가 남쪽을 보고 섰을 때의 하늘",
+    timeA: "관측자의 시각",
+    times: ["아침","한낮","저녁","한밤"],
+    me: "관측자",
+    sun: "태양",
+    first: "지구를 끌어 돌리거나 재생을 누르고, 두 화면을 함께 비교해 보세요.",
+    m: ["관측자가 태양 빛을 받기 시작해요. 태양이 동쪽에서 떠올라요.","관측자가 태양을 마주 봐요. 태양이 남쪽 하늘에 높이 떠요.","관측자가 빛이 닿지 않는 쪽으로 넘어가요. 태양이 서쪽으로 져요.","관측자가 태양 반대쪽에 있어요. 어두운 하늘에 별이 보여요."],
+    done: "하루에 한 바퀴! 지구가 서쪽 → 동쪽으로 돌아서 태양은 동쪽 → 서쪽으로 움직여 보여요."
+  },
+  "ko-easy": {
+    play: "보기",
+    pause: "멈춤",
+    reset: "처음부터",
+    dirs: ["북","북동","동","남동","남","남서","서","북서"],
+    title: "지구가 스스로 도는 모습 보기",
+    spaceT: "우주에서 본 지구 (북극 위)",
+    skyT: "땅에서 본 남쪽 하늘",
+    turn: "지구가 도는 쪽: {a} → {b}",
+    seem: "태양과 별이 움직여 보이는 쪽: {a} → {b}",
+    spaceA: "북극 위에서 본 지구와 보는 사람. 끌어서 돌릴 수 있어요.",
+    skyA: "남쪽을 보고 서 있을 때 보이는 하늘",
+    timeA: "보는 사람이 있는 곳의 시각",
+    times: ["아침","한낮","저녁","한밤"],
+    me: "보는 사람",
+    sun: "태양",
+    first: "지구를 끌어서 돌리거나 [보기]를 눌러요. 두 그림을 같이 보세요!",
+    m: ["햇빛을 받기 시작해요. 태양이 동쪽에서 떠요.","태양을 마주 보고 있어요. 태양이 남쪽 하늘에 높이 있어요.","햇빛이 없는 쪽으로 가요. 태양이 서쪽으로 져요.","태양의 반대쪽에 있어요. 하늘이 어두워서 별이 보여요."],
+    done: "하루에 한 바퀴! 지구가 서쪽 → 동쪽으로 돌아요. 그래서 태양은 동쪽 → 서쪽으로 가는 것처럼 보여요."
+  },
+  en: {
+    play: "Play",
+    pause: "Pause",
+    reset: "Reset",
+    dirs: ["North","NE","East","SE","South","SW","West","NW"],
+    title: "Earth’s Rotation Lab",
+    spaceT: "Earth from space (above the North Pole)",
+    skyT: "South sky seen by the observer",
+    turn: "Earth turns: {a} → {b}",
+    seem: "Sun and stars seem to move: {a} → {b}",
+    spaceA: "Earth and an observer from above the North Pole. Drag to turn.",
+    skyA: "The sky for an observer facing south",
+    timeA: "Observer’s time",
+    times: ["Morning","Midday","Evening","Midnight"],
+    me: "Observer",
+    sun: "Sun",
+    first: "Drag the Earth or press Play, then compare both views.",
+    m: ["The observer turns into sunlight. The Sun rises in the east.","The observer faces the Sun. It is high in the south.","The observer turns away from the light. The Sun sets in the west.","The observer is on the side away from the Sun. Stars appear."],
+    done: "One turn a day! Earth turns west → east, so the Sun seems to move east → west."
+  },
+  zh: {
+    play: "播放",
+    pause: "暂停",
+    reset: "重置",
+    dirs: ["北","东北","东","东南","南","西南","西","西北"],
+    title: "地球自转联动实验室",
+    spaceT: "从太空看地球（北极上空）",
+    skyT: "观察者看到的南方天空",
+    turn: "地球转动方向：{a} → {b}",
+    seem: "太阳和星星看起来移动：{a} → {b}",
+    spaceA: "从北极上空俯视的地球和观察者，可拖动旋转。",
+    skyA: "观察者面向南方时的天空",
+    timeA: "观察者的时刻",
+    times: ["早晨","正午","傍晚","半夜"],
+    me: "观察者",
+    sun: "太阳",
+    first: "拖动地球或按播放，对比两个画面。",
+    m: ["观察者开始照到阳光，太阳从东方升起。","观察者正对太阳，太阳高挂在南方。","观察者转向照不到光的一侧，太阳从西方落下。","观察者在背对太阳的一侧，夜空出现星星。"],
+    done: "一天转一圈！地球西 → 东转，所以太阳看起来东 → 西移动。"
+  },
+  vi: {
+    play: "Phát",
+    pause: "Dừng",
+    reset: "Đặt lại",
+    dirs: ["Bắc","Đông Bắc","Đông","Đông Nam","Nam","Tây Nam","Tây","Tây Bắc"],
+    title: "Thí nghiệm Trái Đất tự quay",
+    spaceT: "Trái Đất nhìn từ vũ trụ (trên Bắc Cực)",
+    skyT: "Trời phía Nam người quan sát thấy",
+    turn: "Trái Đất quay: {a} → {b}",
+    seem: "Mặt Trời và sao có vẻ đi: {a} → {b}",
+    spaceA: "Trái Đất và người quan sát nhìn từ trên Bắc Cực. Kéo để xoay.",
+    skyA: "Bầu trời khi người quan sát nhìn về phía Nam",
+    timeA: "Giờ của người quan sát",
+    times: ["Sáng","Trưa","Tối","Nửa đêm"],
+    me: "Người quan sát",
+    sun: "Mặt Trời",
+    first: "Kéo Trái Đất hoặc bấm Phát, rồi so sánh hai màn hình.",
+    m: ["Người quan sát bắt đầu nhận nắng. Mặt Trời mọc ở phía Đông.","Người quan sát đối diện Mặt Trời. Mặt Trời lên cao ở phía Nam.","Người quan sát quay sang phía không có nắng. Mặt Trời lặn ở phía Tây.","Người quan sát ở phía khuất Mặt Trời. Các ngôi sao hiện ra."],
+    done: "Một ngày một vòng! Trái Đất quay Tây → Đông nên Mặt Trời có vẻ đi Đông → Tây."
+  },
+  ja: {
+    play: "再生",
+    pause: "一時停止",
+    reset: "リセット",
+    dirs: ["北","北東","東","南東","南","南西","西","北西"],
+    title: "地球の自転 実験室",
+    spaceT: "宇宙から見た地球（北極の上）",
+    skyT: "観測者が見た南の空",
+    turn: "地球が回る向き：{a} → {b}",
+    seem: "太陽や星が動いて見える向き：{a} → {b}",
+    spaceA: "北極の上から見た地球と観測者。ドラッグで回せます。",
+    skyA: "観測者が南を向いたときの空",
+    timeA: "観測者の時刻",
+    times: ["朝","真昼","夕方","真夜中"],
+    me: "観測者",
+    sun: "太陽",
+    first: "地球をドラッグするか再生を押して、2つの画面をくらべよう。",
+    m: ["観測者に太陽の光が当たりはじめ、太陽が東からのぼるよ。","観測者が太陽の正面に来て、太陽が南の空に高く見えるよ。","観測者が光の当たらない側へ回り、太陽が西にしずむよ。","観測者は太陽と反対側。暗い空に星が見えるよ。"],
+    done: "1日に1回転！地球が西 → 東へ回るから、太陽は東 → 西へ動いて見えるよ。"
+  },
+  ru: {
+    play: "Пуск",
+    pause: "Пауза",
+    reset: "Сброс",
+    dirs: ["Север","СВ","Восток","ЮВ","Юг","ЮЗ","Запад","СЗ"],
+    title: "Лаборатория вращения Земли",
+    spaceT: "Земля из космоса (над Северным полюсом)",
+    skyT: "Южное небо глазами наблюдателя",
+    turn: "Земля вращается: {a} → {b}",
+    seem: "Видимое движение Солнца и звёзд: {a} → {b}",
+    spaceA: "Земля и наблюдатель, вид сверху с Северного полюса. Потяни, чтобы повернуть.",
+    skyA: "Небо, когда наблюдатель смотрит на юг",
+    timeA: "Время наблюдателя",
+    times: ["Утро","Полдень","Вечер","Полночь"],
+    me: "Наблюдатель",
+    sun: "Солнце",
+    first: "Поверни Землю или нажми «Пуск» и сравни два вида.",
+    m: ["Наблюдатель выходит на свет. Солнце восходит на востоке.","Наблюдатель напротив Солнца. Оно высоко на юге.","Наблюдатель уходит в тень. Солнце садится на западе.","Наблюдатель на стороне, обратной Солнцу. Видны звёзды."],
+    done: "Один оборот за сутки! Земля вращается запад → восток, поэтому Солнце видимо движется восток → запад."
+  },
+  th: {
+    play: "เล่น",
+    pause: "หยุด",
+    reset: "เริ่มใหม่",
+    dirs: ["เหนือ","ตะวันออกเฉียงเหนือ","ตะวันออก","ตะวันออกเฉียงใต้","ใต้","ตะวันตกเฉียงใต้","ตะวันตก","ตะวันตกเฉียงเหนือ"],
+    title: "ห้องทดลองการหมุนรอบตัวเองของโลก",
+    spaceT: "โลกเมื่อมองจากอวกาศ (เหนือขั้วโลกเหนือ)",
+    skyT: "ฟ้าทิศใต้ที่ผู้สังเกตเห็น",
+    turn: "โลกหมุน: {a} → {b}",
+    seem: "ดวงอาทิตย์และดาวดูเหมือนเคลื่อน: {a} → {b}",
+    spaceA: "โลกและผู้สังเกตเมื่อมองจากเหนือขั้วโลกเหนือ ลากเพื่อหมุน",
+    skyA: "ท้องฟ้าเมื่อผู้สังเกตหันไปทางทิศใต้",
+    timeA: "เวลาของผู้สังเกต",
+    times: ["เช้า","เที่ยง","เย็น","เที่ยงคืน"],
+    me: "ผู้สังเกต",
+    sun: "ดวงอาทิตย์",
+    first: "ลากโลกหรือกดเล่น แล้วเปรียบเทียบสองภาพ",
+    m: ["ผู้สังเกตเริ่มได้รับแสง ดวงอาทิตย์ขึ้นทางตะวันออก","ผู้สังเกตหันเข้าหาดวงอาทิตย์ ดวงอาทิตย์อยู่สูงทางทิศใต้","ผู้สังเกตหมุนไปด้านที่ไม่มีแสง ดวงอาทิตย์ตกทางตะวันตก","ผู้สังเกตอยู่ด้านตรงข้ามดวงอาทิตย์ มองเห็นดาว"],
+    done: "หนึ่งวันหนึ่งรอบ! โลกหมุน ตะวันตก → ตะวันออก ดวงอาทิตย์จึงดูเคลื่อน ตะวันออก → ตะวันตก"
+  },
+  tl: {
+    play: "I-play",
+    pause: "Ihinto",
+    reset: "I-reset",
+    dirs: ["Hilaga","Hilagang-silangan","Silangan","Timog-silangan","Timog","Timog-kanluran","Kanluran","Hilagang-kanluran"],
+    title: "Lab ng Pag-ikot ng Daigdig",
+    spaceT: "Daigdig mula sa kalawakan (itaas ng North Pole)",
+    skyT: "Langit sa timog na nakikita ng tagamasid",
+    turn: "Ikot ng Daigdig: {a} → {b}",
+    seem: "Tila galaw ng Araw at bituin: {a} → {b}",
+    spaceA: "Daigdig at tagamasid mula sa itaas ng North Pole. I-drag para iikot.",
+    skyA: "Langit kapag nakaharap sa timog ang tagamasid",
+    timeA: "Oras ng tagamasid",
+    times: ["Umaga","Tanghali","Hapon","Hatinggabi"],
+    me: "Tagamasid",
+    sun: "Araw",
+    first: "I-drag ang Daigdig o i-play, saka ihambing ang dalawang view.",
+    m: ["Nasisikatan na ang tagamasid. Sumisikat ang Araw sa silangan.","Nakaharap sa Araw ang tagamasid. Mataas ang Araw sa timog.","Lumalayo sa liwanag ang tagamasid. Lumulubog ang Araw sa kanluran.","Nasa kabilang panig ng Araw ang tagamasid. Kita ang mga bituin."],
+    done: "Isang ikot bawat araw! Kanluran → silangan ang ikot kaya tila silangan → kanluran ang Araw."
+  },
+  km: {
+    play: "ចាក់",
+    pause: "ផ្អាក",
+    reset: "កំណត់ឡើងវិញ",
+    dirs: ["ជើង","ឦសាន","កើត","អាគ្នេយ៍","ត្បូង","និរតី","លិច","ពាយ័ព្យ"],
+    title: "មន្ទីរពិសោធន៍ផែនដីវិលជុំវិញខ្លួន",
+    spaceT: "ផែនដីមើលពីអវកាស (លើប៉ូលខាងជើង)",
+    skyT: "មេឃខាងត្បូងដែលអ្នកសង្កេតឃើញ",
+    turn: "ផែនដីវិល៖ {a} → {b}",
+    seem: "ព្រះអាទិត្យ និងផ្កាយហាក់ដូចជាទៅ៖ {a} → {b}",
+    spaceA: "ផែនដី និងអ្នកសង្កេតពីលើប៉ូលខាងជើង។ អូសដើម្បីបង្វិល។",
+    skyA: "មេឃពេលអ្នកសង្កេតបែរមុខទៅត្បូង",
+    timeA: "ម៉ោងរបស់អ្នកសង្កេត",
+    times: ["ព្រឹក","ថ្ងៃត្រង់","ល្ងាច","កណ្ដាលអធ្រាត្រ"],
+    me: "អ្នកសង្កេត",
+    sun: "ព្រះអាទិត្យ",
+    first: "អូសផែនដី ឬចុចចាក់ រួចប្រៀបធៀបរូបទាំងពីរ។",
+    m: ["អ្នកសង្កេតចាប់ផ្ដើមទទួលពន្លឺ។ ព្រះអាទិត្យរះនៅទិសកើត។","អ្នកសង្កេតទល់មុខព្រះអាទិត្យ។ ព្រះអាទិត្យខ្ពស់នៅទិសត្បូង។","អ្នកសង្កេតវិលទៅខាងគ្មានពន្លឺ។ ព្រះអាទិត្យលិចនៅទិសលិច។","អ្នកសង្កេតនៅខាងផ្ទុយពីព្រះអាទិត្យ។ ឃើញផ្កាយ។"],
+    done: "មួយថ្ងៃមួយជុំ! ផែនដីវិល លិច → កើត ដូច្នេះព្រះអាទិត្យហាក់ទៅ កើត → លិច។"
+  },
+  mn: {
+    play: "Тоглуулах",
+    pause: "Зогсоох",
+    reset: "Дахин эхлэх",
+    dirs: ["Хойд","Зүүн хойд","Зүүн","Зүүн өмнө","Өмнө","Баруун өмнө","Баруун","Баруун хойд"],
+    title: "Дэлхийн эргэлтийн лаборатори",
+    spaceT: "Сансраас харсан Дэлхий (Хойд туйлын дээрээс)",
+    skyT: "Ажиглагчийн харсан өмнөд тэнгэр",
+    turn: "Дэлхий эргэх чиг: {a} → {b}",
+    seem: "Нар, од хөдлөх мэт харагдах чиг: {a} → {b}",
+    spaceA: "Хойд туйлын дээрээс харсан Дэлхий ба ажиглагч. Чирж эргүүлнэ.",
+    skyA: "Ажиглагч өмнө зүг харахад тэнгэр",
+    timeA: "Ажиглагчийн цаг",
+    times: ["Өглөө","Үд","Орой","Шөнө дунд"],
+    me: "Ажиглагч",
+    sun: "Нар",
+    first: "Дэлхийг чирж эргүүл эсвэл тоглуулаад, хоёр дэлгэцийг харьцуул.",
+    m: ["Ажиглагчид нарны гэрэл тусаж эхэлнэ. Нар зүүнээс мандана.","Ажиглагч Нарны өөдөөс харна. Нар өмнөд тэнгэрт өндөр байна.","Ажиглагч гэрэлгүй тал руу эргэнэ. Нар баруунд жаргана.","Ажиглагч Нарны эсрэг талд байна. Одод харагдана."],
+    done: "Өдөрт нэг эргэлт! Дэлхий баруун → зүүн эргэдэг тул Нар зүүн → баруун хөдлөх мэт харагдана."
+  },
+  uz: {
+    play: "Ijro",
+    pause: "To‘xtatish",
+    reset: "Qaytadan",
+    dirs: ["Shimol","Shimoli-sharq","Sharq","Janubi-sharq","Janub","Janubi-g‘arb","G‘arb","Shimoli-g‘arb"],
+    title: "Yerning aylanishi laboratoriyasi",
+    spaceT: "Koinotdan Yer (Shimoliy qutb ustidan)",
+    skyT: "Kuzatuvchi ko‘rgan janubiy osmon",
+    turn: "Yer aylanadi: {a} → {b}",
+    seem: "Quyosh va yulduzlar siljigandek: {a} → {b}",
+    spaceA: "Shimoliy qutb ustidan Yer va kuzatuvchi. Aylantirish uchun torting.",
+    skyA: "Kuzatuvchi janubga qaraganda osmon",
+    timeA: "Kuzatuvchi vaqti",
+    times: ["Tong","Tush","Kechqurun","Yarim tun"],
+    me: "Kuzatuvchi",
+    sun: "Quyosh",
+    first: "Yerni torting yoki Ijroni bosing va ikki ko‘rinishni solishtiring.",
+    m: ["Kuzatuvchiga nur tusha boshlaydi. Quyosh sharqdan chiqadi.","Kuzatuvchi Quyoshga yuzma-yuz. Quyosh janubda baland.","Kuzatuvchi nur tushmaydigan tomonga o‘tadi. Quyosh g‘arbda botadi.","Kuzatuvchi Quyoshga teskari tomonda. Yulduzlar ko‘rinadi."],
+    done: "Kuniga bir marta! Yer g‘arb → sharq aylanadi, shuning uchun Quyosh sharq → g‘arb siljigandek ko‘rinadi."
+  }
+};
+
+const $ = id => document.getElementById(id);
+const ico = n => '<svg class="ico" aria-hidden="true"><use href="#ico-' + n + '"></use></svg>';
+const cvdSym = s => '<span class="cvd">' + s + ' </span>';
+let lang = 'ko', T = I18N.ko, cvd = false, last = null, playing = false, dirty = true, seen = true, rem = 16;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%, 11px 이상) */
+const MINPX = 11;
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; if (parseFloat(getComputedStyle(e).fontSize) < MINPX) e.style.fontSize = MINPX + 'px'; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e); const r = range.getBoundingClientRect(), box = e.closest('[data-box]') || e;
+      return r.width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1 || r.height - parseFloat(c.fontSize) * .5 > e.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = Math.max(base[i] * k * root, MINPX) + 'px'; });
+  }
+}
+
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = 'bulb') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = ico(icon) + '<span>' + text() + '</span>'; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mod = (v, n) => ((v % n) + n) % n;
+const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = (a, b, p) => a + (b - a) * p;
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;   // 씨앗이 같으면 늘 같은 무늬
+const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const hhmm = h => { const m = Math.round(mod(h, 24) * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const put = (id, s) => { const e = $(id); if (e && e.textContent !== s) e.textContent = s; };
+const rgba = (c, a = 1) => 'rgba(' + c.map((v, i) => i < 3 ? Math.round(v) : v).join(',') + ',' + a + ')';
+/* 캔버스를 화면 크기에 맞춘다 */
+function cv(id) {
+  const c = $(id), w = c.clientWidth, h = c.clientHeight, d = clamp(devicePixelRatio || 1, 1, 2);
+  if (!w || !h) return null;
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; return { x, w, h, d };
+}
+const pic = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
+const blob = c => pic(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, rgba(c, 1)); g.addColorStop(.25, rgba(c, .5)); g.addColorStop(.6, rgba(c, .12)); g.addColorStop(1, rgba(c, 0)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+const GLOW = { b: blob([165, 195, 255]), w: blob([255, 255, 255]), o: blob([255, 190, 130]), m: blob([150, 160, 225]), y: blob([255, 214, 130]) };
+const dab = (x, img, px, py, r, a = 1) => { x.globalAlpha = a; x.drawImage(img, px - r, py - r, r * 2, r * 2); x.globalAlpha = 1; };
+/* 글자 표지: 화면 밖으로 나가지 않게 안쪽으로 당긴다 */
+function tag(c, s, px, py, o = {}) {
+  const x = c.x, z = Math.max(MINPX, (o.size || 1) * rem); x.font = (o.weight || 700) + ' ' + z + 'px ' + getComputedStyle(document.body).fontFamily; x.textBaseline = 'middle';
+  const max = o.max || c.w - 12; let w = x.measureText(s).width, q = 1; if (w > max) { q = Math.max(MINPX / z, max / w); w *= q; x.font = x.font.replace(/[\d.]+px/, z * q + 'px'); }
+  const pw = w + z * (o.bg ? 1 : .2), ph = z * 1.6; px = clamp(px, pw / 2 + 4, c.w - pw / 2 - 4); py = clamp(py, ph / 2 + 3, c.h - ph / 2 - 3);
+  if (o.bg) { x.fillStyle = o.bg; x.beginPath(); x.roundRect(px - pw / 2, py - ph / 2, pw, ph, ph / 2); x.fill(); if (o.line) { x.strokeStyle = o.line; x.lineWidth = 1.4; x.stroke(); } }
+  else { x.lineWidth = z * .22; x.lineJoin = 'round'; x.strokeStyle = o.halo || 'rgba(5,8,30,.75)'; x.textAlign = 'center'; x.strokeText(s, px, py); }
+  x.fillStyle = o.color || '#fff'; x.textAlign = 'center'; x.fillText(s, px, py + z * .04); return [px, py, pw, ph];
+}
+function arrow(x, pts, col, w, head = 3.2) {   // 점들을 잇는 굽은 화살표
+  x.strokeStyle = x.fillStyle = col; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke();
+  const a = pts[pts.length - 1], b = pts[pts.length - 2], t = Math.atan2(a[1] - b[1], a[0] - b[0]), r = w * head;
+  x.beginPath(); x.moveTo(a[0] + Math.cos(t) * r, a[1] + Math.sin(t) * r); x.lineTo(a[0] + Math.cos(t + 2.3) * r, a[1] + Math.sin(t + 2.3) * r); x.lineTo(a[0] + Math.cos(t - 2.3) * r, a[1] + Math.sin(t - 2.3) * r); x.fill();
+}
+const arc = (cx, cy, rx, ry, a, b, n = 28) => Array.from({ length: n + 1 }, (_, i) => { const t = (a + (b - a) * i / n) * R; return [cx + Math.cos(t) * rx, cy - Math.sin(t) * ry]; });
+/* 빛나는 태양: 표면 무늬 + 코로나 */
+const SUNPIC = pic(320, 320, x => {
+  const g = x.createRadialGradient(130, 120, 10, 160, 160, 158); g.addColorStop(0, '#fffdf0'); g.addColorStop(.35, '#ffe98f'); g.addColorStop(.72, '#ffb82e'); g.addColorStop(.93, '#f27a12'); g.addColorStop(1, '#d9560a');
+  x.beginPath(); x.arc(160, 160, 158, 0, 7); x.clip(); x.fillStyle = g; x.fillRect(0, 0, 320, 320); const r = rnd(77);
+  for (let i = 0; i < 1500; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 156; x.fillStyle = r() < .5 ? 'rgba(255,250,200,.16)' : 'rgba(205,80,0,.13)'; x.beginPath(); x.ellipse(160 + Math.cos(a) * d, 160 + Math.sin(a) * d, 2 + r() * 7, 1 + r() * 4, a, 0, 7); x.fill(); }
+});
+function drawSun(c, px, py, r, t, k = 1) {
+  const x = c.x; x.save(); x.globalCompositeOperation = 'lighter';
+  for (const [m, a] of [[5.2, .3], [3, .5], [1.75, .85]]) { const g = x.createRadialGradient(px, py, r * .5, px, py, r * m); g.addColorStop(0, 'rgba(255,190,80,' + a * k + ')'); g.addColorStop(.4, 'rgba(255,140,40,' + a * .3 * k + ')'); g.addColorStop(1, 'rgba(255,110,20,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r * m, 0, 7); x.fill(); }
+  x.translate(px, py); const n = rnd(9);
+  for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283 + t * .02, l = r * (1.28 + n() * .75 + (calm ? 0 : Math.sin(t * (.5 + n()) + i) * .1)), w = .035 + n() * .05; x.fillStyle = 'rgba(255,205,110,' + (.07 + n() * .1) * k + ')'; x.beginPath(); x.moveTo(Math.cos(a - w) * r * .95, Math.sin(a - w) * r * .95); x.lineTo(Math.cos(a) * l, Math.sin(a) * l); x.lineTo(Math.cos(a + w) * r * .95, Math.sin(a + w) * r * .95); x.fill(); }
+  x.restore(); x.drawImage(SUNPIC, px - r, py - r, r * 2, r * 2);
+}
+/* 우주 배경: 별과 은하수 (크기가 바뀔 때만 다시 그린다) */
+const spaces = {};
+function space(c, id, seed = 5) {
+  const key = c.w + 'x' + c.h + '@' + c.d; let s = spaces[id];
+  if (!s || s.key !== key) {
+    s = spaces[id] = { key, tw: [] }; const n = rnd(seed), m = Math.max(c.w, c.h);
+    s.img = pic(Math.round(c.w * c.d), Math.round(c.h * c.d), x => {
+      x.scale(c.d, c.d); const g = x.createLinearGradient(0, 0, c.w * .4, c.h); g.addColorStop(0, '#0b1036'); g.addColorStop(.5, '#070a24'); g.addColorStop(1, '#120d38'); x.fillStyle = g; x.fillRect(0, 0, c.w, c.h);
+      x.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 170; i++) { const p = n() * 1.3 - .15, o = (n() + n() + n() - 1.5) * .2; dab(x, n() < .25 ? GLOW.o : n() < .5 ? GLOW.m : GLOW.b, p * c.w, c.h * (.92 - p * .85 + o), m * (.03 + n() * .09), .035 + n() * .05); }
+      for (let i = 0; i < c.w * c.h / 480; i++) { const band = n() < .5, p = n(), py = band ? c.h * (.92 - p * .85 + (n() + n() - 1) * .22) : n() * c.h; x.fillStyle = ['#fff', '#cfdcff', '#ffe6c8'][Math.floor(n() * 3)]; x.globalAlpha = .2 + n() * .65; x.beginPath(); x.arc(p * c.w, py, .3 + n() * n() * .95, 0, 7); x.fill(); }
+      x.globalAlpha = 1;
+    });
+    for (let i = 0; i < 34; i++) s.tw.push([n() * c.w, n() * c.h, 1 + n() * 1.4, n() * 6, .6 + n() * 2]);
+  }
+  c.x.drawImage(s.img, 0, 0, c.w, c.h); return s;
+}
+function twinkle(c, s, t) { for (const [px, py, r, f, w] of s.tw) { const a = calm ? .7 : .55 + .45 * Math.sin(t * w + f); dab(c.x, GLOW.b, px, py, r * 4, a * .6); c.x.globalAlpha = a; c.x.fillStyle = '#fff'; c.x.beginPath(); c.x.arc(px, py, r * .6, 0, 7); c.x.fill(); } c.x.globalAlpha = 1; }
+/* 부드럽게 값 옮기기: 새로 부르면 앞의 움직임은 끝난다 */
+let gliding = 0;
+function glide(from, to, ms, f, end) {
+  const my = ++gliding; if (calm) { f(to); dirty = true; end && end(); return; }
+  const t0 = performance.now(); (function go() { if (my !== gliding) return; const p = clamp((performance.now() - t0) / ms, 0, 1); f(mix(from, to, p * p * (3 - 2 * p))); dirty = true; p < 1 ? requestAnimationFrame(go) : end && end(); })();
+}
+function setPlay(on) { playing = on; gliding++; const b = $('play'); if (b) { b.innerHTML = ico(on ? 'pause4' : 'play-film') + '<span>' + T[on ? 'pause' : 'play'] + '</span>'; b.setAttribute('aria-pressed', on); fit('#play'); } dirty = true; }
+/* 끌기: 누른 자리와 움직인 거리를 알려 준다 */
+function drag(id, f, up) {
+  const c = $(id); let was = null, moved = 0;
+  const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.clientWidth / r.width, (e.clientY - r.top) * c.clientHeight / r.height]; };
+  c.addEventListener('pointerdown', e => { was = at(e); moved = 0; try { c.setPointerCapture(e.pointerId); } catch {} });
+  c.addEventListener('pointermove', e => { if (!was) return; const p = at(e); moved += Math.hypot(p[0] - was[0], p[1] - was[1]); if (moved > 4) f(p, was); was = p; });
+  c.addEventListener('pointerup', e => { if (was && moved <= 4 && up) up(at(e)); was = null; }); c.addEventListener('pointercancel', () => { was = null; });
+}
+/* ---------- 부모 책과 언어·색약 모드 동기화 + 그리기 반복 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { rem = parseFloat(getComputedStyle(document.documentElement).fontSize); render(); if ($('play')) setPlayLabel(); if (last) say(...last); refit(); dirty = true; }
+function setPlayLabel() { const b = $('play'); b.innerHTML = ico(playing ? 'pause4' : 'play-film') + '<span>' + T[playing ? 'pause' : 'play'] + '</span>'; }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) l = 'ko';   // 모르는 언어가 오면 한국어로 보여 준다
+  lang = l; T = I18N[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+function boot() {
+  applyLang('ko'); let was = performance.now(), drawn = 0;
+  new ResizeObserver(refresh).observe(document.documentElement); document.fonts.addEventListener('loadingdone', () => { refit(); dirty = true; });
+  new IntersectionObserver(a => { seen = a[a.length - 1].isIntersecting; dirty = true; }).observe($('lab'));   // 책장이 덮여 안 보이면 쉰다
+  (function tick(now) {
+    requestAnimationFrame(tick); const dt = clamp((now - was) / 1000, 0, .06); was = now; if (!seen || !innerWidth) return;
+    if (playing) { step(dt); dirty = true; }
+    if (dirty || (!calm && now - drawn > 90)) { dirty = false; drawn = now; draw(now / 1000); }
+  })(was);
+  if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+}
+
+/* ---------- 하늘: 실제 별 좌표(적경·적위)를 서울 위도 37.5°에서 본 방위·고도로 바꾼다 ---------- */
+const LAT = 37.5 * R, SL = Math.sin(LAT), CL = Math.cos(LAT);
+const CON = {
+  leo: { s: [[10.14,11.97,1.4,'b'],[10.12,16.76,3.5],[10.33,19.84,2,'o'],[10.28,23.42,3.4],[9.88,26,3.9],[9.76,23.77,3],[11.24,20.52,2.6],[11.24,15.43,3.3],[11.82,14.57,2.1]], l: '0-1-2-3-4-5 2-6-8-7-0 6-7' },
+  vir: { s: [[13.42,-11.16,1,'b'],[12.69,-1.45,2.7],[12.33,-.67,3.9],[11.84,1.76,3.6],[12.93,3.4,3.4],[13.04,10.96,2.8],[13.58,-.6,3.4],[13.17,-5.54,4.2],[14.03,1.54,4.2],[14.77,1.89,3.7],[14.27,-6,4],[14.72,-5.66,3.9]], l: '3-2-1-4-5 1-7-0-10-11 4-6-8-9' },
+  boo: { s: [[14.26,19.18,-.05,'o'],[14.75,27.07,2.4,'o'],[15.26,33.31,3.5],[15.03,40.39,3.5],[14.53,38.31,3],[14.53,30.37,3.6],[13.91,18.4,2.7],[14.69,13.73,3.8]], l: '0-1-2-3-4-5-0-6 0-7' },
+  cyg: { s: [[20.69,45.28,1.25],[20.37,40.26,2.2],[20.77,33.97,2.5],[19.75,45.13,2.9],[19.51,27.96,3.1,'o'],[19.94,35.08,3.9],[21.22,30.23,3.2],[19.5,51.73,3.8]], l: '0-1-5-4 1-2-6 1-3-7' },
+  lyr: { s: [[18.62,38.78,0,'b'],[18.74,39.67,4.2],[18.75,37.6,4.1],[18.91,36.9,4.2],[18.98,32.69,3.2],[18.83,33.36,3.5]], l: '0-1-2-0 2-3-4-5-2' },
+  aql: { s: [[19.85,8.87,.8],[19.77,10.61,2.7,'o'],[19.92,6.41,3.7],[19.42,3.11,3.4],[19.09,13.86,3],[19.1,-4.88,3.4],[20.19,-.82,3.2],[19.87,1,3.9]], l: '4-1-0-2-7-6 0-3-5' },
+  peg: { s: [[23.08,15.21,2.5],[23.06,28.08,2.4,'o'],[.22,15.18,2.8],[.14,29.09,2.1],[22.69,10.83,3.4],[22.17,6.2,3.5],[21.74,9.87,2.4,'o'],[22.72,30.22,2.9],[22.83,24.6,3.5],[22.12,25.35,3.8]], l: '0-1-3-2-0-4-5-6 1-7 1-8-9' },
+  and: { s: [[.14,29.09,2.1],[.66,30.86,3.3],[1.16,35.62,2.1,'o'],[2.06,42.33,2.2,'o'],[.95,38.5,3.9],[.83,41.08,4.2]], l: '0-1-2-3 2-4-5' },
+  psc: { s: [[2.03,2.76,3.8],[1.76,9.16,4.1],[1.52,15.35,3.6],[1.23,24.58,4.3],[1.32,27.26,4.3],[1.19,30.09,4.3],[1.69,5.49,4.2],[1.05,7.89,4.1],[.81,7.59,4.2],[23.99,6.86,4],[23.67,5.63,4],[23.47,6.38,4.1],[23.29,3.28,3.7],[23.45,1.26,4.4],[23.7,1.78,4.3]], l: '0-1-2-3-4-5-3 0-6-7-8-9-10-11-12-13-14-10' },
+  ori: { s: [[5.92,7.41,.5,'o'],[5.24,-8.2,.1,'b'],[5.42,6.35,1.6,'b'],[5.53,-.3,2.2,'b'],[5.6,-1.2,1.7,'b'],[5.68,-1.94,1.8,'b'],[5.8,-9.67,2.1,'b'],[5.59,9.93,3.4]], l: '0-7-2-3-4-5-0 5-6-1-3' },
+  gem: { s: [[7.58,31.89,1.6],[7.76,28.03,1.1,'o'],[6.63,16.4,1.9],[7.34,21.98,3.5],[6.73,25.13,3],[6.38,22.51,2.9,'o'],[6.25,22.51,3.3],[7.07,20.57,3.9],[7.19,30.25,4.1]], l: '1-0-8-4-5-6 1-3-7-2' },
+  cma: { s: [[6.75,-16.72,-1.46,'b'],[6.38,-17.96,2,'b'],[7.14,-26.39,1.8],[6.98,-28.97,1.5,'b'],[7.4,-29.3,2.4],[7.05,-23.83,3],[7.06,-15.63,4.1],[6.94,-17.05,4.2]], l: '1-0-5-2-4 2-3 0-7-6' },
+  uma: { s: [[11.06,61.75,1.8,'o'],[11.03,56.38,2.4],[11.9,53.69,2.4],[12.26,57.03,3.3],[12.9,55.96,1.8],[13.4,54.93,2.2],[13.79,49.31,1.9],[8.5,60.72,3.4],[9.85,59.04,3.8],[9.53,63.06,3.7],[9.55,51.68,3.2],[8.99,48.04,3.1],[11.77,47.78,3.7],[11.16,44.5,3],[10.37,41.5,3.1]], l: '0-1-2-3-0 3-4-5-6 0-9-7-8-1 8-10-11 2-12-13-14' },
+  umi: { s: [[2.53,89.26,2],[17.54,86.59,4.2],[16.77,82.04,4.1],[15.73,77.79,4.2],[14.85,74.16,2.1,'o'],[15.35,71.83,3],[16.29,75.76,4.6]], l: '0-1-2-3-4-5-6-3' },
+  cas: { s: [[.15,59.15,2.3],[.68,56.54,2.2],[.95,60.72,2.2],[1.43,60.24,2.7],[1.91,63.67,3.4]], l: '0-1-2-3-4' }
+};
+const uv = (ra, dec) => [Math.cos(dec * R) * Math.cos(ra * 15 * R), Math.cos(dec * R) * Math.sin(ra * 15 * R), Math.sin(dec * R)];
+for (const k in CON) { const q = CON[k]; q.v = q.s.map(s => uv(s[0], s[1])); q.e = q.l.split(' ').flatMap(p => { const a = p.split('-').map(Number); return a.slice(1).map((b, i) => [a[i], b]); }); const m = q.v.reduce((a, b) => a.map((v, i) => v + b[i]), [0, 0, 0]), n = Math.hypot(...m); q.c = m.map(v => v / n); }
+/* 별시 lst(시)일 때의 [동, 북, 위] */
+const spin = lst => { const c = Math.cos(lst * 15 * R), s = Math.sin(lst * 15 * R); return v => { const a = v[0] * c + v[1] * s, b = v[0] * s - v[1] * c; return [-b, v[2] * CL - a * SL, v[2] * SL + a * CL]; }; };
+const azOf = v => mod(Math.atan2(v[0], v[1]) / R, 360), altOf = v => Math.asin(clamp(v[2], -1, 1)) / R, dirOf = v => T.dirs[Math.round(azOf(v) / 45) % 8];
+/* 지평선이 곧게 펴지는 입체 투영: az 방향을 바라본다 */
+const lens = (az, k, cx, hy) => { const s = Math.sin(az * R), c = Math.cos(az * R); return v => { const z = v[0] * s + v[1] * c, q = 2 / (1 + z); return z < -.55 ? null : [cx + k * q * (v[0] * c - v[1] * s), hy - k * q * v[2], q]; }; };
+const FAINT = (() => { const n = rnd(31), a = []; for (let i = 0; i < 1500; i++) { const z = n() * 2 - 1, t = n() * 6.283, q = Math.sqrt(1 - z * z); a.push([q * Math.cos(t), q * Math.sin(t), z,   .6 + n() ** 3 * 1.4, n() * 6.3, n()]); } return a; })();
+const MILKY = (() => { const n = rnd(12), a = [], sg = Math.sin(27.13 * R), cg = Math.cos(27.13 * R);
+  const gal = (l, b) => { const d = (122.93 - l) * R, cb = Math.cos(b * R), sb = Math.sin(b * R), z = sg * sb + cg * cb * Math.cos(d), y = cb * Math.sin(d), x = cg * sb - sg * cb * Math.cos(d), t = 192.86 * R; return [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t), z]; };
+  for (let i = 0; i < 420; i++) { const l = n() * 360, near = .45 + .55 * Math.cos(l * R / 2) ** 2, b = (n() + n() + n() - 1.5) * 16; a.push([...gal(l, b), .07 + n() * .16, near * (.05 + n() * .07), n() < .3 ? 'o' : n() < .5 ? 'm' : 'b']); }
+  for (let i = 0; i < 900; i++) FAINT.push([...gal(n() * 360, (n() + n() + n() - 1.5) * 15), .3 + n() * .45, n() * 6.3, n()]);
+  return a; })();
+const HUES = [[-18, [4,7,24], [10,16,48], [27,36,84]], [-10, [9,14,46], [31,33,88], [94,66,112]], [-4, [22,34,84], [96,78,124], [226,120,92]], [1, [48,86,150], [178,150,166], [255,170,96]], [8, [52,118,196], [142,190,228], [255,226,178]], [22, [34,104,196], [98,170,232], [206,232,250]]];
+const hue = a => { let i = 0; while (i < HUES.length - 2 && a > HUES[i + 1][0]) i++; const p = clamp((a - HUES[i][0]) / (HUES[i + 1][0] - HUES[i][0]), 0, 1); return [1, 2, 3].map(j => HUES[i][j].map((v, q) => mix(v, HUES[i + 1][j][q], p))); };
+const ridge = (az, s, m) => { const a = az * R; return (Math.sin(a * 3 + s) * .5 + Math.sin(a * 7 + s * 2.3) * .3 + Math.sin(a * 13 + s * 1.7) * .17 + Math.sin(a * 29 + s * 3.1) * .1 + Math.sin(a * 61 + s) * .05) * m; };
+const PUFF = pic(300, 110, x => { const n = rnd(8); for (let i = 0; i < 70; i++) { const p = n(), r = 14 + n() * 24 * Math.sin(p * 3.1), px = 40 + p * 220, py = 74 - n() * 38 * Math.sin(p * 3.1), g = x.createRadialGradient(px, py - 4, 0, px, py, r); g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); } });
+/* o: lst 별시, sun [적경, 적위], az 바라보는 방위, k 배율, hy 지평선 높이, cons 별자리, lines 선 보기, hot 강조, names 이름 보기 */
+function drawSky(c, o, t) {
+  const { x, w, h } = c, S = spin(o.lst), P = lens(o.az, o.k, w / 2, o.hy), sv = S(uv(...o.sun)), sa = altOf(sv), [top, mid, low] = hue(sa), day = smooth(-6, 10, sa), dark = 1 - smooth(-13, -4, sa), u = o.k / 260;
+  const g = x.createLinearGradient(0, Math.min(0, o.hy - o.k * 1.5), 0, o.hy); g.addColorStop(0, rgba(top)); g.addColorStop(.6, rgba(mid)); g.addColorStop(1, rgba(low)); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const sp = P(sv);
+  if (sp && sa > -16) { const a = smooth(-16, -2, sa) * (1 - .55 * smooth(5, 30, sa)), r = o.k * 1.7, gg = x.createRadialGradient(sp[0], Math.min(sp[1], o.hy + 10), 0, sp[0], Math.min(sp[1], o.hy + 10), r), warm = 1 - smooth(4, 26, sa), col = [255, mix(246, 150, warm), mix(214, 70, warm)]; gg.addColorStop(0, rgba(col, a * .85)); gg.addColorStop(.35, rgba(col, a * .28)); gg.addColorStop(1, rgba(col, 0)); x.fillStyle = gg; x.fillRect(0, 0, w, h); }
+  if (dark > .01) {
+    x.globalCompositeOperation = 'lighter';
+    for (const m of MILKY) { const v = S(m); if (v[2] < -.05) continue; const p = P(v); if (p && p[0] > -80 && p[0] < w + 80) dab(x, GLOW[m[5]], p[0], p[1], m[3] * o.k * p[2], m[4] * dark * 1.5); }
+    x.globalCompositeOperation = 'source-over';
+    for (const s of FAINT) { const v = S(s); if (v[2] < 0) continue; const p = P(v); if (!p || p[0] < 0 || p[0] > w || p[1] < 0) continue; x.globalAlpha = dark * (.4 + s[5] * .55) * (calm ? 1 : .8 + .2 * Math.sin(t * 2 + s[4])); x.fillStyle = s[5] < .2 ? '#ffe0bd' : s[5] > .7 ? '#c9d8ff' : '#fff'; const r = s[3] * clamp(u * 1.3, .7, 1.5); x.fillRect(p[0] - r / 2, p[1] - r / 2, r, r); }
+    x.globalAlpha = 1;
+  }
+  const spots = {};
+  if (dark > .01) for (const id of o.cons || []) {
+    const q = CON[id], pts = q.v.map(v => P(S(v))), hot = (o.hot || []).includes(id), on = o.lines === true || (o.lines || []).includes(id); if (pts.some(p => !p)) continue;
+    if (on) { x.strokeStyle = hot ? 'rgba(255,214,120,' + .95 * dark + ')' : 'rgba(150,175,255,' + .6 * dark + ')'; x.lineWidth = (hot ? 2.2 : 1.3) * clamp(u, .8, 1.6); x.lineCap = 'round'; if (hot) { x.shadowColor = 'rgba(255,190,80,.9)'; x.shadowBlur = 8; } x.beginPath(); for (const [a, b] of q.e) { const A = pts[a], B = pts[b], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, m = Math.min(4 * u, L * .2) / L; x.moveTo(mix(A[0], B[0], m), mix(A[1], B[1], m)); x.lineTo(mix(B[0], A[0], m), mix(B[1], A[1], m)); } x.stroke(); x.shadowBlur = 0; }
+    pts.forEach((p, i) => { const s = q.s[i], r = Math.max(.7, (4.9 - s[2]) * .62) * clamp(u, .62, 1.5), a = dark * (calm ? 1 : .86 + .14 * Math.sin(t * (1.6 + i % 3 * .7) + i * 2)); dab(x, GLOW[s[3] || 'w'], p[0], p[1], r * (s[2] < 2.2 ? 4.6 : 3.2), a * .85); x.globalAlpha = a; x.fillStyle = '#fff'; x.beginPath(); x.arc(p[0], p[1], r * .62, 0, 7); x.fill(); x.globalAlpha = 1;
+      if (s[2] < 1.3 && !calm) { x.strokeStyle = 'rgba(255,255,255,' + .4 * a + ')'; x.lineWidth = .8; x.beginPath(); x.moveTo(p[0] - r * 3.2, p[1]); x.lineTo(p[0] + r * 3.2, p[1]); x.moveTo(p[0], p[1] - r * 3.2); x.lineTo(p[0], p[1] + r * 3.2); x.stroke(); } });
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), v = S(q.c); spots[id] = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), v, up: pts.filter(p => p[1] < o.hy).length / pts.length };
+  }
+  if (sp && sa > -6 && o.sunR !== 0) { const r = o.k * .062 * clamp(sp[2], 1, 1.5); drawSun(c, sp[0], sp[1], r, t, .55 + .45 * (1 - smooth(6, 30, sa))); }
+  if (day > .05) for (const [az, al, z, a] of [[105, 16, .8, .75], [150, 30, .62, .6], [203, 14, .95, .8], [250, 26, .7, .65], [20, 20, .9, .8], [320, 26, .8, .7], [60, 34, .7, .6]]) { const q = az + (calm ? 0 : t * .12 % 360), p = P([Math.cos(al * R) * Math.sin(q * R), Math.cos(al * R) * Math.cos(q * R), Math.sin(al * R)]); if (p) { x.globalAlpha = a * day; const W = o.k * z * p[2] * .8; x.drawImage(PUFF, p[0] - W / 2, p[1] - W * .18, W, W * .37); x.globalAlpha = 1; } }
+  o.over && o.over(P, S, dark, day);
+  /* 산과 들 */
+  const shade = (n, d, warm) => rgba(n.map((v, i) => mix(v, d[i], day) + (warm ? [38, 12, 0][i] * (1 - Math.abs(clamp(sa / 9, -1, 1))) : 0)));
+  const hill = (s, base, amp, a, b) => { x.beginPath(); let first = true; for (let az = o.az - 122; az <= o.az + 122; az += 1) { const al = Math.max(.1, (base + ridge(az, s, amp)) * (o.hill || 1)) * R, p = P([Math.cos(al) * Math.sin(az * R), Math.cos(al) * Math.cos(az * R), Math.sin(al)]); if (!p) continue; first ? x.moveTo(p[0], p[1]) : x.lineTo(p[0], p[1]); first = false; } x.lineTo(w + 9e3, o.hy + 2); x.lineTo(-9e3, o.hy + 2); x.closePath(); const hg = x.createLinearGradient(0, o.hy - o.k * .24, 0, o.hy); hg.addColorStop(0, a); hg.addColorStop(1, b); x.fillStyle = hg; x.fill(); };
+  hill(1.2, 5.2, 4.2, shade([24,28,66], [112,142,178], 1), shade([34,38,82], [168,192,212], 1)); hill(4.1, 3, 2.7, shade([13,18,44], [72,112,110], 1), shade([20,26,56], [112,150,132], 1)); hill(7.7, 1.2, 1.5, shade([6,10,26], [44,84,54]), shade([9,14,32], [66,110,66]));
+  const gg = x.createLinearGradient(0, o.hy, 0, h); gg.addColorStop(0, shade([10,15,32], [98,142,78], 1)); gg.addColorStop(.35, shade([7,11,26], [66,114,58])); gg.addColorStop(1, shade([3,5,15], [32,68,36])); x.fillStyle = gg; x.fillRect(0, o.hy, w, h - o.hy);
+  const n = rnd(3); x.lineWidth = 1; for (let i = 0; i < 260; i++) { const p = n() ** 1.4, py = o.hy + 3 + (h - o.hy) * p, px = n() * w, l = 2 + p * 9; x.strokeStyle = shade(n() < .5 ? [18,26,48] : [2,4,12], n() < .5 ? [130,170,92] : [30,70,34]); x.globalAlpha = .5; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (n() - .5) * 4, py - l); x.stroke(); } x.globalAlpha = 1;
+  /* 나무·마을·천문대 실루엣 */
+  const at = az => P([Math.sin(az * R), Math.cos(az * R), 0]), z = o.k * .1, ink = shade([4,7,20], [30,62,42]);
+  for (const [az, s] of [[98, 1], [101, .7], [128, .8], [131, 1.1], [168, .6], [243, 1], [246, .75], [262, .9], [30, 1], [34, .7], [335, .9], [300, .8], [62, .9]]) { const p = at(az); if (!p) continue; const q = z * s * p[2]; x.fillStyle = ink; for (let i = 0; i < 4; i++) { const y = p[1] + 3 - i * q * .26, r = q * (.36 - i * .075); x.beginPath(); x.moveTo(p[0] - r, y); x.lineTo(p[0], y - q * .52); x.lineTo(p[0] + r, y); x.fill(); } }
+  const d = at(216); if (d) { const q = z * .75 * d[2]; x.fillStyle = shade([22,27,58], [214,222,236]); x.fillRect(d[0] - q * .5, d[1] - q * .5, q, q * .55); const dg = x.createLinearGradient(d[0] - q * .6, 0, d[0] + q * .6, 0); dg.addColorStop(0, shade([52,60,110], [250,252,255])); dg.addColorStop(1, shade([14,18,42], [150,166,190])); x.fillStyle = dg; x.beginPath(); x.arc(d[0], d[1] - q * .48, q * .58, Math.PI, 0); x.fill(); x.fillStyle = shade([4,6,18], [60,76,100]); x.save(); x.translate(d[0], d[1] - q * .48); x.rotate(-.35); x.fillRect(-q * .07, -q * .59, q * .14, q * .5); x.restore(); x.fillStyle = rgba([255, 214, 130], .25 + dark * .7); x.fillRect(d[0] - q * .08, d[1] - q * .28, q * .16, q * .33); }
+  for (const [az, s] of [[142, 1], [146, .8], [350, 1], [354, .8]]) { const p = at(az); if (!p) continue; const q = z * .46 * s * p[2]; x.fillStyle = shade([10,13,32], [206,190,170]); x.fillRect(p[0] - q * .6, p[1] - q * .6, q * 1.2, q * .7); x.fillStyle = shade([5,7,20], [140,78,62]); x.beginPath(); x.moveTo(p[0] - q * .75, p[1] - q * .58); x.lineTo(p[0], p[1] - q * 1.15); x.lineTo(p[0] + q * .75, p[1] - q * .58); x.fill(); x.fillStyle = rgba([255, 208, 120], .15 + dark * .8); x.fillRect(p[0] - q * .34, p[1] - q * .42, q * .24, q * .26); x.fillRect(p[0] + q * .1, p[1] - q * .42, q * .24, q * .26); }
+  return { P, S, spots, dark, day, sa, sp, sv };
+}
+/* 땅 위에 눕힌 나침반과 방위 표지 */
+function ground(c, o, dirs) {
+  const { x, w, h } = c, gh = h - o.hy, cy = o.hy + gh * .7, rx = Math.min(gh * 1.15, w * .14), ry = gh * .23;
+  if (gh > rem * 3) {
+    x.fillStyle = 'rgba(0,0,0,.4)'; x.beginPath(); x.ellipse(w / 2, cy + ry * .2, rx * 1.06, ry * 1.08, 0, 0, 7); x.fill();
+    let g = x.createLinearGradient(w / 2 - rx, 0, w / 2 + rx, 0); g.addColorStop(0, '#8d7440'); g.addColorStop(.3, '#f6e3a4'); g.addColorStop(.6, '#b2914c'); g.addColorStop(1, '#6f5829'); x.fillStyle = g; x.beginPath(); x.ellipse(w / 2, cy, rx, ry, 0, 0, 7); x.fill();
+    g = x.createRadialGradient(w / 2 - rx * .3, cy - ry * .4, 0, w / 2, cy, rx); g.addColorStop(0, '#fdfcf4'); g.addColorStop(1, '#cfd3e2'); x.fillStyle = g; x.beginPath(); x.ellipse(w / 2, cy, rx * .87, ry * .85, 0, 0, 7); x.fill();
+    x.strokeStyle = '#3a3f66'; for (let a = 0; a < 360; a += 10) { const q = a % 90 ? a % 30 ? .8 : .75 : .68; x.lineWidth = a % 90 ? .7 : 1.6; x.beginPath(); x.moveTo(w / 2 + Math.cos(a * R) * rx * .85, cy + Math.sin(a * R) * ry * .83); x.lineTo(w / 2 + Math.cos(a * R) * rx * q, cy + Math.sin(a * R) * ry * q); x.stroke(); }
+    const na = -o.az * R, nx = Math.sin(na), ny = -Math.cos(na), tip = (s, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(w / 2 + nx * rx * .64 * s, cy + ny * ry * .64 * s); x.lineTo(w / 2 - ny * rx * .11, cy + nx * ry * .16); x.lineTo(w / 2 + ny * rx * .11, cy - nx * ry * .16); x.fill(); };
+    tip(1, cvd ? '#D55E00' : '#d43a3a'); tip(-1, '#4a55a8'); x.fillStyle = '#f7e7b0'; x.beginPath(); x.ellipse(w / 2, cy, rx * .07, ry * .1, 0, 0, 7); x.fill();
+  }
+  const P = lens(o.az, o.k, w / 2, o.hy);
+  for (const i of dirs) { const a = i * 45, p = P([Math.sin(a * R), Math.cos(a * R), 0]); if (!p || p[0] < -5 || p[0] > w + 5) continue; const main = i % 2 === 0; x.fillStyle = main ? '#fde68a' : '#c7d2fe'; x.beginPath(); x.moveTo(p[0], o.hy - 2); x.lineTo(p[0] - 5, o.hy + 7); x.lineTo(p[0] + 5, o.hy + 7); x.fill(); tag(c, T.dirs[i], p[0], o.hy + rem * (main ? 1.45 : 1.35), { size: main ? 1.15 : .85, bg: main ? '#312e81' : 'rgba(30,30,80,.7)', max: w * .22, line: main ? '#a5b4fc' : '' }); }
+}
+
+/* ---------- 입체 지구본: 직접 그린 대륙 윤곽 + 생성한 지형·구름·도시 불빛 무늬를 점마다 비춘다 ---------- */
+const LAND = [
+  [-17,15,-16,21,-13,27,-9,32,-6,35.5,0,36,10,37,11,34,20,31,25,32,32,31,35,28,37,21,40,15,43,12,51,12,48,5,41,-2,39,-7,41,-15,35,-20,35,-24,32,-28,27,-34,20,-35,18,-32,15,-27,12,-18,13,-9,9,-1,9,4,4,6,-4,5,-8,4.5,-13,8,-16,12],
+  [-9,37,-9,43,-2,43.5,-1,46,-4,48.5,2,51,5,53,8,54,8,57,11,56,11,54,20,54.5,21,57,24,59,30,60,25,60.5,21,61,25,65,22,66,17,62,18,60,16,56.5,13,55.5,11,59,6,58,5,62,12,66,18,70,26,71,40,67.5,33,66.5,40,64.5,44,68,54,68.5,60,69,68,68.5,68,72,73,72,75,68,80,73,90,75,104,77.5,113,74,130,71.5,140,73,160,70,170,69.5,180,69,190,66,180,62.5,170,60,163,59,162,55,157,51,155,57,160,61,150,59,140,55,136,54,140,50,139,46,131,43,129.5,41,127.5,39.5,129.5,36.5,128.5,35,126.3,34.5,126.5,37,125,38,124.5,40,121.5,39,121,41,118,39,122,37,119.5,35,122,31,120,27,116,23,110,21,108,21.5,106,18.5,109,13,105,9,103,11,100.5,13.5,99.5,10,103.5,4,103.5,1.3,101,3,98.5,8,98,16,94,17,91,22.5,87,21.5,80.5,15.5,80,11,77.5,8,74,14,72.8,20,70,21,67,25,57,26,54,27,50,30,48,30,51,25,56.5,26,59.5,22.5,55,17,44,12.7,42,17,38,22,35,28,34,31,36,36,28,36.5,26.5,39,29,41,35,42,41,41,37,45,39,47,33,46,30.5,46,28,42,26,40.5,23,40,23,37,21,37.5,19.5,41.5,14,45,13,44,18,40.5,16,38,12,42,9,44.3,3.5,43,0,40,-2,37,-5.5,36],
+  [-168,66,-156,71,-140,70,-128,70,-115,68,-95,68,-94,72,-85,69,-82,67,-87,64,-94,60,-92,57,-82,55,-80,51,-79,55,-77,60,-73,62,-65,59,-60,55,-56,52,-66,50,-65,47,-61,46,-66,44,-70,43,-70,41.5,-74,40,-76,37,-76,35,-81,31,-80,26,-82,28,-84,30,-90,29.5,-97,28,-97,22,-95,18.5,-91,19,-87,21.5,-88,16,-83.5,15,-83.5,10,-79,9.5,-77.5,8,-80,7,-85,10,-88,13,-94,16,-102,18,-106,21,-109,26,-113,31,-110,24,-112,26,-117,33,-121,35,-124,40,-124,48,-130,54,-138,59,-148,60.5,-153,58,-163,55,-158,58.5,-165,62],
+  [-77.5,8,-72,12,-62,10.5,-52,5,-50,0,-44,-2.5,-35,-6,-35,-9,-39,-14,-41,-22,-48,-26,-53,-34,-58,-35,-57,-38,-62,-39,-65,-42,-66,-46,-69,-50,-68,-55,-74,-52,-75,-46,-73,-38,-70,-19,-76,-14,-81,-6,-80,-2,-77,4],
+  [114,-22,114,-34,118,-35,124,-33,131,-31.5,138,-35,141,-38,147,-38.5,150,-37,153,-31,153,-26,146,-19,142.5,-11,141,-17,136,-15,136.5,-12,131,-11.5,126,-14,122,-18],
+  [-73,78,-60,82,-33,83.5,-18,80,-22,72,-40,65,-43,60,-50,62,-54,69,-58,75], [-180,-90,-180,-78,-150,-77,-120,-74,-100,-73,-75,-73,-60,-64,-60,-75,-30,-77,0,-70,40,-68,80,-67,110,-66,150,-69,170,-73,165,-78,180,-78,180,-90],
+  [-5,50,1,51,1.5,53,-2,56,-3,58.5,-6,57,-3,54,-5,52], [-10,52,-6,52.3,-6,55,-9,54.5], [-24,65,-14,64.5,-15,66.5,-23,66.3],
+  [130.9,34,136,33.6,140,35,142,39.5,141,41.3,139.5,38.5,136,36.5,132,35.4], [140,42,143,42,145.3,43.5,142,45.4], [130,33.5,132,33,131,31], [142,46,143.5,49,142.5,54], [120.3,22.5,121.5,24,121.5,25.3,120.2,24],
+  [120,16,122,14,124,12.8,122,17.5,121,18.5], [122,7,125.5,6,126.3,8.5,124,9], [109,1,114,-3.5,116.5,-3,119,5,116.5,7,112,3], [95.5,5.5,104,-2,105.5,-5.8,102,-4,98,1.5], [105.5,-6.5,114.4,-7.5,114.4,-8.6,106,-7.6], [119.5,-5,121,-3,123,-5,121.5,-1,125,1.5,120,1],
+  [131,-1,138,-1.7,145,-4.5,150,-10.4,143,-9,138,-8,133,-4], [172.8,-34.5,178.4,-37.8,175,-41.5,174,-39], [172.7,-40.7,174,-42,169,-46.6,166.7,-45.8], [44,-16.5,49.3,-12.2,50,-16,47,-25,43.8,-22], [80,9.6,81.8,7.5,80.3,6], [-85,22,-80,23,-74.3,20.2,-78,20], [-74.4,18.5,-72,20,-68.5,18.6],
+  [-80,73,-68,70,-62,66.5,-66,62,-72,64,-74,68,-85,70], [-117,70,-105,69,-105,73,-117,73], [-90,77,-78,76.5,-62,82.5,-85,82.5], [-59,47.7,-53,46.8,-55.5,51.4], [52,71,57,71,68,77,60,76], [11,78,22,77.5,25,80,12,80], [145,-41,148.3,-41,147,-43.6]
+];
+const LAKE = [[47,45,53,46.5,53,41,54,37,50,37.5,49,41,47,43], [-92,47,-84,47,-84,46,-88,46.5], [-88,42,-86,42,-85,46,-87.5,45], [31.5,.5,34,.5,34,-2.5,32,-2.5], [58,45,61,46,60,43.5], [104,51.5,109.5,55.5,110,55,106,51.5]];
+const TW = 1024, TH = 512, TEX = (() => {
+  const mask = pic(TW, TH, x => { x.fillStyle = '#000'; x.fillRect(0, 0, TW, TH); const poly = (a, c) => { x.fillStyle = c; for (const o of [-360, 0, 360]) { x.beginPath(); for (let i = 0; i < a.length; i += 2) x.lineTo((a[i] + o + 180) / 360 * TW, (90 - a[i + 1]) / 180 * TH); x.fill(); } }; LAND.forEach(a => poly(a, '#fff')); LAKE.forEach(a => poly(a, '#000')); });
+  const soft = pic(TW, TH, x => { x.filter = 'blur(9px)'; x.drawImage(mask, 0, 0); }), get = c => c.getContext('2d').getImageData(0, 0, TW, TH).data, M = get(mask), B = get(soft);
+  const n = rnd(2024), G = Float32Array.from({ length: 65536 }, n);
+  const noise = (u, v, p) => { const a = Math.floor(u), b = Math.floor(v), f = u - a, g = v - b, s = f * f * (3 - 2 * f), t = g * g * (3 - 2 * g), i = mod(a, p), j = (i + 1) % p, q = (b & 255) << 8, r = ((b + 1) & 255) << 8; return mix(mix(G[q + i], G[q + j], s), mix(G[r + i], G[r + j], s), t); };
+  const fbm = (u, v, p, o) => { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * noise(u * p, v * p / 2 + i * 37, p); p *= 2; a *= .5; } return s; };   // u, v: 0~1, 가로로 이어진다
+  const DRY = [[8,24,24,9,1],[28,23,13,9,1],[47,24,11,9,1],[62,31,9,6,.7],[72,28,6,5,.6],[98,42,17,6,.85],[62,42,12,5,.6],[132,-25,13,7,.95],[-110,33,8,7,.7],[20,-24,6,6,.7],[-69,-24,3,8,.8],[-69,-44,4,7,.5]];
+  const rgb = new Uint8ClampedArray(TW * TH * 3), sea = new Uint8Array(TW * TH), lit = new Uint8Array(TW * TH), cld = new Uint8Array(TW * TH);
+  for (let j = 0; j < TH; j++) { const la = 90 - (j + .5) / TH * 180, v = j / TH; for (let i = 0; i < TW; i++) {
+    const k = j * TW + i, u = i / TW, lo = u * 360 - 180, pole = smooth(78, 56, Math.abs(la)), e = .47 + (fbm(u, v, 32, 4) - .47) * pole, d = .44 + (fbm(u, v + .31, 64, 3) - .44) * pole;
+    const mi = mod(i + Math.round((e - .47) * 14), TW), mj = clamp(j + Math.round((d - .44) * 10), 0, TH - 1), land = M[(mj * TW + mi) * 4] > 127; let c;
+    if (land) {
+      let dry = 0; for (const [a, b, p, q, w] of DRY) { const r = ((lo - a) / p) ** 2 + ((la - b) / q) ** 2; if (r < 4) dry = Math.max(dry, w * Math.exp(-r * .8)); }
+      const L = Math.abs(la), wet = 1 - smooth(0, 24, L), cold = smooth(50, 66, L + (e - .47) * 16); c = [mix(96, 38, wet), mix(134, 104, wet), mix(66, 44, wet)];
+      c = c.map((q, z) => mix(q, [206,176,118][z], clamp(dry * 1.25 + (d - .44) * .5, 0, 1))); c = c.map((q, z) => mix(q, [118,128,102][z], cold * .75));
+      const ice = la < -62 || (lo > -74 && lo < -12 && la > 59.5) ? 1 : smooth(69, 78, L + (e - .47) * 22); c = c.map((q, z) => mix(q, [238,244,250][z], ice)); const s = .8 + (e - .47) * 1.5 + (d - .44) * .7; c = c.map(q => q * clamp(s + .16, .55, 1.3));
+      if (ice < .3 && dry < .6 && L < 62 && noise(u * 512, v * 256, 512) > .84 - (lo > -12 && lo < 45 && la > 36 || lo > 68 && lo < 145 && la > 8 && la < 46 || lo > -98 && lo < -70 && la > 28 && la < 48 ? .22 : 0)) lit[k] = 150 + 105 * n();
+    } else { const s = B[k * 4] / 255, p = clamp(s * 1.5, 0, 1); c = [mix(9, 34, p), mix(38, 120, p), mix(98, 168, p)].map(q => q * (.86 + (e - .47) * .5)); const f = smooth(72, 80, Math.abs(la) + (e - .47) * 26); c = c.map((q, z) => mix(q, [226,236,246][z], f)); sea[k] = 255 * (1 - f); }
+    rgb[k * 3] = c[0]; rgb[k * 3 + 1] = c[1]; rgb[k * 3 + 2] = c[2];
+    const w = fbm(u, v + .5, 8, 3) - .44, band = .05 * Math.cos(la * R * 6) + (Math.abs(la) > 40 ? .035 : 0) + (Math.abs(la) < 8 ? .05 : 0); cld[k] = 255 * smooth(.47, .74, fbm(mod(u + w * .1, 1), v + w * .16 + .17, 16, 5) + band) * (.12 + .88 * smooth(80, 56, Math.abs(la)));
+  } }
+  return { rgb, sea, lit, cld };
+})();
+const ORB = {};
+/* o: lat 카메라 위도, rot 가운데 경도, sun 빛 방향(화면 기준 오른쪽·위·앞), roll 축 기울기(도, 시계 방향), cloud 구름 세기 */
+function drawEarth(c, id, cx, cy, r, o) {
+  const N = Math.round(clamp(r * 2 * c.d, 24, 540)), key = N + '|' + o.lat.toFixed(2) + '|' + (o.roll || 0).toFixed(2); let q = ORB[id];
+  if (!q || q.key !== key) {
+    q = ORB[id] = { key, N, cv: pic(N, N, () => {}), n: new Float32Array(N * N * 3), la: new Float32Array(N * N), lo: new Float32Array(N * N), al: new Float32Array(N * N) }; q.x = q.cv.getContext('2d'); q.im = q.x.createImageData(N, N);
+    const cl = Math.cos(o.lat * R), sl = Math.sin(o.lat * R), cr = Math.cos((o.roll || 0) * R), sr = Math.sin((o.roll || 0) * R), H = N / 2;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; let X = (i + .5 - H) / (H - 1), Y = (H - j - .5) / (H - 1); const d = Math.hypot(X, Y), a = clamp((1 - d) * (H - 1) + .5, 0, 1); q.al[k] = a; if (!a) continue; if (d > 1) { X /= d; Y /= d; } const Z = Math.sqrt(Math.max(0, 1 - X * X - Y * Y)); q.n[k * 3] = X; q.n[k * 3 + 1] = Y; q.n[k * 3 + 2] = Z; const x = X * cr - Y * sr, y = X * sr + Y * cr; q.la[k] = (.5 - Math.asin(clamp(y * cl + Z * sl, -1, 1)) / Math.PI) * TH; q.lo[k] = (Math.atan2(x, Z * cl - y * sl) / 6.28318531 + .5) * TW; }
+  }
+  const m = Math.hypot(...o.sun), sx = o.sun[0] / m, sy = o.sun[1] / m, sz = o.sun[2] / m, D = q.im.data, off = o.rot / 360 * TW, coff = off + (o.drift || 0), W = TW - 1, cloud = o.cloud ?? .8, hz = Math.hypot(sx, sy, sz + 1) || 1;
+  const { rgb, sea, lit, cld } = TEX;
+  for (let k = 0, p = 0; k < q.al.length; k++, p += 4) {
+    const a = q.al[k]; if (!a) { D[p + 3] = 0; continue; }
+    const X = q.n[k * 3], Y = q.n[k * 3 + 1], Z = q.n[k * 3 + 2], u = q.lo[k] + off + 2 * TW - .5, v = clamp(q.la[k] - .5, 0, TH - 1.01), i = Math.floor(u), j = v | 0, f = u - i, g = v - j, i0 = i & W, i1 = (i + 1) & W, A = j * TW + i0, B = j * TW + i1, w0 = (1 - f) * (1 - g), w1 = f * (1 - g), w2 = (1 - f) * g, w3 = f * g;
+    const s = (t, m, b) => t[A * m + b] * w0 + t[B * m + b] * w1 + t[(A + TW) * m + b] * w2 + t[(B + TW) * m + b] * w3;
+    const ci = Math.floor(q.lo[k] + coff + 2 * TW) & W, cj = v | 0, cd = (cld[cj * TW + ci] + cld[cj * TW + ((ci + 1) & W)]) / 510 * cloud;
+    const l = X * sx + Y * sy + Z * sz, day = l < -.1 ? 0 : l > .16 ? 1 : (t => t * t * (3 - 2 * t))((l + .1) / .26), dif = day * (.42 + .72 * Math.max(0, l)), rim = (1 - Z) ** 3, dusk = Math.max(0, 1 - Math.abs(l - .03) / .13) * .3;
+    let r0 = s(rgb, 3, 0), g0 = s(rgb, 3, 1), b0 = s(rgb, 3, 2); const h = Math.max(0, (X * sx + Y * sy + Z * (sz + 1)) / hz), sp = h > .9 ? h ** 60 * .55 * s(sea, 1, 0) * day * (1 - cd) : 0, li = s(lit, 1, 0) * (1 - day) * (1 - cd * .6) * (o.lights ?? 1);
+    r0 = mix(r0, 250, cd); g0 = mix(g0, 251, cd); b0 = mix(b0, 255, cd); const amb = (o.amb || .085) * (1 - day);
+    D[p] = r0 * (dif + amb * .7) + sp + li + 46 * rim * day + dusk * r0 * .7; D[p + 1] = g0 * (dif + amb * .85) + sp + li * .78 + 116 * rim * day + dusk * g0 * .2; D[p + 2] = b0 * (dif + amb * 1.6) + sp * .9 + li * .42 + 215 * rim * day + 14 * rim; D[p + 3] = a * 255;
+  }
+  q.x.putImageData(q.im, 0, 0); const x = c.x, gx = cx + sx * r * .1, gy = cy - sy * r * .1, gg = x.createRadialGradient(gx, gy, r * .93, gx, gy, r * 1.17); gg.addColorStop(0, 'rgba(110,180,255,.5)'); gg.addColorStop(.35, 'rgba(90,150,255,.18)'); gg.addColorStop(1, 'rgba(80,130,255,0)'); if (o.halo !== 0) { x.fillStyle = gg; x.beginPath(); x.arc(gx, gy, r * 1.17, 0, 7); x.fill(); }
+  x.imageSmoothingQuality = 'high'; x.drawImage(q.cv, cx - r, cy - r, r * 2, r * 2);
+}
+/* 위도·경도가 화면 어디에 있는지: [x, y, 앞뒤] */
+function onEarth(la, lo, cx, cy, r, o) { const a = la * R, b = (lo - o.rot) * R, cl = Math.cos(o.lat * R), sl = Math.sin(o.lat * R), x = Math.cos(a) * Math.sin(b), y0 = Math.sin(a), z0 = Math.cos(a) * Math.cos(b), y = y0 * cl - z0 * sl, z = y0 * sl + z0 * cl, cr = Math.cos((o.roll || 0) * R), sr = Math.sin((o.roll || 0) * R); return [cx + (x * cr + y * sr) * r, cy - (y * cr - x * sr) * r, z]; }
+
+/* ---------- 2차시: 북극 위에서 본 자전(서→동)과 관측자의 하늘(동→서) ---------- */
+const GROUPS = ['.cap b', '.cap span', '#chips .opt', '#play', '.sec'], MARK = [6, 12, 18, 24];
+let t = 9, phase = '', turned = 0, full = false;
+const near = () => Math.round((mod(t, 24) - 6) / 6 + 4) % 4;   // 0 아침 1 한낮 2 저녁 3 한밤
+function render() {
+  put('capE', fill(T.turn, { a: T.dirs[6], b: T.dirs[2] })); put('capS', fill(T.seem, { a: T.dirs[2], b: T.dirs[6] }));
+  $('ticks').innerHTML = [6, 9, 12, 15, 18, 21, 24, 27, 30].map(h => '<span style="left:' + (h - 6) / 24 * 100 + '%">' + (h % 24) + '</span>').join('');
+  $('chips').innerHTML = T.times.map((s, i) => '<button type="button" class="opt" data-n="' + i + '"><svg class="ico" aria-hidden="true"><use href="#ico-' + (i === 3 ? 'moon4' : 'sun4') + '"></use></svg> ' + s + '</button>').join(''); live();
+}
+function live() { put('clock', hhmm(t)); $('time').value = t; $('time').setAttribute('aria-valuetext', hhmm(t)); const n = Math.abs(mod(t - MARK[near()] + 12, 24) - 12) < .8 ? near() : -1; document.querySelectorAll('#chips .opt').forEach((b, i) => b.setAttribute('aria-pressed', i === n)); }
+const part = () => { const h = mod(t, 24); return h < 5.5 || h >= 19 ? 3 : h < 9.5 ? 0 : h < 15.5 ? 1 : 2; };
+function talk() { const n = full ? 'done' : part(); if (n === phase) return; phase = n; say(() => n === 'done' ? T.done : T.m[n], n === 'done' ? 'good' : '', n === 'done' ? 'sparkle' : 'bulb'); }
+function moveTo(n) { turned += n - t; t = 6 + mod(n - 6, 24); if (turned >= 24 && !full) { full = true; } live(); talk(); dirty = true; }
+function step(dt) { moveTo(t + dt * 1.6); }
+let geo = null;
+function draw(now) {
+  let c = cv('space'); if (c) {
+    const x = c.x, s = space(c, 'a', 5); twinkle(c, s, now); const top = rem * 3.4, r = Math.min(c.w * .27, (c.h - top) * .29), cx = c.w / 2, cy = Math.min(c.h - r * 1.42 - rem * .3, top + (c.h - top) * .68), a = 90 + (t - 12) * 15, o = { lat: 90, rot: 127 - 90 - a, sun: [0, 1, .02], drift: -t * .6, cloud: .55 }; geo = { cx, cy, r };
+    /* 햇빛 */
+    const sr = r * .4, sy = top + sr * .75; drawSun(c, cx, sy, sr, now);
+    x.save(); x.globalCompositeOperation = 'lighter'; const lg = x.createLinearGradient(0, sy, 0, cy); lg.addColorStop(0, 'rgba(255,214,130,.3)'); lg.addColorStop(1, 'rgba(255,214,130,.03)'); x.fillStyle = lg; x.beginPath(); x.moveTo(cx - sr * .8, sy + sr * .5); x.lineTo(cx + sr * .8, sy + sr * .5); x.lineTo(cx + r * 1.02, cy); x.lineTo(cx - r * 1.02, cy); x.fill(); x.restore();
+    for (const q of [-.75, 0, .75]) { const y0 = sy + sr * 1.15, y1 = cy - Math.sqrt(1 - q * q) * r - r * .16; if (y1 - y0 > 12) arrow(x, [[cx + q * r, y0], [cx + q * r, y1]], 'rgba(255,224,150,.75)', Math.max(1.4, r * .018)); }
+    /* 밤 그림자와 자전 방향 */
+    drawEarth(c, 'e', cx, cy, r, o); x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 1; for (const la of [0, 30, 60]) { if (!la) continue; x.beginPath(); x.arc(cx, cy, r * Math.cos(la * R), 0, 7); x.stroke(); }
+    for (const b of [200, 320]) arrow(x, arc(cx, cy, r * 1.27, r * 1.27, b, b + 55), cvd ? '#56B4E9' : '#a5b4fc', Math.max(3, r * .05), 2.4);
+    dab(x, GLOW.w, cx, cy, r * .09, .9); x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, r * .025, 0, 7); x.fill();
+    /* 관측자: 서 있는 방향이 바깥, 지평선은 접선 */
+    const q = r * Math.cos(LAT), ux = Math.cos(a * R), uy = -Math.sin(a * R), px = cx + ux * q, py = cy + uy * q, ex = -Math.sin(a * R), ey = -Math.cos(a * R), L = r * .5, day = Math.sin(a * R) > 0;
+    if (day) { x.setLineDash([5, 5]); x.strokeStyle = 'rgba(255,220,120,.9)'; x.lineWidth = 2; x.beginPath(); x.moveTo(px, py); x.lineTo(px, Math.max(sy + sr, 0)); x.stroke(); x.setLineDash([]); }
+    arrow(x, [[px - ex * L, py - ey * L], [px + ex * L, py + ey * L]], 'rgba(255,255,255,.95)', Math.max(2, r * .022), 3.4);
+    x.save(); x.translate(px, py); x.rotate(Math.atan2(uy, ux) + Math.PI / 2); const z = r * .2; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 5; x.fillStyle = cvd ? '#E69F00' : '#fb7185'; x.beginPath(); x.moveTo(-z * .3, 0); x.quadraticCurveTo(-z * .42, -z * .85, 0, -z * .9); x.quadraticCurveTo(z * .42, -z * .85, z * .3, 0); x.fill(); x.fillStyle = '#ffe2c9'; x.beginPath(); x.arc(0, -z * 1.12, z * .33, 0, 7); x.fill(); x.fillStyle = '#4a2f1c'; x.beginPath(); x.arc(0, -z * 1.2, z * .33, Math.PI, 0); x.fill(); x.restore();
+    tag(c, T.dirs[2], px + ex * (L + rem * 1.3), py + ey * (L + rem * 1.2), { size: 1, bg: '#312e81', line: '#a5b4fc', max: c.w * .3 }); tag(c, T.dirs[6], px - ex * (L + rem), py - ey * (L + rem), { size: 1, bg: '#312e81', line: '#a5b4fc', max: c.w * .3 });
+    tag(c, T.me, px + ux * r * .52, py + uy * r * .5, { size: .85, color: '#ffd9df' }); if (c.w > rem * 20) tag(c, T.sun, cx + sr * 1.5, top + rem * .2, { size: .9 });
+  }
+  c = cv('sky'); if (c) {
+    const g = clamp(c.h * .2, rem * 2.8, rem * 6), hy = c.h - g, k = Math.min(c.w / 4.35, (hy - rem * 3.2) / 1.34), o = { lst: mod(t - 12, 24), sun: [0, 0], az: 180, k, hy, cons: ['ori', 'leo', 'gem', 'cma', 'vir', 'boo'], lines: ['leo', 'ori', 'vir', 'boo'] };
+    o.over = (P, S, dark, day) => { const x = c.x, p = []; for (let h = 8; h <= 16; h += .4) p.push(P(spin(h - 12)(uv(0, 12)))); arrow(x, p, day > .5 ? 'rgba(255,255,255,.75)' : 'rgba(253,230,138,.6)', Math.max(2.5, k * .016), 2.8); };
+    const s = drawSky(c, o, now); ground(c, o, [2, 4, 6]); if (s.sp && s.sa > -1) tag(c, (cvd ? '▲ ' : '') + T.sun, s.sp[0], s.sp[1] + (s.sa < 24 ? -1 : 1) * (k * .13 + rem * .4), { size: .9 });
+  }
+}
+drag('space', (p, w) => { if (!geo) return; if (playing) setPlay(false); gliding++; const A = Math.atan2(geo.cy - w[1], w[0] - geo.cx), B = Math.atan2(geo.cy - p[1], p[0] - geo.cx); let d = (B - A) / R; d = mod(d + 180, 360) - 180; moveTo(t + d / 15); });
+$('time').addEventListener('input', e => { if (playing) setPlay(false); gliding++; const v = +e.target.value; turned += v - t; t = v; if (turned >= 24) full = true; live(); talk(); dirty = true; });
+$('play').addEventListener('click', () => { full = false; turned = 0; setPlay(!playing); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; setPlay(false); full = false; const to = t + mod(MARK[b.dataset.n] - t, 24); glide(t, to, 1500, v => { t = 6 + mod(v - 6, 24); live(); talk(); }); });
+$('reset').addEventListener('click', () => { setPlay(false); t = 9; turned = 0; full = false; phase = ''; live(); say(() => T.first); });
+last = [() => T.first, '', 'bulb'];
+
+boot();
+</script>
+</body>
+</html>

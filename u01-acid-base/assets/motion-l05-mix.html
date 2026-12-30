@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산성과 염기성 섞기 실험 [6과09-03]</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  :root[lang=zh] body, :root[lang=ja] body { word-break: normal; }
+  :root[lang=ja] body { word-break: auto-phrase; }
+  :root[lang=ja] :is(th, dt, button, b) { word-break: keep-all; }   /* 낱말 안의 끊을 자리는 폭 없는 공백으로 표시 */
+  /* 태국어·크메르어: 전용 글꼴, 위아래 부호가 잘리지 않는 줄간격 */
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) body, html:lang(km) body { word-break: normal; }
+  html:lang(th) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.45; }
+  html:lang(km) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.6; }
+  /* 색약 모드에서만 보이는 기호 */
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  :root {
+    --p: #7C5DFA; --p-soft: #ECE6FF; --p-deep: #4C2DB8; --paper: #FAFAF9;
+    --ink: #1e2433; --sub: #475066; --line: #dcd8eb; --acid: #C2334A; --base: #2B62B4; --neu: #6B3FB5; --ico-fill: #d8ccff;
+    --disp: var(--font);
+  }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  .cvd-mode { --acid: #b84a00; --base: #005587; --neu: #8f2d63; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* 화면 비율별 최소 설계 크기(rem)를 항상 담는다, 스크롤 없음 */
+  html { font-size: min(calc(100vw / 43), calc(100vh / 39), 22px); }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  button:focus-visible { outline: .18rem solid var(--p-deep); outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .view > *, .side > * { min-width: 0; min-height: 0; }
+  .tabs { grid-area: tabs; display: grid; grid-auto-rows: minmax(0, 1fr); gap: .4rem; }
+  .tabs button { background: #fff; border: .1rem solid var(--line); border-radius: .65rem; font-size: .98rem; font-weight: 700; line-height: 1.1; padding: 0 .25rem; transition: background .2s, color .2s; min-width: 0; }
+  .tabs button:hover { border-color: var(--p); }
+  .tabs button[aria-pressed=true] { background: var(--p); border-color: var(--p); color: #fff; }
+  .busy button { opacity: .5; } .busy .tabs button[aria-pressed=true] { opacity: 1; }
+  .view { position: relative; border: .1rem solid var(--line); border-radius: .9rem; overflow: hidden; background: linear-gradient(#fff, #F6F2FF); }
+  .view svg.scene { width: 100%; height: 100%; display: block; }
+  .main { background: var(--p); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.1rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); transition: background .2s; min-width: 0; min-height: 0; }
+  .main .ico { width: 1.8rem; height: 1.8rem; } .main:hover:enabled { background: var(--p-deep); }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .95rem; line-height: 1.15; font-weight: 700; padding: 0 .4rem; min-width: 0; min-height: 0; }
+  .sec:hover:enabled { background: #ddd3ff; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: 1rem; line-height: 1.2; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; }
+  .msg.good { background: #DDF5E6; color: #11623a; --ico-fill: #b5e6c8; }
+  .log { grid-area: log; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; background: #fff; }
+  .t-acid { color: var(--acid); } .t-base { color: var(--base); } .t-neutral { color: var(--neu); }
+  .bub { animation: rise 1.9s linear infinite; }
+  @keyframes rise { from { transform: translateY(0); opacity: 0; } 15%, 85% { opacity: 1; } to { transform: translateY(-88px); opacity: 0; } }
+  @keyframes pop { from { transform: scale(.6); } }
+
+  .lab { grid-template: "view side" minmax(0, 1fr) "gauge gauge" 11.6rem "msg msg" 3.2rem / minmax(0, 1fr) 18rem; }
+  .view { grid-area: view; }
+  .view .cap { position: absolute; left: .7rem; right: .7rem; font-size: .95rem; line-height: 1.25; font-weight: 700; z-index: 1; width: 11rem; }
+  .cap.a { bottom: 2.6rem; right: auto; } .cap.b { top: .7rem; left: auto; text-align: right; }
+  .cap small { display: block; font-weight: 600; color: var(--neu); font-size: .9em; }
+  .side { grid-area: side; display: grid; grid-template: minmax(0, 1fr) 3.4rem 2.6rem / repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .stat { grid-column: 1 / -1; background: #fff; border: .1rem solid var(--line); border-radius: .9rem; display: grid; grid-template-rows: auto auto auto; align-content: center; justify-items: center; text-align: center; padding: .3rem .6rem; overflow: hidden; }
+  .stat small { font-size: .95rem; font-weight: 600; color: var(--sub); max-width: 100%; } .stat strong { font: 800 3.2rem/1.1 Outfit, var(--disp); color: var(--p-deep); } .stat strong em { font-size: 1.2rem; font-style: normal; color: #7a7396; }
+  .stat b { font-family: var(--disp); font-size: 1.25rem; font-weight: 800; line-height: 1.25; max-width: 100%; }
+  #reset { grid-column: 1 / -1; }
+  .gauge { grid-area: gauge; background: #fff; border: .1rem solid var(--line); border-radius: .9rem; padding: .5rem .9rem .6rem; display: grid; grid-template-rows: 1.6rem 1.7rem minmax(0, 1fr); gap: .35rem; }
+  .ends { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-weight: 800; font-size: .95rem; line-height: 1.6rem; } .ends b:nth-child(2) { text-align: center; } .ends b:nth-child(3) { text-align: right; }
+  .track { position: relative; border-radius: 1rem; } .track i { position: absolute; top: -.25rem; bottom: -.25rem; width: 1rem; margin-left: -.5rem; border-radius: .5rem; background: #fff; border: .24rem solid var(--ink); }
+  .stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; min-height: 0; }
+  .st { min-width: 0; min-height: 0; border: .1rem dashed #cdc6e4; border-radius: .6rem; display: grid; grid-template-rows: .7rem minmax(0, 1fr) minmax(0, 1fr); text-align: center; overflow: hidden; color: #6b7185; }
+  .st i { background: #f0edf8; } .st b, .st span.pn { font-size: .88rem; line-height: 1.1; padding: 0 .15rem; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; } .st b { font-weight: 800; } .st span.pn { font-size: .82rem; font-weight: 600; }
+  .st.on { border-style: solid; color: var(--ink); } .st.now { border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); background: #F5F2FF; }
+  .st span.pn .cvd { margin-right: .25em; }
+  @media (min-aspect-ratio: 3/2) {
+    html { font-size: min(calc(100vw / 60), calc(100vh / 35), 22px); }
+    .lab { grid-template-columns: minmax(0, 1fr) 22rem; }
+  }
+  @media (max-aspect-ratio: 4/5) {
+    html { font-size: min(calc(100vw / 34), calc(100vh / 54), 22px); }
+    .lab { grid-template: "view" minmax(0, 1fr) "side" 9.4rem "gauge" 13.6rem "msg" 5rem / minmax(0, 1fr); }
+    .side { grid-template: 1fr 1fr / 1.2fr 1fr 1fr; } .stat { grid-column: 1; grid-row: 1 / 3; } .stat strong { font-size: 2.6rem; } #reset { grid-column: 2 / 4; }
+    .view .cap { width: 8.5rem; } .st span.pn { flex-direction: column; } .st span.pn .cvd { margin: 0; }
+  }
+
+  /* 실험실 공간: 벽 타일 + 창가 조명 + 원목 실험대 */
+  .view { --hz: 46%; background: #DCD4EC; }
+  .view::before, .view::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; }
+  .view::before { top: 0; bottom: var(--hz); background:
+    linear-gradient(112deg, transparent 18%, rgba(255,255,255,.38) 18.4% 30%, transparent 30.4% 33%, rgba(255,255,255,.3) 33.4% 45%, transparent 45.4%),
+    radial-gradient(90% 120% at 26% 0, rgba(255,253,245,.85), transparent 70%), linear-gradient(transparent 62%, rgba(74,52,120,.2)),
+    linear-gradient(90deg, rgba(255,255,255,.62) .09rem, rgba(108,88,150,.13) .09rem .16rem, transparent .16rem) 0 0 / 5.2rem 100%,
+    linear-gradient(rgba(255,255,255,.62) .09rem, rgba(108,88,150,.13) .09rem .16rem, transparent .16rem) 0 0 / 100% 3.4rem, linear-gradient(#E9E3F5, #D3C9E7); }
+  .view::after { bottom: 0; height: var(--hz); border-top: .12rem solid #FBEBCF; box-shadow: 0 -.35rem .7rem rgba(70,44,90,.2); background:
+    radial-gradient(70% 90% at 32% 18%, rgba(255,250,235,.62), transparent 70%), linear-gradient(rgba(122,74,30,.24), transparent 22% 58%, rgba(112,64,24,.3)), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22700%22%20height%3D%22300%22%3E%3Cfilter%20id%3D%22a%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.005%20.095%22%20numOctaves%3D%224%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.55%200%200%200%200%20.34%200%200%200%200%20.16%201.9%200%200%200%20-.74%22%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%22b%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.02%20.6%22%20numOctaves%3D%222%22%20seed%3D%224%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.4%200%200%200%200%20.24%200%200%200%200%20.1%20.9%200%200%200%20-.42%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20fill%3D%22%23EBCFA3%22%2F%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20filter%3D%22url(%23a)%22%2F%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20filter%3D%22url(%23b)%22%2F%3E%3C%2Fsvg%3E") 0 0 / 46rem 20rem; }
+  .view > * { position: relative; z-index: 1; }
+  .gm { font: 600 9.5px Outfit, sans-serif; fill: #3f5c78; paint-order: stroke; stroke: rgba(255,255,255,.6); stroke-width: 2px; }
+  .view .cap { position: absolute; width: auto; max-width: 11.6rem; background: rgba(255,255,255,.86); border-radius: .6rem; padding: .25rem .55rem; box-shadow: 0 .1rem .35rem rgba(60,40,90,.18); } .cap.a { bottom: .7rem; }
+  @media (max-aspect-ratio: 4/5) { .view .cap { max-width: 9rem; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="k-sh" ><stop offset="0" stop-color="#3a2412" stop-opacity="0.55"/><stop offset="0.55" stop-color="#3a2412" stop-opacity="0.28"/><stop offset="1" stop-color="#3a2412" stop-opacity="0"/></radialGradient><linearGradient id="k-glass"><stop offset="0" stop-color="#8fb0cc" stop-opacity="0.55"/><stop offset="0.05" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.14" stop-color="#e6f1fa" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.86" stop-color="#d8e8f5" stop-opacity="0.2"/><stop offset="0.95" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#84a5c2" stop-opacity="0.55"/></linearGradient><linearGradient id="k-lx"><stop offset="0" stop-color="#160a40" stop-opacity="0.34"/><stop offset="0.07" stop-color="#160a40" stop-opacity="0.08"/><stop offset="0.15" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.04"/><stop offset="0.7" stop-color="#160a40" stop-opacity="0"/><stop offset="0.9" stop-color="#fff" stop-opacity="0.2"/><stop offset="1" stop-color="#160a40" stop-opacity="0.3"/></linearGradient><linearGradient id="k-ly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.6" stop-color="#160a40" stop-opacity="0.02"/><stop offset="1" stop-color="#160a40" stop-opacity="0.34"/></linearGradient><radialGradient id="k-ca" ><stop offset="0" stop-color="#fff" stop-opacity="0.62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="k-top"><stop offset="0" stop-color="#fff" stop-opacity="0.15"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.6" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#160a40" stop-opacity="0.16"/></linearGradient><linearGradient id="k-spec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.62"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient><linearGradient id="k-rub"><stop offset="0" stop-color="#3f239f" stop-opacity="1"/><stop offset="0.22" stop-color="#7C5DFA" stop-opacity="1"/><stop offset="0.4" stop-color="#c9bbff" stop-opacity="1"/><stop offset="0.56" stop-color="#7C5DFA" stop-opacity="1"/><stop offset="1" stop-color="#351c8c" stop-opacity="1"/></linearGradient><linearGradient id="k-col"><stop offset="0" stop-color="#2b1575" stop-opacity="1"/><stop offset="0.35" stop-color="#8b72ea" stop-opacity="1"/><stop offset="1" stop-color="#2b1575" stop-opacity="1"/></linearGradient><linearGradient id="k-tube"><stop offset="0" stop-color="#7c98b3" stop-opacity="0.75"/><stop offset="0.2" stop-color="#fff" stop-opacity="0.85"/><stop offset="0.45" stop-color="#eaf3fa" stop-opacity="0.3"/><stop offset="0.8" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#7c98b3" stop-opacity="0.75"/></linearGradient><linearGradient id="k-steel"><stop offset="0" stop-color="#77859a" stop-opacity="1"/><stop offset="0.3" stop-color="#f7fafd" stop-opacity="1"/><stop offset="0.55" stop-color="#b4c0cf" stop-opacity="1"/><stop offset="0.8" stop-color="#eef3f8" stop-opacity="1"/><stop offset="1" stop-color="#66748a" stop-opacity="1"/></linearGradient><radialGradient id="k-bub" fx=".36" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.8" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#4f7396" stop-opacity="0.9"/></radialGradient><linearGradient id="k-pap"><stop offset="0" stop-color="#000" stop-opacity="0.16"/><stop offset="0.18" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/></linearGradient><radialGradient id="k-she" cx=".36" cy=".34" r=".78"><stop offset="0" stop-color="#FFEBD3" stop-opacity="1"/><stop offset="0.45" stop-color="#F0C598" stop-opacity="1"/><stop offset="0.85" stop-color="#C98D5B" stop-opacity="1"/><stop offset="1" stop-color="#A66B3C" stop-opacity="1"/></radialGradient><linearGradient id="k-shi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9BD9C" stop-opacity="1"/><stop offset="0.45" stop-color="#FFF6E8" stop-opacity="1"/><stop offset="1" stop-color="#EAD5B9" stop-opacity="1"/></linearGradient><radialGradient id="k-egw" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.55" stop-color="#F6F8FB" stop-opacity="1"/><stop offset="0.85" stop-color="#DDE4EE" stop-opacity="1"/><stop offset="1" stop-color="#B9C4D4" stop-opacity="1"/></radialGradient><radialGradient id="k-egh" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#C7D0DE" stop-opacity="1"/><stop offset="0.6" stop-color="#E6EBF2" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></radialGradient><linearGradient id="k-t1"><stop offset="0" stop-color="#FFFEF8" stop-opacity="1"/><stop offset="1" stop-color="#F6EED6" stop-opacity="1"/></linearGradient><linearGradient id="k-t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF4DF" stop-opacity="1"/><stop offset="1" stop-color="#E9DCB8" stop-opacity="1"/></linearGradient><linearGradient id="k-t3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3D4AB" stop-opacity="1"/><stop offset="1" stop-color="#C9B684" stop-opacity="1"/></linearGradient><filter id="k-b1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="k-b4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter><filter id="k-b8" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter></defs></svg>
+<main class="lab" id="lab">
+  <section class="view">
+    <p class="cap b t-base"><span class="cvd">● </span><span data-i="baseSol"></span></p>
+    <p class="cap a t-acid"><span class="cvd">▲ </span><span data-i="acidSol"></span><small>+ <span data-i="ind"></span></small></p>
+    <svg class="scene" viewBox="60 -50 300 344" role="img" data-aria="viewA">
+      <defs><clipPath id="in"><path d="M138 97V250C138 268 170 275 210 275S282 268 282 250V97Z"/></clipPath></defs><ellipse cx="224" cy="279" rx="112" ry="15" fill="url(#k-sh)" opacity="1"/><ellipse cx="262" cy="284" rx="66" ry="7" fill="url(#k-ca)" opacity=".5"/><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95Z" fill="#f4f9fd" opacity=".3"/><ellipse cx="210" cy="95" rx="77.500" ry="10" fill="#fff" fill-opacity=".3" stroke="#7c98b3" stroke-width="1.3"/><ellipse cx="210" cy="95.800" rx="73.500" ry="7.600" fill="none" stroke="#fff" stroke-width="1.2" opacity=".9"/>
+      <g clip-path="url(#in)"><rect id="liq" class="lv" x="130" width="160" height="200" opacity=".88"/><g id="blob" opacity="0" filter="url(#k-b8)" fill="#fff"><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/></g><rect class="lv" x="130" width="160" height="150" fill="url(#k-ly)"/><rect class="lv" x="138" width="144" height="190" fill="url(#k-lx)"/><ellipse cx="226" cy="266" rx="50" ry="11" fill="url(#k-ca)" opacity=".6"/></g>
+      <g><ellipse id="top" class="lt" cx="210" rx="72" ry="8.500" opacity=".72"/><ellipse class="lt" cx="210" rx="72" ry="8.500" fill="url(#k-top)"/><ellipse class="lt" cx="210" rx="71.400" ry="8" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/><ellipse class="lt" cx="210" rx="72.300" ry="8.900" fill="none" stroke="#38507a" stroke-width="0.7" opacity=".5"/></g><g id="rip" fill="none" stroke="#fff" stroke-width="1.8"><ellipse cx="210" opacity="0"/><ellipse cx="210" opacity="0"/><ellipse cx="210" opacity="0"/></g>
+      <g id="drop" opacity="0"><path d="M0 -10C5 -3 6.200 0 6.200 4A6.200 6.200 0 0 1 -6.200 4C-6.200 0 -5 -3 0 -10Z" fill="#dcebf5" stroke="#5d7f9b" stroke-width=".7"/><ellipse cx="-2.200" cy="2.500" rx="1.500" ry="2.700" fill="#fff" opacity=".9"/><path d="M1 8.500Q4.500 7 4.600 3.500" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7"/></g><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95Z" fill="url(#k-glass)" opacity=".8"/><path d="M138 252C139 269 171 275 210 275S281 269 282 252C284 272 252 279.500 210 279.500S136 272 138 252Z" fill="#fff" opacity=".55"/>
+  <path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95" fill="none" stroke="#fff" stroke-width="3.4" opacity=".75"/><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95" fill="none" stroke="#7c98b3" stroke-width="1.4"/><path d="M132 95A78 10 0 0 0 288 95" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/><path d="M132 95A78 10 0 0 0 288 95" fill="none" stroke="#7c98b3" stroke-width="1.1"/>
+  <path d="M136 89.500Q123 86 119 91.500Q125 99 135 102.500" fill="#fff" fill-opacity=".6" stroke="#7c98b3" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M147 112C145 150 145 214 150 252L159 256C155 214 155 150 157 113Z" fill="url(#k-spec)"/><path d="M163 114C161 150 161 200 164 236" fill="none" stroke="#fff" stroke-width="1.6" opacity=".55"/><path d="M276 118V238" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><g stroke="#58748f" stroke-width="1.300" opacity=".85" stroke-linecap="round"><path d="M256 152H274M264 173H274M256 194H274M264 215H274M256 236H274"/></g><g class="gm" text-anchor="end"><text x="252" y="155.500">150 mL</text><text x="252" y="197.500">100</text><text x="252" y="239.500">50</text></g><g class="cvd"><g id="badge" transform="translate(210 222)" opacity="0"><circle r="21" fill="#fff" stroke="#1e2433" stroke-width="2.5"/><path id="badgeP" fill="#1e2433"/></g></g><g id="dropper" transform="translate(210 30)"><path class="ink" d="M-5.600 -58H5.600V-24L1.600 -2H-1.600L-5.600 -24Z" fill="#dcebf5"/><path d="M-8 -78H8V-25L2.700 -4V0H-2.700V-4L-8 -25Z" fill="url(#k-tube)" stroke="#7c98b3" stroke-width="1.200" stroke-linejoin="round"/><path d="M-4.600 -72V-27" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".9"/><path d="M-8 -44H-3M-8 -36H-4.500M-8 -52H-4.500" stroke="#58748f" stroke-width=".9"/>
+  <g class="bulb"><path d="M-9 -80C-10 -88 -13 -95 -13 -106C-13 -117 -8 -124 0 -124S13 -117 13 -106C13 -95 10 -88 9 -80Z" fill="url(#k-rub)"/><path d="M-7 -112C-6 -118 -3 -120 0 -120" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".7"/></g><rect x="-11.500" y="-84" width="23" height="9" rx="3" fill="url(#k-col)"/></g>
+    </svg>
+  </section>
+  <section class="side">
+    <div class="stat"><small data-i="count"></small><strong><span id="num">0</span><em> / 20</em></strong><b id="prop"></b></div>
+    <button type="button" class="main" data-n="1"><svg class="ico" aria-hidden="true"><use href="#ico-droplet"></use></svg><span data-i="add1"></span></button>
+    <button type="button" class="main" data-n="3"><svg class="ico" aria-hidden="true"><use href="#ico-droplet"></use></svg><span data-i="add3"></span></button>
+    <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button>
+  </section>
+  <section class="gauge" data-aria="gaugeA">
+    <div class="ends" id="ends"></div>
+    <div class="track" id="track"><i id="pin"></i></div>
+    <div class="stages" id="stages"></div>
+  </section>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { acid: '▲', neutral: '◆', base: '●', none: '—' };
+const sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+
+/* ---------- 11개 언어 ---------- */
+const I18N = {
+  ko: {
+    acid: "산성",
+    neutral: "중성",
+    base: "염기성",
+    acidSol: "산성 용액",
+    baseSol: "염기성 용액",
+    ind: "붉은 양배추 지시약",
+    reset: "초기화",
+    title: "산성과 염기성 섞기 실험",
+    viewA: "지시약이 든 산성 용액 비커와 스포이트",
+    gaugeA: "용액의 성질 막대",
+    count: "넣은 방울",
+    add1: "+1방울",
+    add3: "+3방울",
+    props: ["산성","약한 산성","중성에 가까움","약한 염기성","염기성"],
+    colors: ["붉은색","자주색","보라색","청록색","노란 연두색"],
+    msgs: ["산성 용액이라 붉은색이에요. 염기성 용액을 한 방울씩 넣어 보세요!","산성과 염기성을 섞으면 두 성질이 서로 약해져요! 산성이 약해지는 중이에요.","보라색이 됐어요! 산성과 염기성의 성질이 서로 약해져 중성에 가까워요.","염기성 용액을 더 넣었더니 이제 약한 염기성이 나타나요.","염기성 용액이 많아져서 염기성 용액이 되었어요!"],
+    full: "다 넣었어요! 초기화를 눌러 다시 해 보세요."
+  },
+  'ko-easy': {
+    acid: "산성",
+    neutral: "중성",
+    base: "염기성",
+    acidSol: "산성 용액",
+    baseSol: "염기성 용액",
+    ind: "붉은 양배추 지시약",
+    reset: "처음부터",
+    title: "산성과 염기성 섞어 보기",
+    viewA: "지시약이 든 산성 용액 비커와 스포이트",
+    gaugeA: "용액의 성질을 보여 주는 막대",
+    count: "넣은 방울",
+    add1: "+1방울",
+    add3: "+3방울",
+    props: ["산성","약한 산성","중성에 가까움","약한 염기성","염기성"],
+    colors: ["붉은색","자주색","보라색","청록색","노란 연두색"],
+    msgs: ["산성 용액이라서 붉은색이에요. 염기성 용액을 한 방울씩 넣어 보세요!","산성과 염기성을 섞으면 두 성질이 서로 약해져요! 지금 산성이 약해지고 있어요.","보라색이 됐어요! 산성과 염기성이 서로 약해져서 중성에 가까워요.","염기성 용액을 더 넣었어요. 이제 약한 염기성이에요.","염기성 용액을 많이 넣어서 염기성이 되었어요!"],
+    full: "다 넣었어요! ‘처음부터’를 눌러 다시 해 보세요."
+  },
+  en: {
+    acid: "Acidic",
+    neutral: "Neutral",
+    base: "Basic",
+    acidSol: "Acidic solution",
+    baseSol: "Basic solution",
+    ind: "Red cabbage indicator",
+    reset: "Reset",
+    title: "Mixing Acid and Base",
+    viewA: "Beaker of acidic solution with indicator, and a dropper",
+    gaugeA: "Acid-base gauge",
+    count: "Drops added",
+    add1: "+1 drop",
+    add3: "+3 drops",
+    props: ["Acidic","Weakly acidic","Near neutral","Weakly basic","Basic"],
+    colors: ["Red","Magenta","Purple","Blue-green","Yellow-green"],
+    msgs: ["It is red because it is acidic. Add the basic solution drop by drop!","Mixing acid and base weakens both! The acid is getting weaker.","It turned purple! Acid and base weakened each other, so it is near neutral.","With more basic solution, it is now weakly basic.","There is a lot of basic solution now, so the mixture is basic!"],
+    full: "All drops used! Press Reset to try again."
+  },
+  zh: {
+    acid: "酸性",
+    neutral: "中性",
+    base: "碱性",
+    acidSol: "酸性溶液",
+    baseSol: "碱性溶液",
+    ind: "紫甘蓝指示剂",
+    reset: "重置",
+    title: "酸性和碱性混合实验",
+    viewA: "加入指示剂的酸性溶液烧杯和滴管",
+    gaugeA: "溶液性质指示条",
+    count: "已加滴数",
+    add1: "+1滴",
+    add3: "+3滴",
+    props: ["酸性","弱酸性","接近中性","弱碱性","碱性"],
+    colors: ["红色","紫红色","紫色","蓝绿色","黄绿色"],
+    msgs: ["溶液是酸性的，所以呈红色。一滴一滴加入碱性溶液吧！","酸性和碱性混合后，两种性质会互相减弱！酸性正在变弱。","变成紫色了！酸性和碱性互相减弱，接近中性。","继续加入碱性溶液，现在显出弱碱性。","碱性溶液加多了，混合液变成碱性了！"],
+    full: "全部加完了！按“重置”再试一次。"
+  },
+  vi: {
+    acid: "Axit",
+    neutral: "Trung tính",
+    base: "Bazơ",
+    acidSol: "Dung dịch axit",
+    baseSol: "Dung dịch bazơ",
+    ind: "Chất chỉ thị bắp cải tím",
+    reset: "Làm lại",
+    title: "Trộn axit và bazơ",
+    viewA: "Cốc dung dịch axit có chất chỉ thị và ống nhỏ giọt",
+    gaugeA: "Thanh đo tính chất dung dịch",
+    count: "Số giọt đã nhỏ",
+    add1: "+1 giọt",
+    add3: "+3 giọt",
+    props: ["Axit","Axit yếu","Gần trung tính","Bazơ yếu","Bazơ"],
+    colors: ["Đỏ","Đỏ tím","Tím","Xanh ngọc","Xanh vàng"],
+    msgs: ["Dung dịch có tính axit nên màu đỏ. Hãy nhỏ từng giọt dung dịch bazơ!","Trộn axit với bazơ thì cả hai tính chất cùng yếu đi! Tính axit đang yếu dần.","Đã thành màu tím! Hai tính chất làm yếu lẫn nhau nên gần trung tính.","Thêm dung dịch bazơ nữa, giờ dung dịch có tính bazơ yếu.","Đã có nhiều dung dịch bazơ nên hỗn hợp có tính bazơ!"],
+    full: "Đã nhỏ hết! Bấm \"Làm lại\" để thử lại."
+  },
+  ja: {
+    acid: "酸性",
+    neutral: "中性",
+    base: "アルカリ性",
+    acidSol: "酸性の水溶液",
+    baseSol: "アルカリ性の水溶液",
+    ind: "紫キャベツの​指示薬",
+    reset: "リセット",
+    title: "酸性とアルカリ性を混ぜる実験",
+    viewA: "指示薬入りの酸性の水溶液とスポイト",
+    gaugeA: "水溶液の性質メーター",
+    count: "入れた滴の数",
+    add1: "+1滴",
+    add3: "+3滴",
+    props: ["酸性","弱い酸性","中性に近い","弱い​アルカリ性","アルカリ性"],
+    colors: ["赤色","赤紫色","紫色","青緑色","黄緑色"],
+    msgs: ["酸性なので赤色です。アルカリ性の水溶液を1滴ずつ入れましょう！","酸性とアルカリ性を混ぜると、たがいの性質が弱まります！酸性が弱くなっています。","紫色になりました！たがいの性質が弱まり、中性に近づきました。","さらに入れると、弱いアルカリ性になりました。","アルカリ性の水溶液が多くなり、アルカリ性になりました！"],
+    full: "すべて入れました！リセットしてもう一度やってみましょう。"
+  },
+  ru: {
+    acid: "Кислый",
+    neutral: "Нейтральный",
+    base: "Щелочной",
+    acidSol: "Кислый раствор",
+    baseSol: "Щелочной раствор",
+    ind: "Индикатор из краснокочанной капусты",
+    reset: "Сброс",
+    title: "Смешиваем кислоту и щёлочь",
+    viewA: "Стакан с кислым раствором и пипетка",
+    gaugeA: "Шкала свойств раствора",
+    count: "Капель добавлено",
+    add1: "+1 капля",
+    add3: "+3 капли",
+    props: ["Кислый","Слабокислый","Почти нейтральный","Слабощелочной","Щелочной"],
+    colors: ["Красный","Пурпурный","Фиолетовый","Сине-зелёный","Жёлто-зелёный"],
+    msgs: ["Раствор кислый, поэтому он красный. Добавляй щелочной раствор по капле!","Кислота и щёлочь ослабляют друг друга! Кислотность уменьшается.","Стал фиолетовым! Свойства ослабили друг друга, раствор почти нейтральный.","Добавили ещё, и теперь раствор слабощелочной.","Щелочного раствора стало много, и смесь стала щелочной!"],
+    full: "Капли закончились! Нажми «Сброс» и попробуй ещё."
+  },
+  th: {
+    acid: "กรด",
+    neutral: "กลาง",
+    base: "เบส",
+    acidSol: "สารละลายกรด",
+    baseSol: "สารละลายเบส",
+    ind: "อินดิเคเตอร์กะหล่ำปลีม่วง",
+    reset: "เริ่มใหม่",
+    title: "ผสมกรดกับเบส",
+    viewA: "บีกเกอร์สารละลายกรดที่มีอินดิเคเตอร์และหลอดหยด",
+    gaugeA: "แถบบอกสมบัติของสารละลาย",
+    count: "จำนวนหยด",
+    add1: "+1 หยด",
+    add3: "+3 หยด",
+    props: ["กรด","กรดอ่อน ๆ","เกือบเป็นกลาง","เบสอ่อน ๆ","เบส"],
+    colors: ["สีแดง","สีแดงอมม่วง","สีม่วง","สีเขียวอมฟ้า","สีเขียวอมเหลือง"],
+    msgs: ["เป็นกรดจึงมีสีแดง ลองหยดสารละลายเบสทีละหยด!","เมื่อผสมกรดกับเบส สมบัติทั้งสองจะอ่อนลง! ความเป็นกรดกำลังลดลง","เป็นสีม่วงแล้ว! สมบัติทั้งสองอ่อนลง จึงเกือบเป็นกลาง","หยดเบสเพิ่มอีก ตอนนี้เป็นเบสอ่อน ๆ แล้ว","มีสารละลายเบสมากขึ้น จึงกลายเป็นเบส!"],
+    full: "หยดครบแล้ว! กดเริ่มใหม่เพื่อลองอีกครั้ง"
+  },
+  tl: {
+    acid: "Asidiko",
+    neutral: "Neutral",
+    base: "Basiko",
+    acidSol: "Asidikong solusyon",
+    baseSol: "Basikong solusyon",
+    ind: "Panubok mula sa repolyong lila",
+    reset: "Ulitin",
+    title: "Paghahalo ng Asido at Base",
+    viewA: "Beaker ng asidikong solusyon na may panubok at dropper",
+    gaugeA: "Sukatan ng katangian ng solusyon",
+    count: "Bilang ng patak",
+    add1: "+1 patak",
+    add3: "+3 patak",
+    props: ["Asidiko","Bahagyang asidiko","Halos neutral","Bahagyang basiko","Basiko"],
+    colors: ["Pula","Pulang-lila","Lila","Asul-berde","Dilaw-berde"],
+    msgs: ["Pula ito dahil asidiko. Patakan nang paisa-isa ng basikong solusyon!","Kapag pinaghalo, humihina ang asido at base! Humihina na ang pagiging asidiko.","Naging lila! Pinahina ng isa’t isa ang asido at base kaya halos neutral na.","Dahil dinagdagan pa, bahagyang basiko na ito ngayon.","Marami nang basikong solusyon kaya basiko na ang halo!"],
+    full: "Ubos na ang patak! Pindutin ang Ulitin."
+  },
+  km: {
+    acid: "អាស៊ីត",
+    neutral: "ណឺត",
+    base: "បាស",
+    acidSol: "សូលុយស្យុងអាស៊ីត",
+    baseSol: "សូលុយស្យុងបាស",
+    ind: "អង្គធាតុចង្អុលពណ៌ស្ពៃក្តោបស្វាយ",
+    reset: "សាជាថ្មី",
+    title: "លាយអាស៊ីតជាមួយបាស",
+    viewA: "កែវអាស៊ីតមានអង្គធាតុចង្អុលពណ៌ និងបំពង់បន្តក់",
+    gaugeA: "របារបង្ហាញលក្ខណៈសូលុយស្យុង",
+    count: "ចំនួនតំណក់",
+    add1: "+1 តំណក់",
+    add3: "+3 តំណក់",
+    props: ["អាស៊ីត","អាស៊ីតខ្សោយ","ជិតណឺត","បាសខ្សោយ","បាស"],
+    colors: ["ក្រហម","ក្រហមស្វាយ","ស្វាយ","ខៀវបៃតង","បៃតងលឿង"],
+    msgs: ["វាក្រហមព្រោះជាអាស៊ីត។ សូមបន្តក់បាសម្តងមួយតំណក់!","លាយអាស៊ីតនិងបាស លក្ខណៈទាំងពីរចុះខ្សោយ! អាស៊ីតកំពុងចុះខ្សោយ។","ប្រែជាស្វាយហើយ! លក្ខណៈទាំងពីរចុះខ្សោយ ដូច្នេះជិតណឺត។","បន្ថែមបាសទៀត ឥឡូវវាជាបាសខ្សោយ។","មានបាសច្រើន ដូច្នេះល្បាយក្លាយជាបាស!"],
+    full: "បន្តក់អស់ហើយ! ចុច «សាជាថ្មី» ដើម្បីសាកម្តងទៀត។"
+  },
+  mn: {
+    acid: "Хүчиллэг",
+    neutral: "Саармаг",
+    base: "Шүлтлэг",
+    acidSol: "Хүчиллэг уусмал",
+    baseSol: "Шүлтлэг уусмал",
+    ind: "Улаан байцааны индикатор",
+    reset: "Дахин эхлэх",
+    title: "Хүчил ба шүлтийг холих",
+    viewA: "Индикатортай хүчиллэг уусмал ба дусаагуур",
+    gaugeA: "Уусмалын шинжийн хэмжүүр",
+    count: "Дусаасан тоо",
+    add1: "+1 дусал",
+    add3: "+3 дусал",
+    props: ["Хүчиллэг","Сул хүчиллэг","Бараг саармаг","Сул шүлтлэг","Шүлтлэг"],
+    colors: ["Улаан","Улаан ягаан","Нил ягаан","Хөх ногоон","Шар ногоон"],
+    msgs: ["Хүчиллэг тул улаан байна. Шүлтлэг уусмалыг нэг нэг дуслаар нэмээрэй!","Хүчил ба шүлтийг холиход хоёр шинж бие биеэ сулруулна! Хүчиллэг шинж суларч байна.","Нил ягаан боллоо! Хоёр шинж суларч, бараг саармаг болсон.","Шүлтлэг уусмал нэмсээр одоо сул шүлтлэг боллоо.","Шүлтлэг уусмал олширч, холимог шүлтлэг боллоо!"],
+    full: "Дусал дууслаа! «Дахин эхлэх» дээр дараарай."
+  },
+  uz: {
+    acid: "Kislotali",
+    neutral: "Neytral",
+    base: "Ishqoriy",
+    acidSol: "Kislotali eritma",
+    baseSol: "Ishqoriy eritma",
+    ind: "Qizil karam indikatori",
+    reset: "Qaytadan",
+    title: "Kislota va ishqorni aralashtirish",
+    viewA: "Indikatorli kislotali eritma va tomizgʻich",
+    gaugeA: "Eritma xossasi shkalasi",
+    count: "Tomchilar soni",
+    add1: "+1 tomchi",
+    add3: "+3 tomchi",
+    props: ["Kislotali","Kuchsiz kislotali","Neytralga yaqin","Kuchsiz ishqoriy","Ishqoriy"],
+    colors: ["Qizil","Qizgʻish binafsha","Binafsha","Koʻk-yashil","Sargʻish yashil"],
+    msgs: ["Eritma kislotali, shuning uchun qizil. Ishqoriy eritmani bir tomchidan qoʻsh!","Kislota va ishqor aralashsa, ikkala xossa ham kuchsizlanadi! Kislotalilik kamaymoqda.","Binafsha boʻldi! Ikkala xossa kuchsizlanib, neytralga yaqinlashdi.","Yana qoʻshilgach, endi kuchsiz ishqoriy boʻldi.","Ishqoriy eritma koʻpayib, aralashma ishqoriy boʻldi!"],
+    full: "Tomchilar tugadi! «Qaytadan»ni bosib, yana sinab koʻr."
+  }
+};
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e);
+      const box = e.closest('[data-box]') || e;   // data-box: 표처럼 함께 높이를 지켜야 하는 상자
+      return e.matches('.over') ? e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1 : range.getBoundingClientRect().width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1
+        || (e.matches("button") && range.getBoundingClientRect().height > e.clientHeight + 1) || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const t0 = performance.now();
+  (function step() { const p = Math.min(1, (performance.now() - t0) / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+
+/* ---------- 유리 기구 공용 동작 ---------- */
+const lift = (e, y) => { e.querySelectorAll('.lv').forEach(r => r.setAttribute('y', y)); e.querySelectorAll('.lt').forEach(r => r.setAttribute('cy', y)); };
+/* 고무 꼭지 누르기 k: 0(뗌)~1(눌림) */
+function squeeze(e, k) { e.querySelector('.bulb').setAttribute('transform', `translate(0 -80) scale(${1 - .34 * k} ${1 + .03 * k}) translate(0 80)`); e.querySelector('.ink').setAttribute('transform', `scale(1 ${1 - .3 * k})`); }
+/* 물결: 고리 3개가 차례로 퍼진다 (p 0~1) */
+function rings(e, p, rx, ry, cy) { [...e.children].forEach((c, i) => { const q = Math.max(0, Math.min(1, p * 1.5 - i * .22)), k = 1 - (1 - q) ** 2; c.setAttribute('cy', cy); c.setAttribute('rx', 3 + (rx - 3) * k); c.setAttribute('ry', (3 + (rx - 3) * k) * ry / rx); c.setAttribute('opacity', q > 0 && q < 1 ? (1 - q) * .95 : 0); }); }
+/* 색소 구름: 수면에서 가라앉으며 넓게 퍼진다 */
+const PUFF = [[0, .95, 1, 0], [-.42, .62, .8, .06], [.46, .7, .85, .1], [-.2, .84, .6, .16], [.22, .48, .75, .04], [-.66, .36, .7, .2], [.7, .4, .65, .24]];
+function puff(e, p, x, y, w, h, r) { [...e.children].forEach((c, i) => { const [dx, dy, s, t] = PUFF[i], q = Math.max(0, Math.min(1, (p - t) / (1 - t))), k = 1 - (1 - q) ** 2; c.setAttribute('cx', x + w * dx * k + 4 * Math.sin(q * 6 + i)); c.setAttribute('cy', y + h * dy * k); c.setAttribute('rx', 3 + r * s * k); c.setAttribute('ry', 4 + r * s * k * .8); c.setAttribute('opacity', q ? .85 * (1 - k * .5) : 0); }); }
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const blend = (a, b, p) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) {
+  busy = b; $('lab').classList.toggle('busy', b);
+  document.querySelectorAll('button').forEach(e => e.setAttribute('aria-disabled', b));
+}
+
+const MAX = 20, KIND = ['acid', 'acid', 'neutral', 'base', 'base'];
+const COLORS = [['#DD2C46', '#B63A8B', '#7E57C2', '#1FA39E', '#B4CC35'], ['#D55E00', '#EFAF7F', '#CC79A7', '#56B4E9', '#F0E442']];   // [기본, 색약 모드]
+const AT = [2, 6, 10, 14, 18];   // 단계별 대표 방울 수 (단계 하나가 4방울)
+const GROUPS = ['.main', '.sec', '.msg', '.cap', '.stat small', '.stat b', '.ends b', '.st b', '.st .pn'];
+const FIRST = () => T.msgs[0];
+const SHAPE = { acid: 'M0 -13L13 9H-13Z', neutral: 'M0 -14L14 0L0 14L-14 0Z', base: 'M-11 0A11 11 0 1 0 11 0A11 11 0 1 0 -11 0Z' };
+const stage = n => Math.min(4, Math.floor(n / 4));
+function colorAt(n) {
+  const c = COLORS[+cvd];
+  if (n <= AT[0]) return c[0]; if (n >= AT[4]) return c[4];
+  const i = AT.findIndex((a, k) => n < AT[k + 1]);
+  return blend(c[i], c[i + 1], (n - AT[i]) / 4);
+}
+const surf = () => 160 - level * .4;   // 방울이 들어간 만큼 수면이 조금씩 오른다
+let drops = 0, level = 0;   // drops: 넣은 방울 수, level: 화면에 보이는 값(부드럽게 따라간다)
+
+function draw() {
+  const c = colorAt(level), y = surf();
+  $('liq').setAttribute('fill', c); lift(document.querySelector('.scene'), y); $('top').setAttribute('fill', blend(c, '#ffffff', .38));
+  $('pin').style.left = level / MAX * 100 + '%'; $('badgeP').setAttribute('d', SHAPE[KIND[stage(drops)]]); $('badge').setAttribute('opacity', 1);
+}
+function render() {
+  const s = stage(drops), k = KIND[s], c = COLORS[+cvd];
+  $('num').textContent = drops; $('prop').className = 't-' + k; $('prop').innerHTML = sym(k) + T.props[s];
+  $('ends').innerHTML = ['acid', 'neutral', 'base'].map(k => `<b class="t-${k}">${sym(k)}${T[k]}</b>`).join('');
+  $('track').style.background = `linear-gradient(90deg, ${c.map((v, i) => v + ' ' + AT[i] * 5 + '%').join(', ')})`;
+  $('stages').innerHTML = c.map((v, i) => `<div class="st${i <= s ? ' on' : ''}${i === s ? ' now' : ''}"${i === s ? ' aria-current="step"' : ''}><i${i <= s ? ` style="background:${v}"` : ''}></i><b>${i <= s ? T.colors[i] : '?'}</b><span class="pn">${sym(KIND[i])}<span>${T.props[i]}</span></span></div>`).join('');
+  document.querySelectorAll('[data-n]').forEach(b => { b.disabled = drops >= MAX; });
+  draw();
+}
+const tell = () => { const s = stage(drops), full = drops >= MAX; say(() => T.msgs[s] + (full ? ' ' + T.full : ''), s === 2 ? 'good' : '', s === 2 ? 'sparkle' : 'bulb'); };
+
+async function add(n) {
+  setBusy(true);
+  const d = $('dropper'), drop = $('drop');
+  await tween(220, p => d.setAttribute('transform', `translate(210 ${30 + 40 * io(p)})`));
+  for (; n && drops < MAX; n--) {
+    const y = surf(), from = level, blob = $('blob');
+    await tween(300, p => { squeeze(d, io(p)); drop.setAttribute('opacity', 1); drop.setAttribute('transform', `translate(210 ${72 + 10 * p}) scale(${.15 + .85 * io(p)})`); });   // 꼭지를 누르면 끝에 방울이 맺힌다
+    await tween(230, p => { squeeze(d, 1 - p); drop.setAttribute('opacity', p < 1 ? 1 : 0); drop.setAttribute('transform', `translate(210 ${82 + (y - 84) * p * p}) scale(1 ${1 + .15 * p})`); });
+    drops++; const s = stage(drops); render(); refit(); if (s !== stage(drops - 1) || drops === MAX) tell();
+    // 떨어진 자리만 먼저 염기성 색으로 변하고, 구름처럼 퍼지며 전체와 섞인다
+    await tween(850, p => { level = from + (drops - from) * io(p); draw(); blob.setAttribute('fill', colorAt(Math.min(MAX, level + 7))); blob.setAttribute('opacity', .95 * (1 - p * p)); puff(blob, p, 210, y + 8, 52, 84, 26); rings($('rip'), p, 68, 8, surf()); });
+  }
+  await tween(220, p => d.setAttribute('transform', `translate(210 ${70 - 40 * io(p)})`));
+  setBusy(false);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled || busy) return;
+  if (b.dataset.n) add(+b.dataset.n);
+  else if (b.id === 'reset') { drops = level = 0; render(); refit(); tell(); }
+});
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = (lang === 'ko-easy' ? 'ko' : lang); document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 글자 크기를 다시 맞춘다
+new ResizeObserver(() => refit()).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+
+last = [() => FIRST()]; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

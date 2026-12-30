@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지시약 한 방울의 마법 [6과09-02]</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  :root[lang=zh] body, :root[lang=ja] body { word-break: normal; }
+  :root[lang=ja] body { word-break: auto-phrase; }
+  :root[lang=ja] :is(th, dt, button, .card b, .mini b) { word-break: keep-all; }   /* 낱말 안의 끊을 자리는 폭 없는 공백으로 표시 */
+  /* 태국어·크메르어: 전용 글꼴, 위아래 부호가 잘리지 않는 줄간격 */
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) body, html:lang(km) body { word-break: normal; }
+  html:lang(th) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.45; }
+  html:lang(km) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.6; }
+  /* 색약 모드에서만 보이는 기호 */
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  :root { --p: #7C5DFA; --p-soft: #ECE6FF; --p-deep: #4C2DB8; --ink: #1e2433; --ico-fill: #d8ccff;
+    --lit-red: #E04F5F; --lit-blue: #3B72C9; --ph: #D53F8C; --ph-text: #B02A70; --acid: #CF3F50; --base: #2B62B4; --s-acid: #D55E00; --s-base: #0072B2; --s-ph: #CC79A7; --s-none: #475066; }
+  /* 색약 모드: Okabe-Ito 팔레트 */
+  .cvd-mode { --lit-red: #D55E00; --lit-blue: #0072B2; --ph: #CC79A7; --ph-text: #8f2d63; --acid: #D55E00; --base: #0072B2; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: clamp(9px, min(2.7vw, 5.6vh), 24px); }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: #FAFAF9; color: var(--ink); user-select: none; word-break: keep-all; }
+  button { font: inherit; border: 0; cursor: pointer; }
+  :focus-visible { outline: .16rem solid var(--p-deep); outline-offset: .12rem; }
+  .player { width: 100vw; height: 100vh; display: flex; flex-direction: column; }
+  .stage { position: relative; flex: 1; min-height: 0; background: linear-gradient(#FAFAF9, #F3EFFF); overflow: hidden; }
+  .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  svg text { font-family: var(--font); }
+  .cap { flex: none; height: 2.3rem; padding: 0 .8rem; display: flex; align-items: center; justify-content: center; line-height: 1.25; text-align: center; font-size: 1.12rem; font-weight: 700; color: var(--p-deep); background: var(--p-soft); white-space: nowrap; overflow: hidden; }
+  
+  .bar { flex: none; height: 2.6rem; display: flex; align-items: center; gap: .6rem; padding: 0 .8rem; background: #fff; }
+  .bar button { flex: none; height: 1.8rem; padding: 0 .75rem; border-radius: .5rem; font-size: .92rem; font-weight: 700; white-space: nowrap; background: var(--p-soft); color: var(--p-deep); }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; }
+  .bar .main { background: var(--p); color: #fff; min-width: 6.8rem; --ico-fill: rgba(255,255,255,.28); }
+  .bar button:hover { filter: brightness(.94); }
+  .time { flex: none; font-family: Outfit, var(--font); font-weight: 700; font-size: .92rem; color: var(--p-deep); font-variant-numeric: tabular-nums; min-width: 4.4rem; text-align: right; }
+  .track { position: relative; flex: 1; min-width: 0; height: 1.8rem; display: flex; align-items: center; }
+  .track input { -webkit-appearance: none; appearance: none; width: 100%; height: .5rem; border-radius: 1rem; cursor: pointer;
+    background: linear-gradient(90deg, var(--p) var(--v, 0%), #ddd5f7 var(--v, 0%)); }
+  .track input::-webkit-slider-thumb { -webkit-appearance: none; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; border: .22rem solid var(--p); }
+  .track input::-moz-range-thumb { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; border: .22rem solid var(--p); }
+  .track i { position: absolute; width: .14rem; height: .5rem; background: #fff; pointer-events: none; }
+  .poster { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; background: rgba(250,249,253,.95); color: var(--p-deep); }
+  .poster[hidden] { display: none; }
+  .poster strong { max-width: 94%; font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; }
+  .poster strong .ico { color: #B02A70; --ico-fill: #f9c9e0; margin-right: .4rem; }
+  .poster .go { width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--p); display: grid; place-items: center; box-shadow: 0 .4rem 1.2rem rgba(76,45,184,.35); transition: transform .2s; }
+  .poster:hover .go { transform: scale(1.08); }
+  .poster .go svg { width: 1.5rem; height: 1.5rem; margin-left: .25rem; }
+  @media (max-aspect-ratio: 1/1) { html { font-size: clamp(9px, 3.3vw, 24px); } .cap { height: 3.4rem; white-space: normal; } }
+</style>
+</head>
+<body>
+<div class="player">
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 900 400" role="img" data-aria="stageA">
+      <defs>
+        <clipPath id="liq"><path d="M-81 225H81V335Q81 351 65 351H-65Q-81 351 -81 335Z"/></clipPath>
+        <clipPath id="surf"><ellipse cy="225" rx="80" ry="8"/></clipPath>
+        <linearGradient id="mag" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--ph)" stop-opacity="0"/><stop offset=".32" stop-color="var(--ph)" stop-opacity=".84"/><stop offset="1" stop-color="var(--ph)" stop-opacity=".88"/>
+        </linearGradient>
+        <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+        <filter id="shade" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dy="4" stdDeviation="6" flood-color="#4C2DB8" flood-opacity=".18"/></filter>
+      </defs>
+      <path d="M-2000 356H3000V1500H-2000Z" fill="#E7E0FB"/><path d="M-2000 356H3000" stroke="#cfc4f5" stroke-width="2"/>
+      <g id="A"></g><g id="B"></g>
+      <g id="dropper"><g transform="scale(.68)">
+        <rect x="-15" y="-196" width="30" height="58" rx="15" fill="#7C5DFA"/>
+        <rect id="squeeze" x="-15" y="-196" width="30" height="58" rx="15" fill="#4C2DB8" opacity="0"/>
+        <rect x="-19" y="-142" width="38" height="12" rx="4" fill="#4C2DB8"/>
+        <path d="M-10 -130H10V-36L3 -4V0H-3V-4L-10 -36Z" fill="#fff" stroke="#5d6b86" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M-7.5 -92H7.5V-36L2 -7H-2L-7.5 -36Z" fill="#cfdcec"/>
+        </g><g id="tag" transform="translate(24 -92)"><rect width="216" height="42" rx="21" fill="#fff" stroke="#7C5DFA" stroke-width="2.5"/>
+          <text x="108" y="29" text-anchor="middle" font-size="24" font-weight="700" fill="#4C2DB8" id="phT"></text></g>
+      </g>
+    </svg>
+    <button type="button" class="poster" id="poster" data-aria="posterA">
+      <strong><svg class="ico" aria-hidden="true"><use href="#ico-droplet"></use></svg><span data-i="title"></span></strong>
+      <span class="go"><svg viewBox="0 0 24 24"><path d="M4 2.5V21.5L21 12Z" fill="#fff"/></svg></span>
+    </button>
+  </div>
+  <p class="cap" aria-live="polite"><span id="cap"></span></p>
+  <div class="bar">
+    <button type="button" class="main" id="play"></button>
+    <button type="button" id="again"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="again"></span></button>
+    <div class="track"><input type="range" id="seek" min="0" max="18" step="0.05" value="0" data-aria="seekA">
+      <i style="left:22.2%"></i><i style="left:50%"></i><i style="left:77.8%"></i></div>
+    <span class="time" id="time"></span>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const END = 18;
+const SCENES = [0, 4, 9, 14];   // 장면 시작 시각, 자막은 I18N 의 caps
+
+/* ---------- 11개 언어 ---------- */
+const I18N = {
+  ko: {
+    title: '지시약 한 방울의 마법',
+    play: '재생',
+    pause: '일시정지',
+    again: '다시보기',
+    posterA: '지시약 한 방울의 마법, 영상 재생',
+    seekA: '재생 위치',
+    stageA: '식초와 베이킹소다수에 페놀프탈레인 용액과 리트머스 종이를 넣어 비교하는 애니메이션',
+    caps: ['겉보기엔 똑같이 투명한 두 용액, 어떻게 구별할까요?', '두 비커에 페놀프탈레인 용액을 한 방울씩 톡!', '페놀프탈레인 용액은 염기성에서만 붉게 변해요!', '리트머스 종이로 한 번 더! A는 산성, B는 염기성이에요.'],
+    a: '식초',
+    b: '베이킹소다수',
+    ph: '페놀프탈레인 용액',
+    same: '무색 그대로',
+    red: '붉게 변했어요',
+    acid: '산성',
+    base: '염기성',
+    howA: ['푸른 종이가', '붉은색으로'],
+    howB: ['붉은 종이가', '푸른색으로'],
+    time: (t,n)=>`${t} / ${n}초`,
+    at: (t,n)=>`${t}초, 장면 ${n}`
+  },
+  'ko-easy': {
+    title: '색이 바뀌는 약, 지시약의 마법',
+    play: '보기',
+    pause: '멈추기',
+    again: '다시 보기',
+    posterA: '색이 바뀌는 약, 지시약의 마법, 영상 보기',
+    seekA: '영상 위치',
+    stageA: '식초와 베이킹소다수에 페놀프탈레인 용액과 리트머스 종이를 넣고 색을 비교하는 영상',
+    caps: ['두 용액은 똑같이 맑아 보여요. 어떻게 구별할까요?', '두 비커에 페놀프탈레인 용액을 한 방울씩 톡!', '페놀프탈레인 용액은 염기성에서만 붉게 바뀌어요!', '리트머스 종이로도 확인해요! A는 산성, B는 염기성이에요.'],
+    a: '식초',
+    b: '베이킹소다수',
+    ph: '페놀프탈레인 용액',
+    same: '색이 그대로',
+    red: '붉게 바뀌어요',
+    acid: '산성',
+    base: '염기성',
+    howA: ['푸른 종이가', '붉은색으로'],
+    howB: ['붉은 종이가', '푸른색으로'],
+    time: (t,n)=>`${t} / ${n}초`,
+    at: (t,n)=>`${t}초, 장면 ${n}`
+  },
+  en: {
+    title: 'The Magic of One Drop',
+    play: 'Play',
+    pause: 'Pause',
+    again: 'Replay',
+    posterA: 'The Magic of One Drop, play video',
+    seekA: 'Playback position',
+    stageA: 'Animation comparing vinegar and baking soda solution using phenolphthalein and litmus paper',
+    caps: ['Two clear solutions look the same. How can we tell them apart?', 'Add one drop of phenolphthalein to each beaker!', 'Phenolphthalein turns red only in a basic solution!', 'Check again with litmus paper! A is acidic, B is basic.'],
+    a: 'Vinegar',
+    b: 'Baking soda solution',
+    ph: 'Phenolphthalein',
+    same: 'Still colorless',
+    red: 'Turned red',
+    acid: 'Acidic',
+    base: 'Basic',
+    howA: ['Blue paper', 'turns red'],
+    howB: ['Red paper', 'turns blue'],
+    time: (t,n)=>`${t} / ${n} s`,
+    at: (t,n)=>`${t} seconds, scene ${n}`
+  },
+  zh: {
+    title: '一滴指示剂的魔法',
+    play: '播放',
+    pause: '暂停',
+    again: '重新播放',
+    posterA: '一滴指示剂的魔法，播放视频',
+    seekA: '播放位置',
+    stageA: '用酚酞溶液和石蕊试纸比较醋和小苏打溶液的动画',
+    caps: ['两种溶液看起来一样透明，怎样区分呢？', '往两个烧杯里各滴一滴酚酞溶液！', '酚酞溶液只在碱性溶液中变红！', '再用石蕊试纸检验！A是酸性，B是碱性。'],
+    a: '醋',
+    b: '小苏打溶液',
+    ph: '酚酞溶液',
+    same: '仍然无色',
+    red: '变红了',
+    acid: '酸性',
+    base: '碱性',
+    howA: ['蓝色试纸', '变成红色'],
+    howB: ['红色试纸', '变成蓝色'],
+    time: (t,n)=>`${t} / ${n}秒`,
+    at: (t,n)=>`${t}秒，第${n}个场景`
+  },
+  vi: {
+    title: 'Phép màu của một giọt chỉ thị',
+    play: 'Phát',
+    pause: 'Tạm dừng',
+    again: 'Xem lại',
+    posterA: 'Phép màu của một giọt chỉ thị, phát video',
+    seekA: 'Vị trí phát',
+    stageA: 'Hoạt hình so sánh giấm và dung dịch baking soda bằng phenolphthalein và giấy quỳ',
+    caps: ['Hai dung dịch trong suốt giống hệt nhau, phân biệt thế nào?', 'Nhỏ một giọt phenolphthalein vào mỗi cốc!', 'Phenolphthalein chỉ hóa đỏ trong dung dịch bazơ!', 'Thử lại bằng giấy quỳ! A có tính axit, B có tính bazơ.'],
+    a: 'Giấm',
+    b: 'Dung dịch baking soda',
+    ph: 'Phenolphthalein',
+    same: 'Vẫn không màu',
+    red: 'Đã hóa đỏ',
+    acid: 'Tính axit',
+    base: 'Tính bazơ',
+    howA: ['Giấy quỳ xanh', 'hóa đỏ'],
+    howB: ['Giấy quỳ đỏ', 'hóa xanh'],
+    time: (t,n)=>`${t} / ${n} giây`,
+    at: (t,n)=>`${t} giây, cảnh ${n}`
+  },
+  ja: {
+    title: '指示薬ひとしずくのまほう',
+    play: '再生',
+    pause: '一時停止',
+    again: 'もう一度見る',
+    posterA: '指示薬ひとしずくのまほう、動画を再生',
+    seekA: '再生位置',
+    stageA: '酢と重そう水をフェノールフタレイン溶液とリトマス紙で比べるアニメーション',
+    caps: ['見た目は同じ透明な2つの水溶液、どう見分けますか？', '2つのビーカーにフェノールフタレイン溶液を1滴ずつ！', 'フェノールフタレイン溶液はアルカリ性のときだけ赤くなります！', 'リトマス紙でもう一度！Aは酸性、Bはアルカリ性です。'],
+    a: '酢',
+    b: '重そう水',
+    ph: 'フェノールフタレイン溶液',
+    same: '無色のまま',
+    red: '赤くなった',
+    acid: '酸性',
+    base: 'アルカリ性',
+    howA: ['青いリトマス紙が', '赤色に'],
+    howB: ['赤いリトマス紙が', '青色に'],
+    time: (t,n)=>`${t} / ${n}秒`,
+    at: (t,n)=>`${t}秒、場面${n}`
+  },
+  ru: {
+    title: 'Волшебство одной капли',
+    play: 'Смотреть',
+    pause: 'Пауза',
+    again: 'Ещё раз',
+    posterA: 'Волшебство одной капли, смотреть видео',
+    seekA: 'Позиция воспроизведения',
+    stageA: 'Анимация: сравнение уксуса и раствора соды с помощью фенолфталеина и лакмусовой бумаги',
+    caps: ['Два прозрачных раствора выглядят одинаково. Как их различить?', 'Добавим в каждый стакан каплю фенолфталеина!', 'Фенолфталеин становится малиновым только в щелочном растворе!', 'Проверим лакмусом! A — кислый раствор, B — щелочной.'],
+    a: 'Уксус',
+    b: 'Раствор соды',
+    ph: 'Фенолфталеин',
+    same: 'Без цвета',
+    red: 'Малиновый',
+    acid: 'кислый',
+    base: 'щелочной',
+    howA: ['Синяя бумага', 'покраснела'],
+    howB: ['Красная бумага', 'посинела'],
+    time: (t,n)=>`${t} / ${n} с`,
+    at: (t,n)=>`${t} с, сцена ${n}`
+  },
+  th: {
+    title: 'เวทมนตร์ของอินดิเคเตอร์หนึ่งหยด',
+    play: 'เล่น',
+    pause: 'หยุดชั่วคราว',
+    again: 'ดูอีกครั้ง',
+    posterA: 'เวทมนตร์ของอินดิเคเตอร์หนึ่งหยด เล่นวิดีโอ',
+    seekA: 'ตำแหน่งการเล่น',
+    stageA: 'ภาพเคลื่อนไหวเปรียบเทียบน้ำส้มสายชูกับสารละลายเบกกิ้งโซดาด้วยฟีนอล์ฟทาลีนและกระดาษลิตมัส',
+    caps: ['สารละลายใสสองชนิดดูเหมือนกัน จะแยกได้อย่างไร?', 'หยดฟีนอล์ฟทาลีนลงในบีกเกอร์ใบละหนึ่งหยด!', 'ฟีนอล์ฟทาลีนเปลี่ยนเป็นสีแดงเฉพาะในสารละลายเบส!', 'ตรวจอีกครั้งด้วยกระดาษลิตมัส! A เป็นกรด B เป็นเบส'],
+    a: 'น้ำส้มสายชู',
+    b: 'สารละลายเบกกิ้งโซดา',
+    ph: 'ฟีนอล์ฟทาลีน',
+    same: 'ยังไม่มีสี',
+    red: 'เป็นสีแดง',
+    acid: 'กรด',
+    base: 'เบส',
+    howA: ['กระดาษสีน้ำเงิน', 'เป็นสีแดง'],
+    howB: ['กระดาษสีแดง', 'เป็นสีน้ำเงิน'],
+    time: (t,n)=>`${t} / ${n} วิ`,
+    at: (t,n)=>`${t} วินาที ฉากที่ ${n}`
+  },
+  tl: {
+    title: 'Ang Mahika ng Isang Patak',
+    play: 'I-play',
+    pause: 'I-pause',
+    again: 'Ulitin',
+    posterA: 'Ang Mahika ng Isang Patak, i-play ang video',
+    seekA: 'Posisyon ng pag-play',
+    stageA: 'Animasyong naghahambing sa suka at solusyon ng baking soda gamit ang phenolphthalein at litmus paper',
+    caps: ['Magkamukha ang dalawang malinaw na solusyon. Paano ito makikilala?', 'Patakan ng phenolphthalein ang bawat beaker!', 'Nagiging pula ang phenolphthalein sa basikong solusyon lamang!', 'Subukan din sa litmus paper! Asidiko ang A, basiko ang B.'],
+    a: 'Suka',
+    b: 'Solusyon ng baking soda',
+    ph: 'Phenolphthalein',
+    same: 'Walang kulay',
+    red: 'Naging pula',
+    acid: 'Asidiko',
+    base: 'Basiko',
+    howA: ['Asul na papel', 'naging pula'],
+    howB: ['Pulang papel', 'naging asul'],
+    time: (t,n)=>`${t} / ${n} s`,
+    at: (t,n)=>`${t} segundo, eksena ${n}`
+  },
+  km: {
+    title: 'មន្តអាគមនៃអង្គធាតុចង្អុលពណ៌មួយដំណក់',
+    play: 'ចាក់',
+    pause: 'ផ្អាក',
+    again: 'មើលម្តងទៀត',
+    posterA: 'មន្តអាគមនៃអង្គធាតុចង្អុលពណ៌មួយដំណក់ ចាក់វីដេអូ',
+    seekA: 'ទីតាំងចាក់',
+    stageA: 'គំនូរជីវចលប្រៀបធៀបទឹកខ្មេះ និងទឹកម្សៅសូដា ដោយប្រើផេណុលផ្តាលេអ៊ីន និងក្រដាសលីតមុស',
+    caps: ['សូលុយស្យុងថ្លាទាំងពីរមើលទៅដូចគ្នា។ តើសម្គាល់ដោយរបៀបណា?', 'បន្តក់ផេណុលផ្តាលេអ៊ីនមួយដំណក់ក្នុងកែវនីមួយៗ!', 'ផេណុលផ្តាលេអ៊ីនប្រែជាក្រហមតែក្នុងសូលុយស្យុងបាសប៉ុណ្ណោះ!', 'ពិនិត្យម្តងទៀតដោយក្រដាសលីតមុស! A ជាអាស៊ីត B ជាបាស។'],
+    a: 'ទឹកខ្មេះ',
+    b: 'ទឹកម្សៅសូដា',
+    ph: 'ផេណុលផ្តាលេអ៊ីន',
+    same: 'នៅគ្មានពណ៌',
+    red: 'ប្រែជាក្រហម',
+    acid: 'អាស៊ីត',
+    base: 'បាស',
+    howA: ['ក្រដាសខៀវ', 'ប្រែជាក្រហម'],
+    howB: ['ក្រដាសក្រហម', 'ប្រែជាខៀវ'],
+    time: (t,n)=>`${t} / ${n} វិ.`,
+    at: (t,n)=>`${t} វិនាទី ឈុតទី ${n}`
+  },
+  mn: {
+    title: 'Нэг дусал индикаторын ид шид',
+    play: 'Тоглуулах',
+    pause: 'Түр зогсоох',
+    again: 'Дахин үзэх',
+    posterA: 'Нэг дусал индикаторын ид шид, видео тоглуулах',
+    seekA: 'Тоглуулах байрлал',
+    stageA: 'Цуу болон содны уусмалыг фенолфталеин, лакмусын цаасаар харьцуулсан хөдөлгөөнт зураг',
+    caps: ['Хоёр тунгалаг уусмал адилхан харагдана. Яаж ялгах вэ?', 'Аяга тус бүрд нэг дусал фенолфталеин дусаая!', 'Фенолфталеин зөвхөн шүлтлэг уусмалд улаан болдог!', 'Лакмусын цаасаар дахин шалгая! A хүчиллэг, B шүлтлэг.'],
+    a: 'Цуу',
+    b: 'Содны уусмал',
+    ph: 'Фенолфталеин',
+    same: 'Өнгөгүй хэвээр',
+    red: 'Улаан болсон',
+    acid: 'хүчиллэг',
+    base: 'шүлтлэг',
+    howA: ['Хөх цаас', 'улаан болсон'],
+    howB: ['Улаан цаас', 'хөх болсон'],
+    time: (t,n)=>`${t} / ${n} сек`,
+    at: (t,n)=>`${t} секунд, ${n}-р үзэгдэл`
+  },
+  uz: {
+    title: 'Bir tomchi indikator sehri',
+    play: 'Koʻrish',
+    pause: 'Pauza',
+    again: 'Qayta koʻrish',
+    posterA: 'Bir tomchi indikator sehri, videoni koʻrish',
+    seekA: 'Ijro joyi',
+    stageA: 'Sirka va soda eritmasini fenolftalein hamda lakmus qogʻozi bilan solishtiruvchi animatsiya',
+    caps: ['Ikki shaffof eritma bir xil koʻrinadi. Ularni qanday ajratamiz?', 'Har bir stakanga bir tomchidan fenolftalein tomizamiz!', 'Fenolftalein faqat ishqoriy eritmada qizil rangga kiradi!', 'Lakmus qogʻozi bilan yana tekshiramiz! A kislotali, B ishqoriy.'],
+    a: 'Sirka',
+    b: 'Soda eritmasi',
+    ph: 'Fenolftalein',
+    same: 'Rangsiz qoldi',
+    red: 'Qizardi',
+    acid: 'kislotali',
+    base: 'ishqoriy',
+    howA: ['Koʻk qogʻoz', 'qizardi'],
+    howB: ['Qizil qogʻoz', 'koʻkardi'],
+    time: (t,n)=>`${t} / ${n} s`,
+    at: (t,n)=>`${t} soniya, ${n}-sahna`
+  }
+};
+let lang = 'ko', T = I18N.ko, cvd = false;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e);
+      const box = e.closest('[data-box]') || e;   // data-box: 표처럼 함께 높이를 지켜야 하는 상자
+      return e.matches('.over') ? e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1 : range.getBoundingClientRect().width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1
+        || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+
+/* ---------- 그림 만들기 ---------- */
+const RED = 'var(--lit-red)', BLUE = 'var(--lit-blue)';
+function cup(k, dry, wet, tone) {
+  const side = k === 'A' ? -1 : 1, bx = side * 205;
+  return `
+    <path d="M-85 165V335Q-85 355 -65 355H65Q85 355 85 335V165Z" fill="#fff" opacity=".65"/>
+    <g id="${k}strip"><rect x="-13" width="26" height="130" rx="3" fill="${dry}"/><rect id="${k}wet" x="-13" y="62" width="26" height="68" rx="3" fill="${wet}"/><g id="${k}wetB"><g class="cvd" transform="translate(0 98)">${k === 'A' ? `<g><circle r="19" fill="#fff" stroke="var(--s-acid)" stroke-width="3.2"/><path d="M0 -10.45L11.02 7.98H-11.02Z" fill="var(--s-acid)"/></g>` : `<g><circle r="19" fill="#fff" stroke="var(--s-base)" stroke-width="3.2"/><circle r="9.12" fill="var(--s-base)"/></g>`}</g></g></g>
+    <g clip-path="url(#liq)">
+      <rect x="-90" y="220" width="180" height="140" fill="#b9d2e6" opacity=".34"/>
+      ${k === 'B' ? '<g id="bloom" filter="url(#soft)">' + [0,1,2,3,4].map(i => `<circle id="bl${i}" fill="var(--ph)"/>`).join('') + '</g><rect id="fill" x="-90" width="180" height="220" fill="url(#mag)"/>' : ''}
+      <circle id="${k}sink" r="7" fill="#fff" stroke="#8aa5bb" stroke-width="1.5"/>
+    </g>
+    <ellipse id="${k}top" cy="225" rx="81" ry="8" fill="#d6e4ef" stroke="#8aa5bb" stroke-width="1.5"/>
+    <g clip-path="url(#surf)">${[0,1,2].map(i => `<ellipse id="${k}r${i}" cy="225" fill="none" stroke="#5d7f9b" stroke-width="2.4"/>`).join('')}</g>
+    <path id="${k}drop" d="M0 -11C5 -3 7 0 7 4A7 7 0 0 1 -7 4C-7 0 -5 -3 0 -11Z" fill="#cfdcec" stroke="#5d7f9b" stroke-width="1.8"/>
+    <path d="M-93 165H93M-85 165V335Q-85 355 -65 355H65Q85 355 85 335V165" fill="none" stroke="#5d6b86" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M58 255H74M58 280H74M58 305H74" stroke="#5d6b86" stroke-width="2.5" opacity=".5" stroke-linecap="round"/>
+    <path d="M-70 185V315" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+    <g id="${k}liqB"><g class="cvd" transform="translate(0 298)">${k === 'A' ? `<g><circle r="26" fill="#fff" stroke="var(--s-none)" stroke-width="4.4"/><path d="M-12.48 0H12.48" stroke="var(--s-none)" stroke-width="6.24" stroke-linecap="round"/></g>` : `<g><circle r="26" fill="#fff" stroke="var(--s-ph)" stroke-width="4.4"/><path d="M0 -16.12L16.12 0L0 16.12L-16.12 0Z" fill="var(--s-ph)"/></g>`}</g></g>
+    <text id="${k}name" y="388" text-anchor="middle" font-weight="700" fill="#1e2433"></text>
+    <g id="${k}tag"><g transform="translate(${bx} 262)"><rect x="-96" y="-30" width="192" height="60" rx="30" fill="#fff" stroke="${k === 'A' ? '#8a93a8' : 'var(--ph)'}" stroke-width="3"/>
+      <text id="${k}tagT" y="10" text-anchor="middle" font-weight="800" fill="${k === 'A' ? '#475066' : 'var(--ph-text)'}"></text></g></g>
+    <g id="${k}badge"><g transform="translate(${bx} 250)" filter="url(#shade)"><rect x="-98" y="-66" width="196" height="132" rx="18" fill="#fff" stroke="${tone}" stroke-width="4"/>
+      <path d="M-98 -8V-48A18 18 0 0 1 -80 -66H80A18 18 0 0 1 98 -48V-8Z" fill="${tone}"/>
+      <text id="${k}resT" y="-25" text-anchor="middle" font-weight="800" fill="#fff"></text>
+      <text id="${k}how0" y="23" text-anchor="middle" font-weight="700" fill="#475066"></text>
+      <text id="${k}how1" y="53" text-anchor="middle" font-weight="800" fill="${tone}"></text></g></g>`;
+}
+$('A').innerHTML = cup('A', BLUE, RED, 'var(--acid)');
+$('B').innerHTML = cup('B', RED, BLUE, 'var(--base)');
+
+// SVG 글자: 폭을 넘으면 그 폭에 맞게 줄인다
+function put(id, html, size, max) {
+  const e = $(id); e.innerHTML = html; e.setAttribute('font-size', size);
+  const w = e.getComputedTextLength(); if (w > max) e.setAttribute('font-size', size * max / w);
+}
+function labels() {
+  const s = c => cvd ? `<tspan font-family="Pretendard Variable, Pretendard, sans-serif">${c}</tspan> ` : '';   // 색약 모드에서는 기호를 글자 앞에 붙인다
+  put('phT', T.ph, 24, 190);
+  for (const [k, name, tag, res, how, c, r] of [['A', T.a, T.same, T.acid, T.howA, '—', '▲'], ['B', T.b, T.red, T.base, T.howB, '◆', '●']]) {
+    put(k + 'name', `<tspan font-family="Outfit" font-weight="800" fill="#7C5DFA">${k}</tspan> ${name}`, 26, 226);
+    put(k + 'tagT', s(c) + tag, 27, 164); put(k + 'resT', `${k} = ${s(r)}${res}`, 33, 174);
+    put(k + 'how0', how[0], 24, 174); put(k + 'how1', how[1], 25, 174);
+  }
+}
+
+/* ---------- 시간 t 만으로 화면이 결정되는 render(t): 어느 지점으로든 이동 가능 ---------- */
+const clamp = v => Math.max(0, Math.min(1, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const back = p => p <= 0 ? 0 : 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2;
+const mix = (a, b, p) => a + (b - a) * p;
+const at = (id, o) => { const e = $(id); for (const k in o) e.setAttribute(k, o[k]); };
+const X = { A: 330, B: 570 }, FALL = { A: 5.4, B: 7.3 }, TIP = 125, SURF = 225;
+
+function pop(id, p, cx, cy) {   // 중심을 기준으로 통통 튀며 등장
+  const s = Math.max(.001, back(p));
+  at(id, { opacity: clamp(p * 3), transform: `translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})` });
+}
+
+function render(t) {
+  for (const k of ['A', 'B']) {
+    const d = k === 'A' ? 0 : .35, side = k === 'A' ? -1 : 1;
+    const e = seg(t, .2 + d, 1.3 + d);
+    at(k, { transform: `translate(${X[k]} ${mix(70, 0, io(e))})`, opacity: clamp(e * 1.6) });
+
+    // 방울: 맺힘, 낙하(가속), 수면 파동, 가라앉으며 사라짐
+    const f = FALL[k], hit = f + .38, grow = seg(t, f - .45, f), fall = seg(t, f, hit);
+    at(k + 'drop', { opacity: t > f - .45 && t < hit ? 1 : 0, transform: `translate(0 ${mix(TIP + 10, SURF, fall * fall)}) scale(${mix(.2, 1, grow)})` });
+    for (let i = 0; i < 3; i++) {
+      const r = seg(t, hit + i * .22, hit + 1.3 + i * .22), rx = mix(4, 84, 1 - (1 - r) ** 2);
+      at(`${k}r${i}`, { rx, ry: rx * .1, opacity: r > 0 && r < 1 ? 1 - r : 0 });
+    }
+    const s = seg(t, hit, hit + 1.5);
+    at(k + 'sink', { cy: mix(SURF + 4, 338, io(s)), opacity: s > 0 && s < 1 ? .9 * (1 - s * .7) : 0 });
+
+    const w = 1 - io(seg(t, 13.6, 14.1));   // 장면 4에서 말풍선이 배지로 교체
+    pop(k + 'tag', seg(t, k === 'A' ? 10.2 : 11.6, k === 'A' ? 10.7 : 12.1) * w, side * 205, 262);
+    pop(k + 'badge', seg(t, 15.9 + d, 16.5 + d), side * 205, 250);
+
+    // 리트머스: 담갔다가(끝 y=290) 살짝 들어 올려 변한 색을 보여 준다(끝 y=208)
+    const down = io(seg(t, 14 + d * .5, 14.7 + d * .5)), up = io(seg(t, 15.2 + d * .5, 15.8 + d * .5));
+    at(k + 'strip', { transform: `translate(0 ${mix(mix(-190, 160, down), 78, up)})`, opacity: t >= 14 ? 1 : 0 });
+    at(k + 'wet', { opacity: seg(t, 14.7 + d * .5, 15.3 + d * .5) });
+    at(k + 'wetB', { opacity: seg(t, 15 + d * .5, 15.4 + d * .5) });
+    at(k + 'liqB', { opacity: k === 'A' ? seg(t, 10.2, 10.7) : seg(t, 11.4, 12) });
+  }
+
+  // 스포이트 이동과 누름
+  const inn = io(seg(t, 4, 4.9)), go = io(seg(t, 6, 6.75)), out = io(seg(t, 8, 8.8));
+  at('dropper', { transform: `translate(${mix(X.A, X.B, go)} ${mix(-40, TIP, inn) - 165 * out - 18 * Math.sin(Math.PI * go)})`, opacity: seg(t, 4, 4.4) * (1 - seg(t, 8.4, 8.8)) });
+  const sq = Math.max(...['A', 'B'].map(k => Math.sin(Math.PI * seg(t, FALL[k] - .45, FALL[k] + .25))));
+  at('squeeze', { opacity: sq * .7, transform: `scale(${1 - sq * .25} 1)` });
+
+  // B 비커: 바닥에서 번지며 변색
+  const c = seg(t, 9.1, 12.2), rise = io(c);
+  at('fill', { y: mix(356, 160, rise), opacity: clamp(c * 6) });
+  for (let i = 0; i < 5; i++) {
+    const q = seg(t, 9 + i * .14, 11 + i * .14), a = q * 5 + i * 1.7;
+    at('bl' + i, { cx: (i - 2) * 30 * Math.sqrt(q) + 9 * Math.sin(a), cy: mix(350, 262 + (i % 2) * 20, io(q)), r: mix(8, 36, q), opacity: .5 * clamp(q * 4) * (1 - seg(t, 11, 12.2)) });
+  }
+  const m = seg(t, 11.2, 12.2);
+  at('Btop', { fill: `rgb(${(cvd ? [[214, 219], [228, 163], [239, 196]] : [[214, 226], [228, 108], [239, 168]]).map(v => Math.round(mix(v[0], v[1], m)))})`, stroke: m > .5 ? '#a92e6e' : '#8aa5bb' });
+}
+
+/* ---------- 재생 제어 ---------- */
+let t = 0, playing = false, last = 0, scene = -1, shown = null;
+function ui() {
+  const n = SCENES.findLastIndex(s => t >= s);
+  if (n !== scene) {
+    scene = n; $('cap').textContent = T.caps[n]; fit('.cap');
+    $('cap').animate([{ opacity: 0, transform: 'translateY(30%)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+  }
+  $('seek').value = t; $('seek').style.setProperty('--v', t / END * 100 + '%');
+  $('seek').setAttribute('aria-valuetext', T.at(Math.floor(t), n + 1));
+  $('time').textContent = T.time(Math.floor(t), END);
+  if (shown !== playing) {   // 매 프레임 버튼을 다시 그리지 않는다
+    shown = playing; $('play').innerHTML = playing ? T.pause : `${ico('play-film')} ${T.play}`; fit('.bar button');
+  }
+}
+function show() { render(t); ui(); }
+function refit() { labels(); fit('.cap', '.bar button', '.poster strong'); }
+function refresh() { scene = -1; shown = null; render($('poster').hidden ? t : 3); ui(); refit(); }
+function frame(now) {
+  if (!playing) return;
+  t = Math.min(END, t + Math.max(0, Math.min(.1, (now - last) / 1000))); last = now;   // 첫 프레임의 now 는 last 보다 이를 수 있다
+  if (t >= END) playing = false;
+  show();
+  if (playing) requestAnimationFrame(frame);
+}
+function play() {
+  if (playing) return;
+  if (t >= END) t = 0;
+  $('poster').hidden = true; playing = true; last = performance.now(); show(); requestAnimationFrame(frame);
+}
+function pause() { playing = false; ui(); }
+const toggle = () => playing ? pause() : play();
+
+$('poster').onclick = () => { play(); $('play').focus({ preventScroll: true }); };
+$('play').onclick = toggle;
+$('again').onclick = () => { t = 0; play(); };
+$('seek').oninput = e => { $('poster').hidden = true; t = +e.target.value; show(); };
+document.addEventListener('keydown', e => { if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); } });
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+function applyStatic() {
+  document.documentElement.lang = (lang === 'ko-easy' ? 'ko' : lang); document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+}
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; applyStatic(); refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 글자 크기를 다시 맞춘다
+new ResizeObserver(() => refit()).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+applyStatic(); labels();
+
+// ?autoplay=1 자동 재생, ?t=11 특정 시점에서 정지한 채 열기
+const q = new URLSearchParams(location.search);
+if (q.has('t')) { t = Math.max(0, Math.min(END, +q.get('t') || 0)); $('poster').hidden = true; show(); }
+else { render(3); ui(); if (q.get('autoplay') === '1') play(); }
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

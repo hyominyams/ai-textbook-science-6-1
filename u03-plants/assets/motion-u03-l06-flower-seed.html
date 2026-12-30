@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꽃의 구조와 씨앗 퍼짐 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    --p: #10B981; --p-deep: #047857; --p-soft: #D1FAE5; --paper: #F3FAF6; --ink: #17302a; --sub: #41594f; --line: #c6dfd3;
+    --a: #0E7FB8; --b: #D9541E; --c: #7B4FB3; --dye: #D61F3C; --good: #11623a; --bad: #B4322B; --ico-fill: #A7F3D0; --disp: var(--font); }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  /* 색약 모드: Okabe-Ito 고대비 + 기호 */
+  .cvd-mode { --a: #0072B2; --b: #D55E00; --c: #A84F86; --dye: #D55E00; --good: #005f46; --bad: #a84300; }
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  :is(:root[lang=zh], :root[lang=ja], html:lang(th), html:lang(km)) body { word-break: normal; } :root[lang=ja] body { word-break: auto-phrase; }
+  html:lang(th) :is(p, b, button, th, td, span, small, label) { line-height: 1.4; } html:lang(km) :is(p, b, button, th, td, span, small, label) { line-height: 1.55; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+  button:focus-visible, input:focus-visible { outline: .2rem solid #b45309; outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .lab > * > * { min-width: 0; min-height: 0; }
+  .view { grid-area: view; position: relative; border: .1rem solid #a5ccba; border-radius: .9rem; overflow: hidden; background: #e6efe4; box-shadow: inset 0 0 0 .1rem rgba(255,255,255,.5); }
+  .view > svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene text { font-family: Outfit, var(--font); font-weight: 700; } .scene .w { font-family: var(--font); }
+  .main { background: linear-gradient(#07865f, #04694c); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.2rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); box-shadow: 0 .15rem 0 #024131; }
+  .main:active { transform: translateY(.1rem); } .main .ico { width: 1.6rem; height: 1.6rem; }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .98rem; line-height: 1.15; font-weight: 700; padding: 0 .5rem; } .sec:hover { background: #b6f2d6; }
+  .opt { background: #fff; border: .1rem solid var(--line); border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.15; padding: .2rem .4rem; } .opt:hover { border-color: var(--p); }
+  .opt[aria-pressed=true] { background: var(--p-soft); border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); color: var(--p-deep); }
+  .busy :is(.main, .opt) { opacity: .55; cursor: default; } .busy .opt[aria-pressed=true] { opacity: 1; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: #065f46; font-size: 1.05rem; line-height: 1.22; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; } .msg.good { background: #DDF5E6; color: var(--good); --ico-fill: #b5e6c8; } .msg.bad { background: #FDEBDD; color: #8a3a10; --ico-fill: #ffd3b0; }
+  .cvd-mode .msg.good { background: #d9f0ea; } .card { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; }
+  .ml { font-size: calc(var(--u) * .82px); } .t { font-size: calc(var(--u) * 1px); }
+  .chip { position: absolute; background: rgba(12,44,34,.82); color: #fff; border-radius: 1.2rem; padding: .15rem .8rem; font: 700 1.1rem/1.5 Outfit, var(--font); --ico-fill: rgba(255,255,255,.25); white-space: nowrap; }
+  /* 배치: 장면 + 조작판 + 안내. 조작판은 12칸이고 --n1/--n2/--n3은 보통·책 속·세로 화면에서 차지하는 칸 수 */
+  html { font-size: min(calc(100vw / 52), calc(100vh / 39), 22px); }
+  .lab { grid-template: "view side" minmax(0, 1fr) "msg msg" 3.6rem / minmax(0, 1fr) 19.5rem; }
+  .side { grid-area: side; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: var(--ra); gap: .5rem; } .side > * { grid-column: span var(--n1, 12); min-width: 0; min-height: 0; }
+  .side .sec { font-size: 1rem; } .side h2 { font: 800 1.05rem/1.9rem var(--disp); text-align: center; background: var(--p-deep); color: #fff; }
+  .tab { border-radius: .7rem .7rem 0 0; border-bottom: .2rem solid var(--line); color: var(--sub); font-family: var(--disp); font-size: 1.05rem; line-height: 1.15; font-weight: 800; padding: .1rem .3rem; } .tab[aria-selected=true] { color: var(--p-deep); border-color: var(--p-deep); background: var(--p-soft); }
+  .side [hidden] { display: none; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; } td, th { font-size: .98rem; line-height: 1.15; text-align: center; border-bottom: .08rem solid #d9e9e0; padding: 0 .2rem; } th { background: #ecf7f1; color: var(--sub); font-weight: 700; } td { font-weight: 700; } .num { font-family: Outfit, var(--font); font-weight: 700; }
+  @media (min-aspect-ratio: 3/2) { html { font-size: min(calc(100vw / 66), calc(100vh / 36), 22px); } .lab { grid-template-columns: minmax(0, 1fr) 22rem; } }
+  @media (max-aspect-ratio: 6/5) { html { font-size: min(calc(100vw / 42), calc(100vh / 43), 22px); } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--sb) "msg" 3.8rem / minmax(0, 1fr); } .side { grid-template-rows: var(--rb); } .side > * { grid-column: span var(--n2, 12); } }   /* 책 속 크기: 글자를 키운다 */
+  @media (max-aspect-ratio: 4/5) { html { font-size: min(calc(100vw / 34), calc(100vh / 58), 22px); } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--sc) "msg" 5rem / minmax(0, 1fr); } .side { grid-template-rows: var(--rc); } .side > * { grid-column: span var(--n3, 12); } }
+  .lab { --ra: 3rem 3.5rem 3.3rem minmax(0, 15rem) minmax(0, 1fr) 2.6rem; --sb: 14.2rem; --rb: 2.7rem 3.3rem minmax(0, 1fr); --sc: 22rem; --rc: 2.8rem 3.3rem 3.1rem minmax(0, 1fr) 2.6rem; } .lab.t2 { --sb: 16.6rem; --ra: 3rem 6.6rem 3.6rem minmax(0, 14rem) minmax(0, 1fr) 2.6rem; --rb: 2.7rem 3.3rem minmax(0, 1fr); --sc: 25rem; --rc: 2.8rem 3.2rem 3.4rem minmax(0, 1fr) 2.6rem; }
+  .parts, .kinds { display: grid; grid-template: repeat(2, minmax(0, 6rem)) / repeat(2, minmax(0, 1fr)); gap: .5rem; } .kinds { grid-template-rows: repeat(2, minmax(0, 1fr)); } .part { display: grid; grid-template: minmax(0, 1fr) 1.7rem / minmax(0, 1fr); } .part svg { width: 100%; height: 100%; min-height: 0; } .part span { line-height: 1.6rem; }
+  .kind { display: grid; grid-template: minmax(0, 1fr) / 2.4rem minmax(0, 1fr); align-items: center; gap: .2rem; } .kind svg { width: 100%; height: 100%; min-height: 0; }
+  .res table { height: 100%; } .res td span { display: block; } .res th { height: 1.8rem; } .res tr:last-child td { border: 0; } .res .ico { color: var(--good); } #bee, #apart { display: flex; align-items: center; justify-content: center; gap: .4rem; }
+  .gap { visibility: hidden; }
+  @media (max-aspect-ratio: 6/5) { .gap { display: none; } .parts, .kinds { grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr)); } }
+  @media (max-aspect-ratio: 6/5) and (min-aspect-ratio: 4/5) { .side { --pt: 5; } .kind { grid-template-columns: 1.7rem minmax(0, 1fr); padding: .1rem .2rem; font-size: .92rem; } .t2 #reset { order: 2; } .t2 .res { order: 3; grid-column: span 7; } .t2 .kinds { grid-column: span 12; } .t2 #go { grid-column: span 5; order: 1; } .lab.t2 { --rb: 2.7rem 3.1rem 3.4rem 3rem minmax(0, 1fr); } .t2 .res { grid-row: 3 / 6; grid-column: 6 / 13; } .t2 #go { grid-row: 3; } .t2 #reset { grid-row: 4; grid-column: 1 / 6; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g-wall" x2="0" y2="1"><stop offset="0" stop-color="#dfe9dd"/><stop offset=".55" stop-color="#eef2e4"/><stop offset="1" stop-color="#d5ddc9"/></linearGradient>
+<linearGradient id="g-wood" x2="0" y2="1"><stop offset="0" stop-color="#e3bd8a"/><stop offset=".5" stop-color="#cf9f66"/><stop offset="1" stop-color="#b47f48"/></linearGradient>
+<linearGradient id="g-edge" x2="0" y2="1"><stop offset="0" stop-color="#9c6a38"/><stop offset="1" stop-color="#6e4722"/></linearGradient>
+<linearGradient id="g-pane" x2=".4" y2="1"><stop offset="0" stop-color="#a9dcf6"/><stop offset=".6" stop-color="#e4f6f4"/><stop offset="1" stop-color="#cfeac0"/></linearGradient>
+<linearGradient id="g-beam" x2=".6" y2="1"><stop offset="0" stop-color="#fff8d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></linearGradient>
+<radialGradient id="g-sh"><stop offset="0" stop-color="#2a1705" stop-opacity=".6"/><stop offset=".55" stop-color="#2a1705" stop-opacity=".3"/><stop offset="1" stop-color="#2a1705" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-glass"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".1" stop-color="#d9eef2" stop-opacity=".25"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/><stop offset=".75" stop-color="#9fc0c8" stop-opacity=".08"/><stop offset=".94" stop-color="#7fa3ad" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
+<linearGradient id="g-round"><stop offset="0" stop-color="#001a14" stop-opacity=".35"/><stop offset=".22" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#001a14" stop-opacity=".42"/></linearGradient>
+<linearGradient id="g-metal" x2="0" y2="1"><stop offset="0" stop-color="#f7fafc"/><stop offset=".3" stop-color="#c4d0d9"/><stop offset=".55" stop-color="#8d9ca8"/><stop offset="1" stop-color="#5f6e7a"/></linearGradient>
+<linearGradient id="g-metalx"><stop offset="0" stop-color="#76858f"/><stop offset=".25" stop-color="#f7fafc"/><stop offset=".5" stop-color="#c4d0d9"/><stop offset="1" stop-color="#5f6e7a"/></linearGradient>
+<linearGradient id="g-darkx"><stop offset="0" stop-color="#11191d"/><stop offset=".28" stop-color="#5c6b73"/><stop offset=".55" stop-color="#29343a"/><stop offset="1" stop-color="#0d1417"/></linearGradient>
+<linearGradient id="g-stem"><stop offset="0" stop-color="#3f7a35"/><stop offset=".35" stop-color="#a5cf78"/><stop offset="1" stop-color="#3d7334"/></linearGradient>
+<linearGradient id="g-pot"><stop offset="0" stop-color="#8e4526"/><stop offset=".3" stop-color="#dd8a5e"/><stop offset="1" stop-color="#8a4022"/></linearGradient>
+<linearGradient id="g-soil" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#3f2917"/></linearGradient>
+<linearGradient id="g-leafsh" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".48" stop-color="#fff" stop-opacity=".05"/><stop offset=".52" stop-color="#00200f" stop-opacity=".22"/><stop offset="1" stop-color="#00200f" stop-opacity=".05"/></linearGradient>
+<radialGradient id="g-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#fff3c4" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".4" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#00130c" stop-opacity=".4"/></radialGradient>
+<linearGradient id="g-sky" x2="0" y2="1"><stop offset="0" stop-color="#5fb4e6"/><stop offset=".6" stop-color="#b7e2f5"/><stop offset="1" stop-color="#eefaf6"/></linearGradient>
+<linearGradient id="g-grass" x2="0" y2="1"><stop offset="0" stop-color="#a5d67d"/><stop offset="1" stop-color="#4c9147"/></linearGradient>
+</defs></svg>
+<main class="lab" id="lab">
+<section class="view"><svg class="scene" id="sc" role="img" data-aria="viewA"></svg></section>
+  <section class="side">
+    <button type="button" class="tab" role="tab" data-t="1" data-i="tab1" style="--n1:6;--n2:6;--n3:6"></button><button type="button" class="tab" role="tab" data-t="2" data-i="tab2" style="--n1:6;--n2:6;--n3:6"></button>
+    <button type="button" class="main x1" id="bee" style="--n2:5"></button><button type="button" class="opt x1" id="apart" style="--n2:4"></button>
+    <div class="parts x1" id="parts" style="order:var(--pt,0)"></div>
+    <div class="kinds x2" id="kinds"></div><button type="button" class="main x2" id="go"></button>
+    <div class="res card x2"><table id="res"></table></div>
+    <span class="gap"></span>
+    <button type="button" class="sec" id="reset" style="--n2:3"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button>
+  </section>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+/* ---------- 11개 언어 ---------- */
+const I18N = {
+  ko: {
+    title: "꽃의 구조와 씨앗 퍼짐 실험실",
+    viewA: "꽃을 분해하고 씨앗이 퍼지는 모습을 보는 들판",
+    tab1: "꽃의 구조",
+    tab2: "씨앗 퍼짐",
+    sepal: "꽃받침",
+    petal: "꽃잎",
+    stamen: "수술",
+    pistil: "암술",
+    apart: "꽃 분해하기",
+    join: "꽃 조립하기",
+    bee: "꿀벌 꽃가루받이",
+    reset: "초기화",
+    first: "꽃의 부분을 눌러 하나씩 떼어 보고, 하는 일을 알아봐요!",
+    dSepal: "꽃받침: 꽃잎을 밑에서 받치고 보호해요.",
+    dPetal: "꽃잎: 암술과 수술을 보호하고 곤충을 불러 모아요.",
+    dStamen: "수술: 끝에 있는 꽃밥에서 꽃가루를 만들어요.",
+    dPistil: "암술: 꽃가루를 받아 밑부분에서 씨를 만들어요.",
+    bee1: "꿀벌이 꿀을 먹는 동안 몸에 꽃가루가 묻어요…",
+    bee2: "꽃가루가 암술에 옮겨 붙었어요! 이것이 꽃가루받이예요. 이제 씨가 생기고 열매로 자라요.",
+    first2: "식물을 고르고 [씨앗 퍼뜨리기]를 눌러 봐요. 씨앗은 어떻게 멀리 갈까요?",
+    dan: "민들레",
+    coc: "도꼬마리",
+    bal: "봉선화",
+    lot: "연꽃",
+    go: "씨앗 퍼뜨리기",
+    run: "퍼지는 중…",
+    way: "퍼지는 방법",
+    how: "식물",
+    mDan: "바람에 날려서",
+    mCoc: "동물에 붙어서",
+    mBal: "스스로 터져서",
+    mLot: "물에 떠서",
+    rDan: "민들레: 가벼운 갓털이 있어 바람을 타고 멀리 날아가요.",
+    rCoc: "도꼬마리: 갈고리 가시가 동물 털에 붙어 옮겨 다녀요.",
+    rBal: "봉선화: 익은 열매가 터지면서 씨가 튀어 나가요.",
+    rLot: "연꽃: 씨가 든 연밥이 물에 떠서 흘러가요.",
+    all: "네 가지 방법을 모두 봤어요! 씨가 멀리 퍼지면 새로운 곳에서 넉넉히 자랄 수 있어요."
+  },
+  en: {
+    title: "Flower Parts and Seed Dispersal Lab",
+    viewA: "A meadow where you take a flower apart and watch seeds spread",
+    tab1: "Flower parts",
+    tab2: "Seed dispersal",
+    sepal: "Sepals",
+    petal: "Petals",
+    stamen: "Stamens",
+    pistil: "Pistil",
+    apart: "Take apart",
+    join: "Put together",
+    bee: "Bee pollination",
+    reset: "Reset",
+    first: "Tap each part to pull it off and learn what it does!",
+    dSepal: "Sepals: they hold up and protect the petals from below.",
+    dPetal: "Petals: they protect the inner parts and attract insects.",
+    dStamen: "Stamens: the anthers at the tips make pollen.",
+    dPistil: "Pistil: it receives pollen and makes seeds at its base.",
+    bee1: "While the bee drinks nectar, pollen sticks to its body…",
+    bee2: "The pollen reached the pistil! This is pollination. Now seeds form and a fruit grows.",
+    first2: "Pick a plant and press [Spread seeds]. How do seeds travel far?",
+    dan: "Dandelion",
+    coc: "Cocklebur",
+    bal: "Balsam",
+    lot: "Lotus",
+    go: "Spread seeds",
+    run: "Spreading…",
+    way: "How it spreads",
+    how: "Plant",
+    mDan: "By wind",
+    mCoc: "On animals",
+    mBal: "By bursting",
+    mLot: "On water",
+    rDan: "Dandelion: light tufts let the seeds ride far on the wind.",
+    rCoc: "Cocklebur: hooked spines cling to animal fur and travel along.",
+    rBal: "Balsam: the ripe pod bursts and shoots the seeds out.",
+    rLot: "Lotus: the pod with its seeds floats away on the water.",
+    all: "You saw all four ways! Seeds that travel far find new places with room to grow."
+  },
+  zh: {
+    title: "花的结构与种子传播实验室",
+    viewA: "可以拆开花朵、观察种子传播的草地",
+    tab1: "花的结构",
+    tab2: "种子传播",
+    sepal: "萼片",
+    petal: "花瓣",
+    stamen: "雄蕊",
+    pistil: "雌蕊",
+    apart: "拆开花",
+    join: "组装花",
+    bee: "蜜蜂传粉",
+    reset: "重置",
+    first: "点花的各部分，一个个取下来，看看有什么作用！",
+    dSepal: "萼片：在下面托住并保护花瓣。",
+    dPetal: "花瓣：保护雌蕊和雄蕊，还能吸引昆虫。",
+    dStamen: "雄蕊：顶端的花药产生花粉。",
+    dPistil: "雌蕊：接受花粉，在底部形成种子。",
+    bee1: "蜜蜂采蜜时，身上沾了花粉…",
+    bee2: "花粉落到雌蕊上了！这就是传粉。接着会形成种子，长成果实。",
+    first2: "选择植物，按[传播种子]。种子怎样到远处去？",
+    dan: "蒲公英",
+    coc: "苍耳",
+    bal: "凤仙花",
+    lot: "荷花",
+    go: "传播种子",
+    run: "传播中…",
+    way: "传播方式",
+    how: "植物",
+    mDan: "随风飘",
+    mCoc: "粘在动物身上",
+    mBal: "自己弹开",
+    mLot: "随水漂",
+    rDan: "蒲公英：有轻轻的冠毛，能随风飞得很远。",
+    rCoc: "苍耳：钩刺粘在动物毛上，被带到别处。",
+    rBal: "凤仙花：成熟的果实裂开，把种子弹出去。",
+    rLot: "荷花：装着种子的莲蓬在水上漂走。",
+    all: "四种方式都看过了！种子传得远，就能在新的地方好好生长。"
+  },
+  vi: {
+    title: "Phòng thí nghiệm cấu tạo hoa và phát tán hạt",
+    viewA: "Cánh đồng để tách hoa và xem hạt phát tán",
+    tab1: "Cấu tạo hoa",
+    tab2: "Phát tán hạt",
+    sepal: "Đài hoa",
+    petal: "Cánh hoa",
+    stamen: "Nhị",
+    pistil: "Nhụy",
+    apart: "Tách hoa",
+    join: "Ghép hoa",
+    bee: "Ong thụ phấn",
+    reset: "Làm lại",
+    first: "Chạm vào từng phần của hoa để tách ra và tìm hiểu vai trò!",
+    dSepal: "Đài hoa: nâng đỡ và bảo vệ cánh hoa từ bên dưới.",
+    dPetal: "Cánh hoa: bảo vệ nhị, nhụy và thu hút côn trùng.",
+    dStamen: "Nhị: bao phấn ở đầu nhị tạo ra phấn hoa.",
+    dPistil: "Nhụy: nhận phấn hoa và tạo hạt ở phần gốc.",
+    bee1: "Khi ong hút mật, phấn hoa dính vào mình ong…",
+    bee2: "Phấn hoa đã sang nhụy! Đó là sự thụ phấn. Sau đó hạt hình thành và quả lớn lên.",
+    first2: "Chọn một cây rồi bấm [Phát tán hạt]. Hạt đi xa bằng cách nào?",
+    dan: "Bồ công anh",
+    coc: "Ké đầu ngựa",
+    bal: "Bóng nước",
+    lot: "Hoa sen",
+    go: "Phát tán hạt",
+    run: "Đang phát tán…",
+    way: "Cách phát tán",
+    how: "Cây",
+    mDan: "Nhờ gió",
+    mCoc: "Nhờ động vật",
+    mBal: "Tự nứt bắn ra",
+    mLot: "Nhờ nước",
+    rDan: "Bồ công anh: chùm lông nhẹ giúp hạt bay xa theo gió.",
+    rCoc: "Ké đầu ngựa: gai móc bám vào lông động vật và được mang đi.",
+    rBal: "Bóng nước: quả chín nứt ra, bắn hạt đi.",
+    rLot: "Hoa sen: gương sen chứa hạt nổi và trôi trên nước.",
+    all: "Đã xem cả bốn cách! Hạt đi xa sẽ có chỗ mới rộng rãi để lớn lên."
+  },
+  ja: {
+    title: "花のつくりと種の広がり実験室",
+    viewA: "花を分解し、種が広がる様子を見る野原",
+    tab1: "花のつくり",
+    tab2: "種の広がり",
+    sepal: "がく",
+    petal: "花びら",
+    stamen: "おしべ",
+    pistil: "めしべ",
+    apart: "花を分解する",
+    join: "花を組み立てる",
+    bee: "ミツバチの受粉",
+    reset: "リセット",
+    first: "花の部分を押して1つずつはずし、はたらきを調べましょう！",
+    dSepal: "がく：花びらを下から支えて守ります。",
+    dPetal: "花びら：めしべとおしべを守り、虫を呼びよせます。",
+    dStamen: "おしべ：先にあるやくで花粉を作ります。",
+    dPistil: "めしべ：花粉を受け取り、根もとで種を作ります。",
+    bee1: "ミツバチがみつを吸う間に、体に花粉がつきます…",
+    bee2: "花粉がめしべにつきました！これが受粉です。このあと種ができ、実に育ちます。",
+    first2: "植物を選んで[種を広げる]を押しましょう。種はどうやって遠くへ行くのかな？",
+    dan: "タンポポ",
+    coc: "オナモミ",
+    bal: "ホウセンカ",
+    lot: "ハス",
+    go: "種を広げる",
+    run: "広がっています…",
+    way: "広がり方",
+    how: "植物",
+    mDan: "風に飛ばされて",
+    mCoc: "動物について",
+    mBal: "自分ではじけて",
+    mLot: "水にういて",
+    rDan: "タンポポ：軽いわた毛で風に乗り、遠くまで飛びます。",
+    rCoc: "オナモミ：かぎ形のとげが動物の毛について運ばれます。",
+    rBal: "ホウセンカ：熟した実がはじけて種が飛び出します。",
+    rLot: "ハス：種の入った花たくが水にういて流れます。",
+    all: "4つの方法を全部見ました！種が遠くへ広がると、新しい場所でのびのび育てます。"
+  },
+  ru: {
+    title: "Лаборатория: цветок и расселение семян",
+    viewA: "Луг, где разбирают цветок и смотрят, как разлетаются семена",
+    tab1: "Части цветка",
+    tab2: "Расселение семян",
+    sepal: "Чашелистики",
+    petal: "Лепестки",
+    stamen: "Тычинки",
+    pistil: "Пестик",
+    apart: "Разобрать цветок",
+    join: "Собрать цветок",
+    bee: "Опыление пчелой",
+    reset: "Сброс",
+    first: "Нажимай на части цветка, снимай их и узнавай, что они делают!",
+    dSepal: "Чашелистики: поддерживают и защищают лепестки снизу.",
+    dPetal: "Лепестки: защищают пестик и тычинки, привлекают насекомых.",
+    dStamen: "Тычинки: в пыльниках на концах образуется пыльца.",
+    dPistil: "Пестик: принимает пыльцу, внизу образуются семена.",
+    bee1: "Пока пчела пьёт нектар, к телу прилипает пыльца…",
+    bee2: "Пыльца попала на пестик! Это опыление. Теперь появятся семена и вырастет плод.",
+    first2: "Выбери растение и нажми [Разбросать семена]. Как семена попадают далеко?",
+    dan: "Одуванчик",
+    coc: "Дурнишник",
+    bal: "Бальзамин",
+    lot: "Лотос",
+    go: "Разбросать семена",
+    run: "Разлетаются…",
+    way: "Способ",
+    how: "Растение",
+    mDan: "Ветром",
+    mCoc: "На животных",
+    mBal: "Взрывом плода",
+    mLot: "По воде",
+    rDan: "Одуванчик: лёгкие хохолки уносят семена далеко по ветру.",
+    rCoc: "Дурнишник: крючки цепляются за шерсть животных.",
+    rBal: "Бальзамин: спелый плод лопается и выстреливает семенами.",
+    rLot: "Лотос: коробочка с семенами уплывает по воде.",
+    all: "Ты увидел все четыре способа! Далеко улетев, семена находят место для роста."
+  },
+  th: {
+    title: "ห้องทดลองส่วนของดอกและการกระจายเมล็ด",
+    viewA: "ทุ่งหญ้าสำหรับแยกส่วนดอกไม้และดูเมล็ดกระจาย",
+    tab1: "ส่วนของดอก",
+    tab2: "การกระจายเมล็ด",
+    sepal: "กลีบเลี้ยง",
+    petal: "กลีบดอก",
+    stamen: "เกสรเพศผู้",
+    pistil: "เกสรเพศเมีย",
+    apart: "แยกส่วนดอก",
+    join: "ประกอบดอก",
+    bee: "ผึ้งช่วยผสมเกสร",
+    reset: "เริ่มใหม่",
+    first: "แตะส่วนของดอกเพื่อดึงออกทีละส่วน แล้วดูว่าทำหน้าที่อะไร!",
+    dSepal: "กลีบเลี้ยง: รองรับและปกป้องกลีบดอกจากด้านล่าง",
+    dPetal: "กลีบดอก: ปกป้องเกสรและดึงดูดแมลง",
+    dStamen: "เกสรเพศผู้: อับเรณูที่ปลายสร้างละอองเรณู",
+    dPistil: "เกสรเพศเมีย: รับละอองเรณูและสร้างเมล็ดที่ส่วนล่าง",
+    bee1: "ขณะที่ผึ้งดูดน้ำหวาน ละอองเรณูติดตามตัวผึ้ง…",
+    bee2: "ละอองเรณูไปถึงเกสรเพศเมียแล้ว! นี่คือการถ่ายละอองเรณู ต่อไปจะเกิดเมล็ดและผล",
+    first2: "เลือกพืชแล้วกด [กระจายเมล็ด] เมล็ดไปได้ไกลอย่างไร?",
+    dan: "แดนดิไลออน",
+    coc: "กระชับ",
+    bal: "ต้นเทียน",
+    lot: "บัวหลวง",
+    go: "กระจายเมล็ด",
+    run: "กำลังกระจาย…",
+    way: "วิธีกระจาย",
+    how: "พืช",
+    mDan: "ปลิวตามลม",
+    mCoc: "ติดไปกับสัตว์",
+    mBal: "แตกแล้วดีดออก",
+    mLot: "ลอยไปกับน้ำ",
+    rDan: "แดนดิไลออน: มีพู่ขนเบา ปลิวตามลมไปได้ไกล",
+    rCoc: "กระชับ: หนามตะขอเกาะขนสัตว์แล้วติดไปที่อื่น",
+    rBal: "ต้นเทียน: ผลสุกแตกออกแล้วดีดเมล็ดไป",
+    rLot: "บัวหลวง: ฝักบัวที่มีเมล็ดลอยไปตามน้ำ",
+    all: "ดูครบทั้งสี่วิธีแล้ว! เมล็ดที่ไปไกลจะมีที่ใหม่ให้เติบโตได้ดี"
+  },
+  tl: {
+    title: "Laboratoryo ng Bulaklak at Pagkalat ng Buto",
+    viewA: "Parang kung saan hinihimay ang bulaklak at kumakalat ang mga buto",
+    tab1: "Bahagi ng bulaklak",
+    tab2: "Pagkalat ng buto",
+    sepal: "Sepal",
+    petal: "Talulot",
+    stamen: "Stamen",
+    pistil: "Pistil",
+    apart: "Himayin",
+    join: "Buuin",
+    bee: "Polinasyon ng bubuyog",
+    reset: "Ulitin",
+    first: "Pindutin ang bawat bahagi para tanggalin at alamin ang gawain nito!",
+    dSepal: "Sepal: sinusuportahan at pinoprotektahan ang talulot mula sa ilalim.",
+    dPetal: "Talulot: pinoprotektahan ang loob at umaakit ng mga insekto.",
+    dStamen: "Stamen: gumagawa ng polen ang anther sa dulo.",
+    dPistil: "Pistil: tumatanggap ng polen at gumagawa ng buto sa ilalim.",
+    bee1: "Habang umiinom ng nektar ang bubuyog, dumidikit ang polen sa katawan nito…",
+    bee2: "Umabot ang polen sa pistil! Ito ang polinasyon. Mabubuo na ang buto at lalaki ang bunga.",
+    first2: "Pumili ng halaman at pindutin ang [Ikalat ang buto]. Paano nakakarating sa malayo ang buto?",
+    dan: "Dandelion",
+    coc: "Cocklebur",
+    bal: "Kamantigue",
+    lot: "Lotus",
+    go: "Ikalat ang buto",
+    run: "Kumakalat…",
+    way: "Paraan ng pagkalat",
+    how: "Halaman",
+    mDan: "Sa hangin",
+    mCoc: "Sa hayop",
+    mBal: "Sa pagputok",
+    mLot: "Sa tubig",
+    rDan: "Dandelion: magaan ang himulmol kaya nadadala ng hangin sa malayo.",
+    rCoc: "Cocklebur: kumakapit ang mga kawit sa balahibo ng hayop.",
+    rBal: "Kamantigue: pumuputok ang hinog na bunga at tumatalsik ang buto.",
+    rLot: "Lotus: lumulutang sa tubig ang lalagyan ng mga buto.",
+    all: "Nakita mo ang apat na paraan! Ang butong nakakalayo ay may bagong lugar na tutubuan."
+  },
+  km: {
+    title: "មន្ទីរពិសោធន៍ផ្នែកផ្កា និងការរាយគ្រាប់",
+    viewA: "វាលស្មៅសម្រាប់ដោះផ្នែកផ្កា និងមើលគ្រាប់រាយ",
+    tab1: "ផ្នែកនៃផ្កា",
+    tab2: "ការរាយគ្រាប់",
+    sepal: "ត្របកទ្រ",
+    petal: "ត្របកផ្កា",
+    stamen: "កេសរឈ្មោល",
+    pistil: "កេសរញី",
+    apart: "ដោះផ្កា",
+    join: "ផ្គុំផ្កា",
+    bee: "ឃ្មុំផ្ទេរលម្អង",
+    reset: "សាជាថ្មី",
+    first: "ចុចផ្នែកផ្កាដើម្បីដោះម្ដងមួយ ហើយរៀនពីមុខងារ!",
+    dSepal: "ត្របកទ្រ៖ ទ្រ និងការពារត្របកផ្កាពីខាងក្រោម។",
+    dPetal: "ត្របកផ្កា៖ ការពារកេសរ និងទាក់ទាញសត្វល្អិត។",
+    dStamen: "កេសរឈ្មោល៖ ថង់នៅចុងបង្កើតលម្អង។",
+    dPistil: "កេសរញី៖ ទទួលលម្អង និងបង្កើតគ្រាប់នៅផ្នែកក្រោម។",
+    bee1: "ពេលឃ្មុំបឺតទឹកដម លម្អងជាប់លើខ្លួនវា…",
+    bee2: "លម្អងទៅដល់កេសរញីហើយ! នេះជាការផ្ទេរលម្អង។ បន្ទាប់មកកើតគ្រាប់ និងផ្លែ។",
+    first2: "ជ្រើសរុក្ខជាតិ ហើយចុច [រាយគ្រាប់]។ គ្រាប់ទៅឆ្ងាយដោយរបៀបណា?",
+    dan: "ដានដេលៀន",
+    coc: "កុកលប៊ួរ",
+    bal: "ផ្កាទៀន",
+    lot: "ឈូក",
+    go: "រាយគ្រាប់",
+    run: "កំពុងរាយ…",
+    way: "របៀបរាយ",
+    how: "រុក្ខជាតិ",
+    mDan: "តាមខ្យល់",
+    mCoc: "ជាប់លើសត្វ",
+    mBal: "ផ្ទុះដោយខ្លួនឯង",
+    mLot: "តាមទឹក",
+    rDan: "ដានដេលៀន៖ រោមស្រាលនាំគ្រាប់ហោះឆ្ងាយតាមខ្យល់។",
+    rCoc: "កុកលប៊ួរ៖ បន្លាទំពក់ជាប់រោមសត្វ ហើយទៅជាមួយ។",
+    rBal: "ផ្កាទៀន៖ ផ្លែទុំផ្ទុះ ខ្ទាតគ្រាប់ចេញ។",
+    rLot: "ឈូក៖ ផ្លែឈូកមានគ្រាប់អណ្ដែតតាមទឹក។",
+    all: "បានឃើញទាំងបួនរបៀប! គ្រាប់ទៅឆ្ងាយ មានកន្លែងថ្មីដុះលូតលាស់។"
+  },
+  mn: {
+    title: "Цэцгийн бүтэц ба үрийн тархалтын лаборатори",
+    viewA: "Цэцэг задалж, үр тархахыг харах нуга",
+    tab1: "Цэцгийн бүтэц",
+    tab2: "Үрийн тархалт",
+    sepal: "Цоморлиг",
+    petal: "Дэлбээ",
+    stamen: "Дохиур",
+    pistil: "Анагар",
+    apart: "Цэцэг задлах",
+    join: "Цэцэг угсрах",
+    bee: "Зөгийн тоос хүртээлт",
+    reset: "Дахин эхлэх",
+    first: "Цэцгийн хэсгийг дарж нэг нэгээр салгаад үүргийг нь мэдээрэй!",
+    dSepal: "Цоморлиг: дэлбээг доороос нь тулж хамгаална.",
+    dPetal: "Дэлбээ: дохиур, анагарыг хамгаалж, шавж татна.",
+    dStamen: "Дохиур: үзүүрийн тоосовчинд тоос үүснэ.",
+    dPistil: "Анагар: тоос хүлээн авч, доод хэсэгтээ үр үүсгэнэ.",
+    bee1: "Зөгий шүүс сорох зуур биед нь тоос наалдана…",
+    bee2: "Тоос анагарт хүрлээ! Энэ бол тоос хүртэлт. Одоо үр үүсэж, жимс болно.",
+    first2: "Ургамал сонгоод [Үр тараах]-ыг дар. Үр яаж хол явдаг вэ?",
+    dan: "Багваахай",
+    coc: "Хонин зангуу",
+    bal: "Хумсан цэцэг",
+    lot: "Бадамлянхуа",
+    go: "Үр тараах",
+    run: "Тархаж байна…",
+    way: "Тархах арга",
+    how: "Ургамал",
+    mDan: "Салхиар",
+    mCoc: "Амьтанд наалдаж",
+    mBal: "Өөрөө хагарч",
+    mLot: "Усаар",
+    rDan: "Багваахай: хөнгөн үсэнцрээрээ салхинд хол ниснэ.",
+    rCoc: "Хонин зангуу: дэгээ өргөс нь амьтны үсэнд наалдаж явдаг.",
+    rBal: "Хумсан цэцэг: боловсорсон үр хагарч, үрээ цацна.",
+    rLot: "Бадамлянхуа: үртэй толгой нь усанд хөвж явна.",
+    all: "Дөрвөн аргыг бүгдийг үзлээ! Хол тархсан үр шинэ газар сайн ургана."
+  },
+  uz: {
+    title: "Gul tuzilishi va urug‘ tarqalishi laboratoriyasi",
+    viewA: "Gulni qismlarga ajratib, urug‘ tarqalishini ko‘radigan o‘tloq",
+    tab1: "Gul tuzilishi",
+    tab2: "Urug‘ tarqalishi",
+    sepal: "Gulkosacha",
+    petal: "Gulbarg",
+    stamen: "Changchi",
+    pistil: "Urug‘chi",
+    apart: "Gulni ajratish",
+    join: "Gulni yig‘ish",
+    bee: "Asalari changlatishi",
+    reset: "Qaytadan",
+    first: "Gul qismlarini bosib birma-bir ajrating va vazifasini bilib oling!",
+    dSepal: "Gulkosacha: gulbarglarni pastdan ushlab, himoya qiladi.",
+    dPetal: "Gulbarg: ichki qismlarni himoya qiladi va hasharotlarni jalb etadi.",
+    dStamen: "Changchi: uchidagi changdonda gul changi hosil bo‘ladi.",
+    dPistil: "Urug‘chi: changni qabul qilib, pastki qismida urug‘ hosil qiladi.",
+    bee1: "Asalari nektar ichayotganda tanasiga chang yopishadi…",
+    bee2: "Chang urug‘chiga yetdi! Bu changlanish. Endi urug‘ hosil bo‘lib, meva o‘sadi.",
+    first2: "O‘simlikni tanlab, [Urug‘ tarqatish]ni bosing. Urug‘ uzoqqa qanday boradi?",
+    dan: "Qoqigul",
+    coc: "Qo‘ytikan",
+    bal: "Xina guli",
+    lot: "Lotos",
+    go: "Urug‘ tarqatish",
+    run: "Tarqalmoqda…",
+    way: "Tarqalish usuli",
+    how: "O‘simlik",
+    mDan: "Shamolda",
+    mCoc: "Hayvonga yopishib",
+    mBal: "O‘zi yorilib",
+    mLot: "Suvda suzib",
+    rDan: "Qoqigul: yengil popugi bilan shamolda uzoqqa uchadi.",
+    rCoc: "Qo‘ytikan: ilmoqli tikanlari hayvon junida ko‘chib yuradi.",
+    rBal: "Xina guli: pishgan meva yorilib, urug‘ini otadi.",
+    rLot: "Lotos: urug‘li bosh qismi suvda suzib ketadi.",
+    all: "To‘rtala usulni ko‘rdingiz! Uzoqqa borgan urug‘ yangi joyda yaxshi o‘sadi."
+  }
+};
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { a: '●', b: '▲', c: '◆' }, sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e); const r = range.getBoundingClientRect(), box = e.closest('[data-box]') || e;
+      return r.width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1 || r.height - parseFloat(c.fontSize) * .5 > e.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+/* 장면 틀: 최소 W×H가 늘 보이고, 남는 자리에는 하늘·바닥이 더 보인다. --u는 1rem의 장면 길이 */
+function frame(svg, W, H, cx, base) {
+  const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return null;
+  const s = Math.min(w / W, h / H), v = { s, x: cx - w / s / 2, y: base - h / s, w: w / s, h: h / s };
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  svg.style.setProperty('--u', parseFloat(getComputedStyle(document.documentElement).fontSize) / s); return v;
+}
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) { busy = b; $('lab').classList.toggle('busy', b); document.querySelectorAll('.main, .opt').forEach(e => e.setAttribute('aria-disabled', b)); }
+
+/* ---------- 움직임과 그림 부품 ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const seg01 = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+const f1 = v => +v.toFixed(1), put = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+/* 씨앗이 같은 난수: 다시 그려도 같은 무늬 */
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const mix = (a, b, p) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+/* 초기화를 누르면 gen이 바뀌어 진행 중이던 움직임이 모두 끝난다 */
+let gen = 0;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const g = gen; let t = 0, was = performance.now();
+  (function step() { if (g !== gen) return; const n = performance.now(); t += Math.min(60, n - was); was = n; const p = Math.min(1, t / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+/* 늘 도는 작은 움직임(잎 흔들림, 김): 화면에 보일 때만 돈다 */
+const idle = f => { if (calm) return f(0); let seen = true; new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe($('sc')); (function step(n) { if (seen) f(n / 1000); requestAnimationFrame(step); })(performance.now()); };
+const shadow = (x, y, rx, ry = 6) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#g-sh)"/>`;
+const at = (x, y, s, r, g) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r)}) scale(${s})">${g}</g>`;
+const tag = (x, y, text, col = 'var(--ink)', anchor = 'middle') => `<text class="t w" x="${x}" y="${y}" text-anchor="${anchor}" fill="${col}" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${text}</text>`;
+/* 잎: 원점은 잎자루 끝, +x로 뻗는다 */
+const LEAF = { oval: 'M0 0C12 -20 44 -24 72 0C44 24 12 20 0 0Z', long: 'M0 0C16 -11 52 -13 84 0C52 13 16 11 0 0Z' };
+const veins = (L, W, n) => `M0 0H${L * .96}${many(n, i => { const x = L * (.1 + .72 * i / n), h = W * Math.sin(Math.PI * (x / L * .8 + .16)); return `M${f1(x)} 0q${f1(L * .06)} ${f1(-h * .7)} ${f1(L * .13)} ${f1(-h)}M${f1(x)} 0q${f1(L * .06)} ${f1(h * .7)} ${f1(L * .13)} ${f1(h)}`; })}`;
+const leaf = (kind = 'oval', col = '#5da04a', vein = '#d6ebaf') => { const [L, W] = kind === 'oval' ? [72, 14] : [84, 8]; return `<path d="${LEAF[kind]}" fill="${col}"/><path d="${LEAF[kind]}" fill="url(#g-leafsh)"/><path d="${veins(L, W, 7)}" fill="none" stroke="${vein}" stroke-width="1" stroke-opacity=".75"/><path d="${LEAF[kind]}" fill="none" stroke="#173f1c" stroke-opacity=".35" stroke-width="1"/>`; };
+/* 뿌리: 가운데에서 점점 가늘어지며 가지를 친다 */
+function rootPath(seed, n, len, wide, hairs) {
+  const r = rnd(seed); let thin = '', hair = '';
+  for (let i = 0; i < n; i++) {
+    const a = (n === 1 ? 0 : (i / (n - 1) - .5) * 2) * wide + (r() - .5) * .15; let x = 0, y = 0; const L = len * (.75 + r() * .25), k = 14; thin += `M0 0`;
+    for (let j = 1; j <= k; j++) { const b = a * (1 - j / k * .75) + Math.sin(j * 1.3 + i * 2) * .22, nx = x + Math.sin(b) * L / k, ny = y + Math.cos(b) * L / k; thin += `L${f1(nx)} ${f1(ny)}`;
+      if (hairs && j > 2) for (let h = 0; h < 5; h++) { const t = h / 5, px = x + (nx - x) * t, py = y + (ny - y) * t, s = h % 2 ? 1 : -1, l = 3 + r() * 3.5; hair += `M${f1(px)} ${f1(py)}l${f1(s * l)} ${f1(l * .45 - 1)}`; }
+      x = nx; y = ny; }
+  }
+  return [thin, hair];
+}
+/* 식물 여섯 가지의 기관 그림: 가운데가 원점, 약 60×60 */
+const ray = (n, f, a0 = 0) => many(n, i => `<g transform="rotate(${f1(a0 + i * 360 / n)})">${f(i)}</g>`);
+const pap = (s = 1) => `<g transform="scale(${s})"><path d="M0 14V-6" stroke="#cbbf9d" stroke-width="1.200"/><path d="${many(13, i => { const a = -1.35 + i * .225; return `M0 -6L${f1(Math.sin(a) * 17)} ${f1(-6 - Math.cos(a) * 15)}`; })}" stroke="#fff" stroke-width="1.500"/><path d="${many(13, i => { const a = -1.35 + i * .225; return `M0 -6L${f1(Math.sin(a) * 17)} ${f1(-6 - Math.cos(a) * 15)}`; })}" stroke="#b9c2b4" stroke-width=".5"/><path d="M0 12Q3.500 19 0 27Q-3.500 19 0 12Z" fill="#8a5a2c" stroke="#5c3a18" stroke-width=".6"/></g>`;
+const burr = (s = 1) => `<g transform="scale(${s})"><path d="${many(26, i => { const a = i * .2417, x = Math.cos(a), y = Math.sin(a); return `M${f1(x * 9)} ${f1(y * 14)}L${f1(x * 15)} ${f1(y * 21)}q${f1(-y * 2.6)} ${f1(x * 2.6)} ${f1(-y * 3.6 - x)} ${f1(x * 3.6 - y)}`; })}" fill="none" stroke="#7b5a26" stroke-width="1.300" stroke-linecap="round"/><ellipse rx="11" ry="16" fill="#a6853f"/><ellipse rx="11" ry="16" fill="url(#g-ball)"/><path d="${many(9, i => `M${-7 + (i % 3) * 7} ${-8 + Math.floor(i / 3) * 8}l1.500 3.500q1.500 1 2.500 -.500`)}" stroke="#6b4a1c" stroke-width="1.200" fill="none" stroke-linecap="round"/><path d="M-4 -15L-6 -23M4 -15L6 -23" stroke="#7b5a26" stroke-width="2.600" stroke-linecap="round"/></g>`;
+const pod = (s = 1, col = '#8fc46a') => `<g transform="scale(${s})"><path d="M0 -22Q1 -28 0 -34" stroke="#5d9147" stroke-width="2.500" fill="none"/><path d="M0 -22C11 -16 13 4 0 22C-13 4 -11 -16 0 -22Z" fill="${col}" stroke="#4d7f3a" stroke-width="1"/><path d="M0 -22C11 -16 13 4 0 22C-13 4 -11 -16 0 -22Z" fill="url(#g-round)" opacity=".7"/><path d="M0 -21V21M-5 -16Q-7 2 -2 17M5 -16Q7 2 2 17" stroke="#4d7f3a" stroke-width=".9" fill="none"/><path d="${many(9, i => `M${i % 2 ? 9 : -9} ${-12 + i * 3}l${i % 2 ? 3 : -3} -1.500`)}" stroke="#d9ecc4" stroke-width=".9"/></g>`;
+const recep = (s = 1, seeds = 1) => `<g transform="scale(${s})"><path d="M0 30Q2 18 0 10" stroke="#5d9147" stroke-width="5" fill="none"/><path d="M-26 -10Q-20 14 -5 18H5Q20 14 26 -10Z" fill="#8a9a4a"/><path d="M-26 -10Q-20 14 -5 18H5Q20 14 26 -10Z" fill="url(#g-round)"/><ellipse cy="-10" rx="26" ry="11" fill="#b9c46a" stroke="#6c7a35" stroke-width="1"/>${[[-14, -12], [0, -16], [14, -12], [-7, -7], [8, -7], [-18, -6], [19, -6], [0, -3]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="2.500" fill="#4f5a23"/>${seeds ? `<ellipse cx="${x}" cy="${y - 1}" rx="3" ry="2.300" fill="#6b4a2a"/><circle cx="${x - 1}" cy="${y - 1.8}" r=".9" fill="#e6d3b0"/>` : ''}`).join('')}</g>`;
+const LPT = 'M0 4C-15 -8 -13 -28 0 -42C13 -28 15 -8 0 4Z';
+const lotusF = (s = 1) => `<g transform="scale(${s})"><g transform="translate(0 16)">${[[-82, 1], [82, 1], [-58, 1.05], [58, 1.05], [-30, 1.08], [30, 1.08], [0, 1.1]].map(([a, k]) => `<g transform="rotate(${a}) scale(${k})"><path d="${LPT}" fill="#f7a8c4"/><path d="${LPT}" fill="url(#g-leafsh)" opacity=".5"/><path d="M0 0V-34M-4 -4Q-8 -18 -2 -32M4 -4Q8 -18 2 -32" stroke="#d9688f" stroke-width=".7" fill="none"/></g>`).join('')}<ellipse cy="-9" rx="8" ry="5" fill="#ffd84d"/><path d="${many(9, i => `M${-8 + i * 2} -8l${f1((i - 4) * .9)} -9`)}" stroke="#f0b400" stroke-width="1.300"/>${[[-52, .8], [52, .8], [-20, .82], [20, .82]].map(([a, k]) => `<g transform="translate(0 3) rotate(${a}) scale(${k})"><path d="${LPT}" fill="#ffd3e1"/><path d="M0 0V-32" stroke="#e58aab" stroke-width=".8"/></g>`).join('')}</g></g>`;
+const dandF = (s = 1) => `<g transform="scale(${s})">${ray(26, i => `<path d="M0 -8L-3 -26L-1.500 -28L0 -26L1.500 -28L3 -26Z" fill="${i % 2 ? '#ffc81f' : '#ffd94d'}" stroke="#d99a00" stroke-width=".4"/>`)}${ray(18, i => `<path d="M0 -4L-2.500 -18L2.500 -18Z" fill="${i % 2 ? '#ffdf66' : '#f7b500'}"/>`, 8)}<circle r="6" fill="#e59b00"/><path d="${many(10, i => `M${f1(Math.cos(i * .63) * 3)} ${f1(Math.sin(i * .63) * 3)}l${f1(Math.cos(i * .63) * 4)} ${f1(Math.sin(i * .63) * 4)}`)}" stroke="#ffe99a" stroke-width="1"/></g>`;
+const BPET = 'M0 0C-9 -6 -17 -18 -12 -27C-8 -32 -3 -30 0 -26C3 -30 8 -32 12 -27C17 -18 9 -6 0 0Z';
+const balsF = (s = 1, c = '#ee5f8d') => `<g transform="scale(${s})">${[-150, 150, -76, 76, 0].map(a => `<g transform="rotate(${a})"><path d="${BPET}" fill="${c}"/><path d="${BPET}" fill="url(#g-leafsh)" opacity=".55"/><path d="M0 -3V-22M0 -6Q-6 -13 -8 -24M0 -6Q6 -13 8 -24" stroke="#fff" stroke-opacity=".6" fill="none"/></g>`).join('')}<circle r="4.500" fill="#fff3c4"/></g>`;
+const DLEAF = 'M0 0L14 -4L20 -11L25 -5L34 -14L40 -6L52 -13L58 -5Q70 -5 76 0Q70 6 58 6L52 14L40 7L34 15L25 6L20 11L14 4Z';
+const HEART = 'M0 0C-8 -22 14 -32 34 -24C48 -18 58 -8 68 0C58 8 48 18 34 24C14 32 -8 22 0 0Z', TRI = 'M0 0L-6 -15L10 -24L16 -20L28 -26L34 -18L46 -17L50 -10L64 -6L70 0L64 6L50 10L46 17L34 18L28 26L16 20L10 24L-6 15Z';
+const blade2 = (d, c, v) => `<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#g-leafsh)"/><path d="${v}" stroke="#d6ebaf" stroke-width="1.500" fill="none"/><path d="${d}" fill="none" stroke="#173f1c" stroke-opacity=".4"/>`;
+const [tapT] = rootPath(5, 1, 50, .1, false), [fibT] = rootPath(23, 11, 44, 1.1, false);
+const latT = many(12, i => { const k = i % 2 ? 1 : -1, y = -18 + i * 3.4, l = 20 - i; return `M0 ${f1(y)}q${k * l * .5} 2 ${k * l} ${f1(8 + i % 3 * 2)}`; });
+const ORGAN = {
+  root: {
+    tap: `<path d="M-6 -30H6V-26H-6Z" fill="#7fb35a"/><path d="${latT}" stroke="#a8905c" stroke-width="2.200" fill="none" stroke-linecap="round"/><path d="${latT}" stroke="#f1e6c6" stroke-width="1.200" fill="none" stroke-linecap="round"/><path d="M-6 -27C-7 -8 -4 14 0 32C4 14 7 -8 6 -27Z" fill="#ecdcb2" stroke="#a8905c" stroke-width="1"/><path d="M-6 -27C-7 -8 -4 14 0 32C4 14 7 -8 6 -27Z" fill="url(#g-round)"/>`,
+    tub: `<path d="M0 -30C-2 -20 -14 -20 -16 -10M0 -30C2 -18 14 -20 15 -8M0 -30V-6" stroke="#9b6a4a" stroke-width="2.500" fill="none"/>${[[-15, 6, 14], [15, 8, -12], [0, 13, 2]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 -20C11 -12 12 6 0 22C-12 6 -11 -12 0 -20Z" fill="#a8405e"/><path d="M0 -20C11 -12 12 6 0 22C-12 6 -11 -12 0 -20Z" fill="url(#g-round)"/><path d="M-5 -4h5M1 5h5M-4 11h4" stroke="#6b1f38" stroke-width="1"/></g>`).join('')}`,
+    fib: `<path d="M-9 -30H9V-18Q0 -12 -9 -18Z" fill="#cfd9a0" stroke="#8c9a5a"/><g transform="translate(0 -18)"><path d="${fibT}" stroke="#a8905c" stroke-width="2.400" fill="none" stroke-linecap="round"/><path d="${fibT}" stroke="#f1e6c6" stroke-width="1.400" fill="none" stroke-linecap="round"/></g>` },
+  stem: {
+    dan: `<path d="M-30 14H30V30H-30Z" fill="url(#g-soil)"/>${[-168, -150, -128, -52, -30, -12].map(r => `<g transform="translate(0 12) rotate(${r}) scale(.42)"><path d="${DLEAF}" fill="#7fb35a"/><path d="M0 0H70" stroke="#d6ebaf" stroke-width="2.500"/></g>`).join('')}<path d="M-7 18V8Q0 3 7 8V18Z" fill="#c9d99a" stroke="var(--b)" stroke-width="2"/>`,
+    bal: `<path d="M-8 30C-9 10 -7 -10 -6 -30H6C7 -10 9 10 8 30Z" fill="#a9d480"/><path d="M-8 30C-9 10 -7 -10 -6 -30H6C7 -10 9 10 8 30Z" fill="url(#g-round)"/><path d="M-10 9Q0 14 10 9M-8 -12Q0 -8 8 -12" stroke="#e58a86" stroke-width="3" fill="none"/>${[[9, 8, -30], [-9, 6, 210], [7, -13, -36], [-7, -14, 216]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(.27)">${leaf('long')}</g>`).join('')}`,
+    swe: `<path d="M-30 18H30V30H-30Z" fill="url(#g-soil)"/><path d="M-30 14C-16 4 -8 20 6 12S24 8 30 12" stroke="#8a5a78" stroke-width="5" fill="none"/><path d="M-30 13C-16 3 -8 19 6 11S24 7 30 11" stroke="#d3a7c0" stroke-width="1.500" fill="none"/>${[[-18, 9, -100], [0, 12, -78], [18, 9, -96]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0H13" stroke="#8a5a78" stroke-width="1.800"/><g transform="translate(12 0) scale(.3)">${blade2(HEART, '#66a94f', 'M0 0H60')}</g></g>`).join('')}`,
+    pin: `<path d="M-14 30C-11 10 -12 -10 -10 -30H10C12 -10 11 10 14 30Z" fill="#8a5a36"/><path d="${many(16, i => `M${-9 + (i % 4) * 5.4} ${-27 + Math.floor(i / 4) * 14 + i % 2 * 5}q3 4 0 10q-2 -4 0 -10`)}" fill="#5b371c" stroke="#5b371c" stroke-width=".8"/><path d="M-14 30C-11 10 -12 -10 -10 -30H10C12 -10 11 10 14 30Z" fill="url(#g-round)"/><path d="M10 -14L28 -24M-11 0L-28 -10" stroke="#7a4d2b" stroke-width="5" stroke-linecap="round"/>`,
+    lot: `<g transform="rotate(-10)"><rect x="-32" y="-10" width="36" height="24" rx="11" fill="#e9d3ad" stroke="#a8824e" stroke-width="1"/><rect x="-32" y="-10" width="36" height="24" rx="11" fill="url(#g-leafsh)" opacity=".8"/><path d="M-32 0q-4 2 -4 8M2 13l2 8M-4 13l-1 8" stroke="#a8824e" stroke-width="1.300" fill="none"/><ellipse cx="17" cy="2" rx="12" ry="14" fill="#f7ead0" stroke="#a8824e" stroke-width="1.200"/><circle cx="17" cy="2" r="2.200" fill="#8a6a3c"/>${ray(7, () => '<ellipse cy="-7.500" rx="2.200" ry="2.900" fill="#8a6a3c"/>').replace(/^/, '<g transform="translate(17 2)">')}</g></g>`,
+    coc: `<path d="${many(22, i => `M${i % 2 ? 6 : -6} ${-28 + i * 2.7}l${i % 2 ? 7 : -7} -2.500`)}" stroke="#7a8f4a" stroke-width="1.200"/><path d="M-7 30L-5 -30H5L7 30Z" fill="#7f9f56"/><path d="M-7 30L-5 -30H5L7 30Z" fill="url(#g-round)"/><path d="M-2 -20v5M2 -6v5M-3 6v6M2 16v6" stroke="#6b3f4a" stroke-width="2" stroke-linecap="round"/>` },
+  leaf: {
+    dan: `<g transform="translate(-24 22) rotate(-42) scale(.88)">${blade2(DLEAF, '#6aad50', 'M0 0H72')}</g>`,
+    bal: `<g transform="translate(-25 23) rotate(-42) scale(.8)">${leaf('long')}<path d="${many(9, i => `M${12 + i * 7} ${f1(-9 * Math.sin((i + 2) / 12 * 3.1))}l3 -2.500M${12 + i * 7} ${f1(9 * Math.sin((i + 2) / 12 * 3.1))}l3 2.500`)}" stroke="#2f6b3c" stroke-width="1.200"/></g>`,
+    swe: `<g transform="translate(0 20) rotate(-90) scale(.72)"><path d="M-14 0H4" stroke="#8a5a78" stroke-width="3"/>${blade2(HEART, '#5fa44c', 'M0 0H64M6 0Q16 -14 30 -20M6 0Q16 14 30 20M24 0L46 -12M24 0L46 12')}</g>`,
+    pin: `${[[-10, 28, -14], [6, 28, 10], [-2, 29, -2]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-1 0Q-6 -30 -8 -56M1 0Q5 -30 5 -56" stroke="#2f7a45" stroke-width="2.600" fill="none" stroke-linecap="round"/><path d="M-1 0Q-6 -30 -8 -56" stroke="#8fce8a" stroke-width=".8" fill="none"/><rect x="-3" y="-3" width="6" height="8" rx="2" fill="#8a5a36"/></g>`).join('')}`,
+    lot: `<path d="M0 2V30" stroke="#5d9147" stroke-width="4"/><ellipse rx="29" ry="22" cy="-4" fill="#5aa35e"/><ellipse rx="29" ry="22" cy="-4" fill="url(#g-ball)" opacity=".5"/><path d="${many(14, i => `M0 -4L${f1(Math.cos(i * .449) * 27)} ${f1(-4 + Math.sin(i * .449) * 20)}`)}" stroke="#c6e6b0" stroke-width="1"/><circle cy="-4" r="2.500" fill="#e6f5cf"/>${[[-11, -10, 3.4], [10, 3, 2.8], [6, -14, 2.2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#dff4fb" stroke="#4a9cc0" stroke-width=".8"/><circle cx="${x - 1}" cy="${y - 1}" r="1" fill="#fff"/>`).join('')}`,
+    coc: `<g transform="translate(0 25) rotate(-90) scale(.74)"><path d="M-10 0H4" stroke="#7a8f4a" stroke-width="3"/>${blade2(TRI, '#6f9f4c', 'M0 0H64M2 0L24 -20M2 0L24 20M28 0L44 -12M28 0L44 12')}</g>` },
+  flower: {
+    dan: dandF(1), bal: balsF(.98), lot: lotusF(.78),
+    swe: `<path d="M-3 28L-6 4H6L3 28Z" fill="#e7c3dc" stroke="#b683a4" stroke-width=".8"/><path d="M-27 -8Q-24 -26 -8 -25Q0 -31 8 -25Q24 -26 27 -8Q22 10 0 10Q-22 10 -27 -8Z" fill="#f0c5df" stroke="#c08bb0" stroke-width="1"/><path d="M0 2L-24 -10M0 2L-9 -24M0 2L9 -24M0 2L24 -10M0 2V9" stroke="#fff" stroke-width="3" opacity=".7"/><ellipse cy="-4" rx="9" ry="7" fill="#a84f8a"/><circle cy="-5" r="2.500" fill="#fff6c9"/>`,
+    pin: `<path d="M0 30V-4" stroke="#8a5a36" stroke-width="4"/>${[[-13, 8, -34], [13, 8, 34], [-8, -8, -16], [8, -8, 16], [0, -15, 0]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="6.500" ry="12" fill="#e2b13c"/><path d="${many(8, i => `M-5 ${-8 + i * 2.4}q5 3 10 0`)}" stroke="#a97a18" stroke-width=".9" fill="none"/><ellipse rx="6.500" ry="12" fill="url(#g-ball)" opacity=".5"/></g>`).join('')}<path d="M-14 26L-27 4M14 26L27 4M-8 24L-22 16M8 24L22 16" stroke="#2f7a45" stroke-width="2" stroke-linecap="round"/>`,
+    coc: `<path d="M0 30Q2 10 0 -22" stroke="#7a8f4a" stroke-width="3.500" fill="none"/>${[[0, -22, 7], [-9, -13, 6], [9, -12, 6], [-7, -1, 6], [8, 1, 6.500], [0, 9, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#b9cc74"/><path d="${many(9, i => `M${f1(x + Math.cos(i * .7) * r)} ${f1(y + Math.sin(i * .7) * r)}l${f1(Math.cos(i * .7) * 3)} ${f1(Math.sin(i * .7) * 3)}`)}" stroke="#8fa64c" stroke-width="1.200"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#g-ball)" opacity=".5"/>`).join('')}` },
+  seed: {
+    dan: `<g transform="translate(-9 -2) rotate(-14)">${pap(1.05)}</g><g transform="translate(15 6) rotate(16)">${pap(.75)}</g>`,
+    bal: `<g transform="translate(-10 0) rotate(-14)">${pod(1)}</g>${[[12, -10], [19, 2], [11, 12], [22, 16], [6, 23]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#6b3f22"/><circle cx="${x - 1.3}" cy="${y - 1.4}" r="1.200" fill="#e0b48c"/>`).join('')}`,
+    swe: `<circle r="17" cx="-8" cy="-4" fill="#c09a62"/><circle r="17" cx="-8" cy="-4" fill="url(#g-ball)"/><path d="M-8 -21V13M-25 -4Q-8 4 9 -4" stroke="#7d5a2c" stroke-width="1.200" fill="none"/>${[[16, 6], [22, 17], [9, 20]].map(([x, y]) => `<path d="M${x - 6} ${y}Q${x} ${y - 9} ${x + 6} ${y}Q${x} ${y + 7} ${x - 6} ${y}Z" fill="#2c2320"/><circle cx="${x - 1}" cy="${y - 2}" r="1.200" fill="#9a8a80"/>`).join('')}`,
+    pin: `<g transform="translate(-8 0)"><path d="M0 -26C16 -16 18 10 0 26C-18 10 -16 -16 0 -26Z" fill="#7a4d2b"/>${many(18, i => { const row = Math.floor(i / 3), w = [8, 12, 14, 13, 10, 6][row], x = (i % 3 - 1) * w * .8; return `<path d="M${f1(x - 5)} ${-20 + row * 8}Q${f1(x)} ${-10 + row * 8} ${f1(x + 5)} ${-20 + row * 8}Q${f1(x)} ${-24 + row * 8} ${f1(x - 5)} ${-20 + row * 8}Z" fill="#b5824e" stroke="#5b371c" stroke-width=".8"/>`; })}</g><g transform="translate(19 8) rotate(20)"><path d="M-4 6C-9 -6 -4 -20 3 -22C8 -12 5 0 4 6Z" fill="#e3c391" stroke="#a87c42" stroke-width=".8"/><ellipse cy="9" rx="4" ry="5.500" fill="#5b371c"/></g>`,
+    lot: recep(1), coc: `<g transform="translate(-8 -3) rotate(-14)">${burr(1)}</g><g transform="translate(17 12) rotate(24)">${burr(.62)}</g>` } };
+
+/* ---------- 실험 ---------- */
+const GROUPS = ['.tab', '.main', '#apart span', '.part span', '.kind span', '.res th', '.res td span', '.sec', '.msg'];
+const KIND = ['dan', 'coc', 'bal', 'lot'], WAY = { dan: 'mDan', coc: 'mCoc', bal: 'mBal', lot: 'mLot' }, TELL = { dan: 'rDan', coc: 'rCoc', bal: 'rBal', lot: 'rLot' }, PART = ['sepal', 'petal', 'stamen', 'pistil'];
+let tab = 1, off = { sepal: 0, petal: 0, stamen: 0, pistil: 0 }, pick = '', fruit = 0, dust = 0, kind = 'dan', seen = {}, gone = false, now = 0;
+
+/* ---------- 들판: 먼 산, 나무, 풀이 겹겹이 놓인다 ---------- */
+const tuft = (x, y, s, c) => `<path d="M${x} ${y}q${-3 * s} ${-9 * s} ${-7 * s} ${-13 * s}q${6 * s} ${4 * s} ${7 * s} ${10 * s}q0 ${-10 * s} ${2 * s} ${-17 * s}q${2 * s} ${8 * s} ${1 * s} ${17 * s}q${3 * s} ${-7 * s} ${8 * s} ${-10 * s}q${-4 * s} ${5 * s} ${-6 * s} ${13 * s}Z" fill="${c}"/>`;
+const meadow = (() => { const r = rnd(14); return `<rect x="-900" y="-1100" width="2400" height="1112" fill="url(#g-sky)"/><circle cx="352" cy="-168" r="52" fill="url(#g-glow)"/><g fill="#fff" opacity=".9">${[[40, -176, 1], [210, -196, .7], [-150, -160, 1], [520, -190, .9]].map(([x, y, s]) => at(x, y, s, 0, '<ellipse rx="34" ry="11"/><ellipse cx="-14" cy="-8" rx="17" ry="12"/><ellipse cx="10" cy="-12" rx="20" ry="15"/>')).join('')}</g>
+  <path d="M-900 0Q-620 -80 -380 -34T60 -46T420 -40T900 -60T1500 -30V30H-900Z" fill="#a9cfc0"/><path d="M-900 8Q-560 -44 -260 -12T260 -20T780 -16T1500 -20V40H-900Z" fill="#8fc49a"/>
+  <g>${many(16, i => { const x = -500 + i * 82 + r() * 40, s = .7 + r() * .5; return `<g transform="translate(${f1(x)} 0) scale(${f1(s * 10) / 10})"><rect x="-3" y="-14" width="6" height="18" fill="#7a5a3a"/><circle cx="-9" cy="-20" r="13" fill="#5f9f63"/><circle cx="9" cy="-22" r="14" fill="#6fae6a"/><circle cy="-32" r="14" fill="#83bf75"/></g>`; })}</g>
+  <rect x="-900" y="2" width="2400" height="900" fill="url(#g-grass)"/><path d="M-900 40Q-200 22 300 44T1500 34V900H-900Z" fill="#6fb257" opacity=".55"/>${many(110, i => { const y = 10 + (i / 110) * 120; return tuft(f1(-420 + r() * 1240), f1(y), f1((.35 + y / 180) * 10) / 10, ['#5c9f4b', '#7fbf62', '#4b8d42'][i % 3]); })}${many(26, () => { const x = -300 + r() * 1000, y = 14 + r() * 60; return `<g transform="translate(${f1(x)} ${f1(y)})">${ray(5, () => '<circle cy="-2.600" r="1.700" fill="#fff"/>')}<circle r="1.500" fill="#ffd23f"/></g>`; })}`; })();
+/* ---------- 탭 1: 꽃을 세로로 자른 모습. 원점은 꽃턱 ---------- */
+const PET = 'M0 2C-15 -14 -32 -44 -19 -70C-12 -80 -4 -76 0 -70C4 -76 12 -80 19 -70C32 -44 15 -14 0 2Z', SEP = 'M0 2C-9 -8 -12 -26 0 -40C12 -26 9 -8 0 2Z';
+const petal = (a, k, front) => `<g class="pe" data-a="${a}" data-f="${front}"><g transform="rotate(${a}) scale(${k})"><path d="${PET}" fill="${front ? '#f79ab8' : '#ee7ca2'}"/><path d="${PET}" fill="url(#g-leafsh)" opacity=".45"/><path d="M0 -4V-66M-2 -8Q-14 -34 -14 -64M2 -8Q14 -34 14 -64M-1 -14Q-7 -40 -7 -66M1 -14Q7 -40 7 -66" stroke="#c94f7c" stroke-width=".9" fill="none" opacity=".7"/><path d="${PET}" fill="none" stroke="#b8406c" stroke-width="1" opacity=".6"/></g></g>`;
+const stamen = (a, h) => `<g class="sm" data-a="${a}"><g transform="rotate(${a})"><path d="M0 0Q${a > 0 ? 4 : -4} ${-h / 2} 0 ${-h}" stroke="#d9d59a" stroke-width="3.200" fill="none"/><path d="M0 0Q${a > 0 ? 4 : -4} ${-h / 2} 0 ${-h}" stroke="#fbf9d8" stroke-width="1.500" fill="none"/><ellipse cy="${-h - 4}" rx="5" ry="8" fill="#e2a31c"/><path d="M0 ${-h - 11}V${-h + 3}" stroke="#a86f08" stroke-width="1.200"/>${many(7, i => `<circle cx="${f1(Math.sin(i * 2.4) * 5)}" cy="${f1(-h - 4 + Math.cos(i * 2.4) * 7)}" r="1.300" fill="#ffe27a"/>`)}</g></g>`;
+const pistil = `<g class="pi"><path d="M-3.500 -18C-3 -40 -2.500 -56 -3 -66H3C2.500 -56 3 -40 3.500 -18Z" fill="#b8d982" stroke="#5d9147" stroke-width="1"/><path d="M-9 -66Q-10 -75 0 -76Q10 -75 9 -66Q0 -62 -9 -66Z" fill="#d6ea9a" stroke="#5d9147" stroke-width="1"/><g class="pol"></g><g class="ov"><path d="M0 2C-15 0 -17 -20 0 -26C17 -20 15 0 0 2Z" fill="#8fc163" stroke="#4d7f3a" stroke-width="1.200"/><path d="M0 -2C-10 -3 -11 -17 0 -21C11 -17 10 -3 0 -2Z" fill="#dff0bd"/><g class="ovl">${[[-4, -7], [4, -7], [-4.500, -14], [4.500, -14]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.600" ry="3" fill="#fffbe6" stroke="#8a9a4a" stroke-width=".9"/>`).join('')}</g></g></g>`;
+const bloom = () => `<path d="M0 0C4 30 -3 62 1 120" stroke="#3d7334" stroke-width="8" fill="none"/><path d="M-1.500 0C2.500 30 -4.500 62 -.500 120" stroke="#a5cf78" stroke-width="2.500" fill="none"/><g transform="translate(1 62) rotate(24) scale(.7)">${leaf('oval')}</g><g transform="translate(0 78) rotate(158) scale(.66)">${leaf('oval', '#6cb057')}</g><ellipse cy="3" rx="9" ry="6" fill="#6fa94f"/>
+  <g class="gp" data-p="petal">${petal(-78, .95, 0)}${petal(78, .95, 0)}${petal(-42, 1.05, 0)}${petal(42, 1.05, 0)}${petal(0, 1.08, 0)}</g><g class="gp" data-p="sepal">${[-112, 112, -146, 146].map(a => `<g class="se" data-a="${a}"><g transform="rotate(${a})"><path d="${SEP}" fill="#6fae55"/><path d="${SEP}" fill="url(#g-leafsh)"/><path d="M0 0V-34" stroke="#d6ebaf"/><path d="${SEP}" fill="none" stroke="#2f6b3c" stroke-width=".9"/></g></g>`).join('')}</g><g class="gp" data-p="stamen">${[[-38, 50], [38, 50], [-24, 58], [24, 58], [-52, 42], [52, 42]].map(p => stamen(...p)).join('')}</g><g class="gp" data-p="pistil">${pistil}</g>`;
+const F1 = [128, -28, 1], F2 = [316, -8, .8], LAB = { sepal: [-74, 58], petal: [0, -112], stamen: [96, -30], pistil: [0, -112] };
+/* 꿀벌: 오른쪽을 본다 */
+const beeArt = w => `<ellipse cx="-3" cy="-11" rx="6" ry="13" fill="#e8f7ff" opacity=".85" stroke="#7fa6b5" stroke-width=".7" transform="rotate(${f1(-32 + w * 24)} -3 -5)"/><ellipse cx="3" cy="-11" rx="6" ry="14" fill="#fff" opacity=".85" stroke="#7fa6b5" stroke-width=".7" transform="rotate(${f1(4 + w * 26)} 3 -5)"/><path d="M-2 6l-3 7M4 7l-1 7M9 5l2 6" stroke="#3a2a14" stroke-width="1.500" stroke-linecap="round"/><ellipse cx="-6" rx="14" ry="8.500" fill="#f5b81f"/><path d="M-13 -7Q-10 0 -13 7M-6.500 -8.500Q-3.500 0 -6.500 8.500M0 -7.500Q3 0 0 7.500" stroke="#3a2a14" stroke-width="3.600" fill="none"/><ellipse cx="-6" rx="14" ry="8.500" fill="url(#g-ball)" opacity=".6"/><path d="M-20 0l-4 .5" stroke="#3a2a14" stroke-width="1.600"/><circle cx="8" cy="-1" r="7.500" fill="#d99a28"/><path d="${many(12, i => `M${f1(8 + Math.cos(i * .52) * 6)} ${f1(-1 + Math.sin(i * .52) * 6)}l${f1(Math.cos(i * .52) * 3)} ${f1(Math.sin(i * .52) * 3)}`)}" stroke="#f0cf7a" stroke-width="1.200"/><circle cx="16" cy="0" r="5.500" fill="#4a3517"/><ellipse cx="18" cy="-1.500" rx="2" ry="2.600" fill="#120b03"/><circle cx="18.600" cy="-2.500" r=".7" fill="#fff"/><path d="M18 -5Q21 -11 24 -11M16 -5Q17 -12 20 -13" stroke="#3a2a14" stroke-width="1.100" fill="none"/>${dust ? many(Math.round(dust * 14), i => `<circle cx="${f1(-14 + (i * 7.3) % 27)}" cy="${f1(4 + (i * 3.7) % 7)}" r="1.700" fill="#ffe14d" stroke="#c98f00" stroke-width=".4"/>`) : ''}`;
+
+/* ---------- 탭 2: 식물 네 가지 ---------- */
+const sprout = (x, y, p) => p <= 0 ? '' : at(x, y, f1(p * 10) / 10, 0, `<ellipse rx="9" ry="2.500" fill="#6b4a2e" opacity=".7"/><path d="M0 0Q1 -7 0 -12" stroke="#5d9147" stroke-width="2.200" fill="none"/><path d="M0 -11C-9 -20 -13 -13 -12 -10C-8 -8 -3 -9 0 -11C9 -20 13 -13 12 -10C8 -8 3 -9 0 -11Z" fill="#8fd062" stroke="#4d8f3a" stroke-width=".7"/>`);
+const DR = rnd(77), PUFF = Array.from({ length: 34 }, (_, i) => { const a = i * 2.4, d = Math.sqrt((i + .5) / 34) * 25; return { x: Math.cos(a) * d, y: Math.sin(a) * d, a: a * 57.3 + 90, t: DR() * .42, v: .75 + DR() * .5, w: DR() * 6, up: 24 + DR() * 70, end: 120 + DR() * 330, y2: 18 + DR() * 44 }; });
+const danPlant = `<g transform="translate(78 52)">${shadow(0, 4, 46, 9)}${[-172, -152, -28, -8, -128, -52].map((r, i) => `<g transform="rotate(${r}) scale(.72)">${blade2(DLEAF, i % 2 ? '#5c9d47' : '#76b355', 'M0 0H72')}</g>`).join('')}<path d="M0 0Q-5 -50 0 -104" stroke="#a5c779" stroke-width="5" fill="none"/><path d="M-1 0Q-6 -50 -1 -104" stroke="#e3f1c4" stroke-width="1.500" fill="none"/><path d="M-6 -104Q0 -96 6 -104Z" fill="#5c9d47"/></g>`;
+const BURS = [[-24, -62, 20], [22, -74, -10], [-14, -92, -24], [16, -100, 14], [30, -52, 30], [-32, -40, -16], [2, -112, 0]];
+const cocPlant = `<g transform="translate(196 34)">${shadow(0, 4, 50, 8)}<path d="M0 0Q3 -60 0 -116M0 -34L-30 -44M0 -48L28 -58M0 -76L-16 -92M0 -84L18 -100" stroke="#7a8f4a" stroke-width="5" fill="none" stroke-linecap="round"/>${[[-6, -18, 200, .6], [6, -24, -20, .62], [-4, -58, 214, .56], [4, -66, -34, .55], [0, -104, 240, .4], [2, -106, -50, .42]].map(([x, y, r, s]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${blade2(TRI, '#6f9f4c', 'M0 0H64M28 0L44 -12M28 0L44 12M2 0L24 -20M2 0L24 20')}</g>`).join('')}</g>`;
+/* 강아지: 오른쪽으로 걷는다. 원점은 발 닿는 곳 가운데 */
+const leg = (x, a, c) => { const kx = x + Math.sin(a) * 14, ky = -34 + Math.cos(a) * 16, b = a > 0 ? a * .2 : a * 1.5; return `<path d="M${x} -34L${f1(kx)} ${f1(ky)}L${f1(kx + Math.sin(b) * 13)} ${f1(Math.min(0, ky + Math.cos(b) * 17))}" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; };
+const dog = (ph, stuck, sh = 0) => { const s = Math.sin(ph) * .5; return `${shadow(2, 1, 62, 8)}${leg(30, -s, '#b57f45')}${leg(-32, s, '#b57f45')}<g transform="translate(0 ${f1(-Math.abs(Math.cos(ph)) * 2)}) rotate(${f1(sh)} 0 -44)"><path d="M-42 -54Q-62 -66 -60 -84Q-52 -72 -38 -64Z" fill="#d9a465"/><path d="M-46 -46C-48 -66 -30 -68 -10 -66C10 -64 26 -70 40 -66C50 -56 44 -34 34 -30C14 -24 -20 -24 -36 -30C-44 -34 -46 -40 -46 -46Z" fill="#dba866"/><path d="M-36 -32C-10 -25 16 -26 34 -31Q30 -22 0 -24Q-26 -24 -36 -32Z" fill="#f3dcb8"/><path d="${many(22, i => `M${-40 + i * 3.7} ${-60 + (i * 7) % 26}q3 1 6 -1`)}" stroke="#a87436" stroke-width="1.200" fill="none"/>
+  <path d="M34 -62C38 -84 50 -94 64 -92C76 -90 80 -82 92 -78C96 -74 94 -66 86 -65C76 -64 66 -58 56 -54Z" fill="#dba866"/><path d="M76 -72Q86 -66 92 -68Q92 -64 84 -64Q76 -64 72 -66Z" fill="#f3dcb8"/><ellipse cx="92" cy="-77" rx="4" ry="3" fill="#2a1a0c"/><circle cx="70" cy="-81" r="2.800" fill="#2a1a0c"/><circle cx="71" cy="-82" r=".9" fill="#fff"/><path d="M52 -90C42 -90 40 -70 46 -62C54 -64 58 -78 56 -88Z" fill="#a8712f"/><path d="M38 -64Q46 -52 56 -53" stroke="#047857" stroke-width="5" fill="none"/>${stuck.map(([x, y, r]) => at(x, y, .42, r, burr())).join('')}</g>${leg(24, s, '#dba866')}${leg(-38, -s, '#dba866')}`; };
+const STICK = [[-24, -56, 20], [2, -60, -30], [20, -52, 40], [-8, -44, 10]];
+const PODS = [[-20, -66, 24], [20, -78, -22], [-16, -100, 18]];
+const balPlant = `<g transform="translate(110 50)">${shadow(0, 4, 46, 9)}<path d="M-6 0C-7 -40 -4 -90 -2 -136H3C5 -90 8 -40 7 0Z" fill="#a9d480"/><path d="M-6 0C-7 -40 -4 -90 -2 -136H3C5 -90 8 -40 7 0Z" fill="url(#g-round)"/>${[[-30, 20, .6], [-38, 162, .6], [-62, -6, .6], [-58, 190, .56], [-96, -30, .56], [-108, 212, .54], [-134, -62, .5], [-134, 236, .48]].map(([y, r, s], i) => `<g transform="translate(0 ${y}) rotate(${r}) scale(${s})">${leaf('long', i % 2 ? '#5b9f4b' : '#77b85e')}</g>`).join('')}<g transform="translate(18 -118)">${balsF(.5)}</g><g transform="translate(-14 -132)">${balsF(.46)}</g></g>`;
+const SHOT = Array.from({ length: 21 }, (_, i) => ({ p: i % 3, vx: (i % 2 ? 1 : -1) * (20 + DR() * 40) + (i % 4 ? 30 : 0), vy: -(70 + DR() * 90), g: 30 + DR() * 34 }));
+const pad = (x, y, s) => at(x, y, s, 0, `<path d="M0 0L34 -5A36 11 0 1 0 34 5Z" fill="#5aa35e" stroke="#2f6b3c" stroke-width=".8"/><path d="${many(9, i => { const a = .5 + i * .66; return `M0 0L${f1(Math.cos(a) * 32)} ${f1(Math.sin(a) * 9.5)}`; })}" stroke="#a9d994" stroke-width="1"/><ellipse cx="-12" cy="-4" rx="12" ry="3" fill="#fff" opacity=".25"/>`);
+const pond = `<path d="M-900 30Q-200 12 200 20T1500 22V900H-900Z" fill="#6fa95a"/><path d="M-900 36Q-200 20 200 27T1500 30V900H-900Z" fill="#6bb7d6"/><path d="M-900 36Q-200 20 200 27T1500 30V900H-900Z" fill="url(#pondg)"/><g stroke="#fff" stroke-opacity=".5" stroke-width="1.600" stroke-linecap="round">${many(34, i => `<path d="M${-300 + (i * 97) % 1000} ${40 + (i * 23) % 90}h${14 + (i * 7) % 22}"/>`)}</g><path d="M330 22Q352 44 344 90T420 200H1500V24Z" fill="#7fbf62"/><path d="M330 22Q352 44 344 90T420 200" fill="none" stroke="#c9a873" stroke-width="7"/>${[[356, 40, 1.4], [372, 66, 1.7], [366, 92, 1.8], [390, 48, 1.3]].map(p => tuft(...p, '#4b8d42')).join('')}
+  <path d="M96 60Q92 0 104 -64M40 56Q44 10 34 -34" stroke="#5d9147" stroke-width="5" fill="none"/><g transform="translate(34 -52)">${lotusF(1)}</g>${pad(150, 58, 1)}${pad(30, 66, 1.2)}${pad(228, 44, .7)}${pad(84, 84, 1.15)}`;
+const pushArt = { dan: danPlant, coc: cocPlant, bal: balPlant, lot: pond };
+$('sc').innerHTML = `<defs><linearGradient id="pondg" x2="0" y2="1"><stop offset="0" stop-color="#d9f2f7" stop-opacity=".8"/><stop offset=".12" stop-color="#d9f2f7" stop-opacity=".1"/><stop offset=".3" stop-color="#1f6f94" stop-opacity=".45"/><stop offset="1" stop-color="#17506e" stop-opacity=".8"/></linearGradient></defs>${meadow}<g id="s1">${[F1, F2].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><g transform="translate(0 100)">${shadow(0, 0, 40, 7)}</g><g class="fl">${bloom()}</g></g>`).join('')}<g id="tags"></g><g id="beeG"></g></g><g id="s2"><g id="plant"></g><g id="act"></g></g>`;
+const layout = () => frame($('sc'), 400, 284, 206, 84);
+const fls = [...document.querySelectorAll('.fl')];
+function flower() {
+  const F = fls[0], mv = (sel, fn) => F.querySelectorAll(sel).forEach(e => { const a = +e.dataset.a / 57.3, [x, y] = fn(a, e); e.setAttribute('transform', `translate(${f1(x)} ${f1(y)})`); });
+  mv('.pe', a => [Math.sin(a) * 34 * off.petal, -Math.cos(a) * 30 * off.petal - 8 * off.petal]); mv('.se', a => [Math.sin(a) * 30 * off.sepal, 12 * off.sepal - Math.cos(a) * 16 * off.sepal]);
+  mv('.sm', a => [Math.sign(a) * 26 * off.stamen + Math.sin(a) * 10 * off.stamen, -2 * off.stamen]); F.querySelector('.pi').setAttribute('transform', `translate(0 ${f1(-20 * off.pistil)})`);
+  F.querySelectorAll('.gp').forEach(g => { g.setAttribute('opacity', pick && g.dataset.p !== pick ? .5 : 1); });
+  const G = fls[1]; G.querySelector('.ov').setAttribute('transform', `translate(0 ${f1(2 - 2 * (1 + fruit * .9))}) scale(${f1((1 + fruit * .9) * 100) / 100})`);
+  G.querySelectorAll('.pe').forEach((e, i) => { e.setAttribute('transform', `translate(${f1(Math.sin(e.dataset.a / 57.3) * 20 * fruit)} ${f1(fruit * fruit * (70 + i * 9))}) rotate(${f1(fruit * (i % 2 ? 50 : -50))})`); e.setAttribute('opacity', f1((1 - fruit * .85) * 100) / 100); });
+}
+function tags() {
+  const t = (p, x, y) => tag(x, y, (cvd ? '● ' : '') + T[p], p === pick ? 'var(--b)' : '#17302a');
+  $('tags').innerHTML = pick && tab === 1 ? { petal: t('petal', F1[0], F1[1] - 78 - 46 * off.petal - 8), sepal: t('sepal', F1[0] - 4, F1[1] + 66 + 14 * off.sepal), stamen: t('stamen', F1[0] + 78 + 14 * off.stamen, F1[1] - 52), pistil: t('pistil', F1[0] + 0, F1[1] - 84 - 20 * off.pistil) }[pick] : '';
+}
+const bee = (x, y, r = 0, flip = 1) => { $('beeG').innerHTML = x === null ? '' : `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r)}) scale(${1.15 * flip} 1.15)">${beeArt(Math.sin(performance.now() / 14))}</g>`; };
+const partIcon = p => ({ sepal: `<svg viewBox="-34 -34 68 60" aria-hidden="true">${[-60, 60, -20, 20].map(a => `<g transform="translate(0 18) rotate(${a})"><path d="${SEP}" fill="#6fae55"/><path d="${SEP}" fill="url(#g-leafsh)"/><path d="M0 0V-34" stroke="#d6ebaf"/></g>`).join('')}</svg>`, petal: `<svg viewBox="-40 -82 80 88" aria-hidden="true"><path d="${PET}" fill="#f286aa"/><path d="${PET}" fill="url(#g-leafsh)" opacity=".5"/><path d="M0 -4V-66M-2 -8Q-14 -34 -14 -64M2 -8Q14 -34 14 -64" stroke="#c94f7c" fill="none"/></svg>`, stamen: `<svg viewBox="-40 -72 80 76" aria-hidden="true">${stamen(-24, 50)}${stamen(0, 54)}${stamen(24, 50)}</svg>`, pistil: `<svg viewBox="-40 -80 80 84" aria-hidden="true">${pistil}</svg>` })[p];
+/* 씨앗이 퍼지는 장면: p는 0~1 */
+const ACT = {
+  dan: p => { let s = p > 0 ? many(9, i => { const q = (p * 2.2 + i * .37) % 1; return `<path d="M${f1(-60 + q * 420)} ${-150 + i * 21}q28 -7 56 0t56 0" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round" opacity="${f1(Math.sin(q * Math.PI) * 7 * Math.min(1, (1 - p) * 4)) / 10}"/>`; }) : '';
+    return s + PUFF.map((d, i) => { const t = clamp((p - d.t * .7) / (.62 / d.v), 0, 1), x0 = 78 + d.x, y0 = -72 + d.y, x = x0 + (d.end - 20) * t, y = y0 - d.up * Math.sin(t * Math.PI * .8) + (d.y2 - y0) * t * t, r = t ? 22 * Math.sin(t * 9 + d.w) + 18 * (1 - t) + d.a * (1 - Math.min(1, t * 6)) * .5 : 0; return t === 1 ? (i % 4 === 0 ? sprout(f1(x), d.y2, seg01(p, .93, 1)) : at(x, y - 8, .6, 60, pap())) : at(x, y, t ? .72 : .55, t ? r : d.a, pap()); }).join(''); },
+  coc: p => { const x = -90 + io(seg01(p, 0, .78)) * 400, on = BURS.map((b, i) => i < 4 && x > 150 + i * 22), shake = p > .8 && p < .92 ? Math.sin(p * 260) * 5 : 0, fall = seg01(p, .84, .93), st = STICK.filter((_, i) => on[i] && !(i === 0 && p > .84));
+    return BURS.map((b, i) => on[i] ? '' : at(196 + b[0], 34 + b[1], .5, b[2], burr())).join('') + (p > 0 ? `<g transform="translate(${f1(x)} 62)">${dog(p < .78 ? x / 13 : 0, st, shake)}</g>` : '') + (fall > 0 && p < .95 ? at(x - 24 - fall * 34, 6 + fall * fall * 58, .42, fall * 200, burr()) : '') + sprout(252, 66, seg01(p, .95, 1)); },
+  bal: p => PODS.map(([x, y, r], i) => { const b = seg01(p, .12 + i * .14, .2 + i * .14), wob = p > 0 && !b ? Math.sin(p * 200) * 4 : 0; return b ? at(110 + x, 50 + y, .82, r, `<path d="M0 -22Q1 -28 0 -34" stroke="#5d9147" stroke-width="2.500" fill="none"/>${[-1, -.5, .5, 1].map(k => `<path d="M0 -21q${f1(k * 13 * b)} ${f1(9 - b * 8)} ${f1(k * 20 * b)} ${f1(20 - b * 14)}q${f1(k * 5 * b)} ${f1(-11 * b)} ${f1(-k * 5)} ${f1(-13 * b)}" stroke="#7fb35a" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}`) + (b < 1 ? `<path d="${ray(9, () => '').length ? many(9, q => { const a = q * .7; return `M${f1(110 + x + Math.cos(a) * 16)} ${f1(50 + y + Math.sin(a) * 16)}L${f1(110 + x + Math.cos(a) * (18 + b * 16))} ${f1(50 + y + Math.sin(a) * (18 + b * 16))}`; }) : ''}" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>` : '') : at(110 + x, 50 + y, .82, r + wob, pod(1, p ? '#c9d36a' : '#8fc46a')); }).join('')
+    + SHOT.map((s, i) => { const t0 = .14 + s.p * .14, t = (p - t0) * 4.2; if (t <= 0) return ''; const [x, y] = PODS[s.p], X0 = 110 + x, Y0 = 50 + y, G = 150, land = (-s.vy + Math.sqrt(s.vy * s.vy + 2 * G * (s.g + 12 - Y0))) / G, q = Math.min(t, land), X = X0 + s.vx * q, Y = Y0 + s.vy * q + G * q * q / 2; return t > land && i % 5 === 1 ? sprout(f1(X), f1(Y), seg01(p, .9, 1)) : `${t < land ? `<path d="M${f1(X)} ${f1(Y)}L${f1(X - s.vx * .06)} ${f1(Y - (s.vy + G * q) * .06)}" stroke="#fff" stroke-width="2" opacity=".7"/>` : ''}<circle cx="${f1(X)}" cy="${f1(Y)}" r="3.600" fill="#6b3f22"/><circle cx="${f1(X - 1)}" cy="${f1(Y - 1.2)}" r="1.100" fill="#e0b48c"/>`; }).join(''),
+  lot: p => { const a = seg01(p, 0, .16), f = seg01(p, .16, .26), d = io(seg01(p, .28, .9)), x = 104 + d * 218, y = f < 1 ? -72 + f * f * 122 : 50 + Math.sin(p * 60) * 1.600, r = f < 1 ? a * 55 + f * 90 : 180 - 180 + 14 + Math.sin(p * 44) * 7;
+    const rip = (cx, cy, q, m) => q > 0 && q < 1 ? `<ellipse cx="${f1(cx)}" cy="${cy}" rx="${f1(8 + q * m)}" ry="${f1((8 + q * m) * .26)}" fill="none" stroke="#fff" stroke-width="2" opacity="${f1((1 - q) * 9) / 10}"/>` : '';
+    return rip(104, 56, seg01(p, .25, .42), 52) + rip(104, 56, seg01(p, .29, .5), 40) + (f === 1 && p < .9 ? rip(x, 60, (p * 9) % 1, 26) : '') + (p > .25 && p < .34 ? many(9, i => { const q = seg01(p, .25, .34), an = -2.7 + i * .28; return `<circle cx="${f1(104 + Math.cos(an) * q * 34)}" cy="${f1(54 + Math.sin(an) * q * 34 + q * q * 34)}" r="2.200" fill="#e6f7fc"/>`; }) : '') + (p < 1 ? at(x, y, .8, r, recep(1).replace(/<path d="M0 30[^>]*>/, f ? '' : '$&')) + (f === 1 ? `<path d="M${f1(x - 24)} ${59}q24 9 48 0v9h-48Z" fill="#4f9fbe" opacity=".75"/>` : '') : at(334, 56, .6, 40, recep(1, 0)) + many(3, i => `<ellipse cx="${350 + i * 15}" cy="${64 + i % 2 * 12}" rx="4" ry="3" fill="#6b4a2a"/>`)) + (p === 1 ? sprout(372, 82, 1) : ''); } };
+function stage() { $('act').innerHTML = ACT[kind](now); }
+function render() {
+  const one = tab === 1; $('lab').classList.toggle('t2', !one); document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', +b.dataset.t === tab));
+  document.querySelectorAll('.x1').forEach(e => { e.style.display = one ? '' : 'none'; }); document.querySelectorAll('.x2').forEach(e => { e.style.display = one ? 'none' : ''; }); $('s1').style.display = one ? '' : 'none'; $('s2').style.display = one ? 'none' : '';
+  const all = PART.every(p => off[p] > .5); $('apart').innerHTML = ico(all ? 'refresh' : 'expand') + `<span>${all ? T.join : T.apart}</span>`; $('bee').innerHTML = ico('sparkle') + `<span>${T.bee}</span>`; $('go').innerHTML = ico('play-film') + `<span>${busy ? T.run : T.go}</span>`;
+  $('parts').innerHTML = PART.map(p => `<button type="button" class="opt part" data-p="${p}" aria-pressed="${pick === p}">${partIcon(p)}<span>${T[p]}</span></button>`).join('');
+  $('kinds').innerHTML = KIND.map(k => `<button type="button" class="opt kind" data-k="${k}" aria-pressed="${kind === k}"><svg viewBox="-32 -32 64 64" aria-hidden="true">${ORGAN.flower[k]}</svg><span>${T[k]}</span></button>`).join('');
+  $('res').innerHTML = `<tr><th>${T.how}</th><th>${T.way}</th></tr>` + KIND.map(k => `<tr><td><span>${T[k]}</span></td><td><span>${seen[k] ? ico('check-circle') + ' ' + T[WAY[k]] : '?'}</span></td></tr>`).join('');
+  if ($('plant').dataset.k !== kind) { $('plant').dataset.k = kind; $('plant').innerHTML = pushArt[kind]; } flower(); tags(); if (!one) stage();
+}
+const slide = (to, ms = 600) => { const a = { ...off }; return tween(ms, p => { for (const k of PART) off[k] = a[k] + ((to[k] ?? a[k]) - a[k]) * io(p); flower(); tags(); }); };
+const flat = v => Object.fromEntries(PART.map(p => [p, v]));
+async function part(p) { pick = p; const v = off[p] > .5 ? 0 : 1; setBusy(true); render(); refit(); say(() => T['d' + p[0].toUpperCase() + p.slice(1)], 'good', 'leaf'); await slide({ [p]: v }); setBusy(false); render(); refit(); }
+async function apart() { const v = PART.every(p => off[p] > .5) ? 0 : 1; pick = ''; setBusy(true); render(); refit(); await slide(flat(v), 900); setBusy(false); render(); refit(); say(() => T.first, '', 'bulb'); }
+async function pollinate() {
+  pick = ''; fruit = 0; dust = 0; fls[1].querySelector('.pol').innerHTML = ''; setBusy(true); render(); refit(); say(() => T.bee1, '', 'sparkle'); if (PART.some(p => off[p])) { await slide(flat(0)); render(); refit(); }
+  const A = [F1[0] + 26, F1[1] - 74], B = [F2[0] + 2, F2[1] - 74], fly = (a, b, ms, h) => tween(ms, p => { const q = io(p); bee(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q - Math.sin(p * Math.PI) * h + Math.sin(p * 22) * 4, Math.sin(p * 16) * 6); });
+  await fly([-60, -150], A, 1700, 10); await tween(1900, p => { dust = p; bee(A[0] + Math.sin(p * 15) * 9, A[1] + 4 + Math.sin(p * 32) * 2.500, 10 + Math.sin(p * 15) * 9); });
+  dust = 1; await fly(A, B, 1700, 46); const pol = fls[1].querySelector('.pol');
+  await tween(1300, p => { dust = 1 - p * .6; bee(B[0] + Math.sin(p * 14) * 6, B[1] + 5, 8 + Math.sin(p * 18) * 8); pol.innerHTML = many(Math.round(p * 9), i => `<circle cx="${f1(-7 + (i * 5.3) % 14)}" cy="${f1(-76 + (i * 2.1) % 5)}" r="2" fill="#ffe14d" stroke="#c98f00" stroke-width=".5"/>`); });
+  say(() => T.bee2, 'good', 'check-circle'); await tween(1300, p => { const q = p * p; bee(B[0] + q * 200, B[1] - q * 130, -20); }); bee(null);
+  await tween(1800, p => { fruit = io(p); flower(); }); fruit = 1; setBusy(false); render(); refit();
+}
+async function launch() {
+  now = 0; setBusy(true); render(); refit(); const k = kind; say(() => T.run, '', 'play-film');
+  await tween({ dan: 6500, coc: 6500, bal: 5000, lot: 6800 }[k], p => { now = p; stage(); }); now = 1; seen[k] = 1; setBusy(false); render(); refit();
+  const all = KIND.every(q => seen[q]); say(() => T[TELL[k]], 'good', 'check-circle'); if (all) { await tween(2800, () => {}); if (!busy) say(() => T.all, 'good', 'sparkle'); }
+}
+function fresh() { gen++; off = flat(0); pick = ''; fruit = 0; dust = 0; now = 0; bee(null); fls[1].querySelector('.pol').innerHTML = ''; setBusy(false); render(); refit(); say(() => tab === 1 ? T.first : T.first2, '', 'bulb'); }
+idle(t => { if (tab === 1) fls.forEach((f, i) => f.setAttribute('transform', `rotate(${f1(Math.sin(t * 1.1 + i * 2) * 8) / 10} 0 100)`)); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'reset') { seen = {}; kind = 'dan'; fresh(); } else if (b.dataset.t) { if (+b.dataset.t !== tab) { tab = +b.dataset.t; fresh(); } }
+  else if (busy) return;
+  else if (b.dataset.p) part(b.dataset.p); else if (b.id === 'apart') apart(); else if (b.id === 'bee') pollinate();
+  else if (b.dataset.k) { kind = b.dataset.k; now = 0; render(); refit(); say(() => T.first2, '', 'bulb'); } else if (b.id === 'go') launch();
+});
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { layout(); render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = l; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 장면과 글자 크기를 다시 맞춘다
+new ResizeObserver(() => { layout(); render(); refit(); }).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+last = [() => T.first, '', 'bulb']; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

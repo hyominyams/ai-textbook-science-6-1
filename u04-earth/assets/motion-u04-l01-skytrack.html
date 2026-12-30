@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하루 동안 태양과 별의 위치 변화</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    --p: #4F46E5; --p-deep: #3730A3; --p-soft: #E0E7FF; --paper: #EEF2FF; --ink: #1c1d3f; --sub: #4b4f78; --line: #c7cdf3;
+    --sun: #B45309; --star: #4338CA; --good: #11623a; --ico-fill: #C7D2FE; --disp: var(--font);
+    --s0: #2F855A; --s1: #C2410C; --s2: #92400E; --s3: #1D4ED8; }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  /* 색약 모드: Okabe-Ito + 기호 */
+  .cvd-mode { --sun: #A84300; --star: #0072B2; --good: #005f46; --s0: #007A59; --s1: #A84300; --s2: #8A5A00; --s3: #0072B2; }
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.25; user-select: none; word-break: keep-all; overflow-wrap: break-word; }
+  :is(:root[lang=zh], :root[lang=ja], html:lang(th), html:lang(km)) body { word-break: normal; } :root[lang=ja] body { word-break: auto-phrase; }
+  html:lang(th) :is(p, b, button, th, td, span, small, label) { line-height: 1.4; } html:lang(km) :is(p, b, button, th, td, span, small, label) { line-height: 1.5; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+  button:focus-visible, input:focus-visible, canvas:focus-visible { outline: .2rem solid #b45309; outline-offset: .1rem; }
+  b, h2, h3 { font-weight: 800; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  html { font-size: min(calc(100vw / 62), calc(100vh / 36), 22px); }
+  .lab { width: 100vw; height: 100vh; padding: .7rem; display: grid; gap: .55rem; grid-template: "view side" minmax(0, 1fr) "ctl ctl" 3.5rem "msg msg" 3.1rem / minmax(0, 1fr) var(--side-w, 16rem); }
+  .lab > *, .lab > * > * { min-width: 0; min-height: 0; }
+  .view { grid-area: view; position: relative; border-radius: .9rem; overflow: hidden; background: #070b24; box-shadow: 0 0 0 .1rem #2b2f6b, 0 .25rem .8rem rgba(30,27,90,.25); }
+  .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .side { grid-area: side; display: grid; gap: .5rem; }
+  .ctl { grid-area: ctl; display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 7rem; gap: .6rem; }
+  .main { background: linear-gradient(#5b53ee, var(--p-deep)); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.15rem; font-weight: 800; line-height: 1.15; padding: .2rem .6rem; display: flex; align-items: center; justify-content: center; gap: .45rem; --ico-fill: rgba(255,255,255,.3); box-shadow: 0 .15rem 0 #221d73; }
+  .main:active { transform: translateY(.1rem); } .main .ico { width: 1.5rem; height: 1.5rem; }
+  .main[aria-disabled=true] { background: #a9acd0; box-shadow: none; }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .98rem; line-height: 1.15; font-weight: 700; padding: 0 .5rem; } .sec:hover { background: #cdd7fe; }
+  .opt { background: #fff; border: .1rem solid var(--line); border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.15; padding: .15rem .4rem; } .opt:hover { border-color: var(--p); }
+  .opt[aria-pressed=true] { background: var(--p-soft); border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); color: var(--p-deep); }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: #312e81; font-size: 1.05rem; line-height: 1.22; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.5rem; height: 1.5rem; } .msg.good { background: #DDF5E6; color: var(--good); --ico-fill: #b5e6c8; } .cvd-mode .msg.good { background: #d9f0ea; }
+  .card { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; }
+  .bar { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; padding: .3rem 1rem .1rem; display: grid; grid-template-rows: 1.4rem minmax(0, 1fr); }
+  .bar .ticks { position: relative; margin: 0 .6rem; } .ticks span { position: absolute; transform: translateX(-50%); font: 700 .95rem/1.3 Outfit, var(--font); color: var(--sub); white-space: nowrap; }
+  input[type=range] { appearance: none; width: 100%; height: 1.4rem; background: none; cursor: pointer; display: block; }
+  input[type=range]::-webkit-slider-runnable-track { height: .55rem; border-radius: 1rem; background: var(--track, linear-gradient(90deg, #a5b4fc, #4F46E5)); box-shadow: inset 0 .08rem .15rem rgba(20,20,70,.35); }
+  input[type=range]::-moz-range-track { height: .55rem; border-radius: 1rem; background: var(--track, linear-gradient(90deg, #a5b4fc, #4F46E5)); }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 1.3rem; height: 1.3rem; margin-top: -.38rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #dfe4ff 55%, #a5b0f5); border: .14rem solid var(--p-deep); box-shadow: 0 .1rem .25rem rgba(20,20,70,.45); }
+  input[type=range]::-moz-range-thumb { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; border: .14rem solid var(--p-deep); }
+  @media (max-aspect-ratio: 13/10), (max-width: 600px) { html { font-size: min(calc(100vw / 37.5), calc(100vh / 33), 22px); } .ticks span { font-size: max(11px, .95rem); } .ctl { grid-template-columns: 8.4rem minmax(0, 1fr) 6.4rem; gap: .5rem; } .bar { padding-inline: .6rem; } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--side-h, 8rem) "ctl" 3.1rem "msg" 3.9rem / minmax(0, 1fr); } }
+  @media (max-aspect-ratio: 4/5) { html { font-size: min(calc(100vw / 33), calc(100vh / 52), 22px); } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--side-t, var(--side-h, 8rem)) "ctl" 6.6rem "msg" 5.6rem / minmax(0, 1fr); } .ctl { grid-template: 3.4rem minmax(0, 1fr) / 1fr 1fr; gap: .4rem; } .ctl .bar { order: -1; grid-column: 1 / -1; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .lab { --side-w: 17rem; --side-h: 10.8rem; --side-t: 15rem; }
+  .face { position: absolute; top: .5rem; right: .5rem; display: flex; gap: .35rem; } .face .opt { min-width: 6.5rem; height: 2.2rem; }
+  .clock { position: absolute; top: .5rem; left: .6rem; font: 800 1.7rem/1.2 Outfit, sans-serif; color: #fff; background: rgba(15,18,60,.72); border-radius: .6rem; padding: .1rem .7rem; }
+  .side { grid-template-rows: 5.6rem minmax(0, 1fr); }
+  .now { display: grid; grid-template-columns: 1fr 1fr; } .now div { display: grid; grid-template-rows: 1.5rem 1fr 1.4rem; text-align: center; padding: .35rem .2rem; } .now div + div { border-left: .1rem solid var(--line); }
+  .now small { font-size: .95rem; font-weight: 700; } .now b { font-family: var(--disp); font-size: 1.45rem; line-height: 1.9rem; } .now span { font-size: .88rem; color: var(--sub); }
+  .c-sun { color: var(--sun); --ico-fill: #fde68a; } .c-star { color: var(--star); }
+  table { border-collapse: collapse; width: 100%; height: 100%; table-layout: fixed; } caption { display: none; } th, td { border-bottom: .08rem solid var(--line); text-align: center; font-size: 1rem; padding: 0 .2rem; } tr:last-child :is(th, td) { border-bottom: 0; }
+  thead th { background: var(--p-soft); color: var(--p-deep); font-weight: 800; } tbody th { font: 700 1rem Outfit, sans-serif; color: var(--sub); } td { font-weight: 800; } td.e { color: #8a90b8; font-weight: 600; } .now2 { background: #fef6d8; }
+  .rec { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .rec > div { display: grid; grid-template-rows: 1.8rem minmax(0, 1fr); } .rec h3 { font-size: .98rem; line-height: 1.8rem; font-family: var(--disp); text-align: center; background: var(--p-soft); color: var(--p-deep); }
+  .rec ul { list-style: none; display: grid; grid-auto-rows: 1fr; } .rec li { display: grid; grid-template-columns: 4.6rem 1fr; align-items: center; text-align: center; border-bottom: .08rem solid #e3e7fb; } .rec li i { font: 700 max(11px, 1rem) Outfit, sans-serif; color: var(--sub); } .rec li b { font-size: 1rem; line-height: 1.2 !important; min-width: 0; } .rec li.e b { color: #8a90b8; font-weight: 600; } .rec li.on { background: #fff7d6; }
+  @media (max-aspect-ratio: 13/10), (max-width: 600px) { .side { grid-template: minmax(0, 1fr) / 14.2rem minmax(0, 1fr); } .rec li b { letter-spacing: -.02em; } .rec ul { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .rec > div { grid-template-rows: 1.55rem minmax(0, 1fr); } .rec h3 { line-height: 1.55rem; } .rec li { grid-template: 1.25rem minmax(0, 1fr) / minmax(0, 1fr); border: 0; } .rec li i { line-height: 1.25rem; } .rec li b { line-height: 1.1 !important; } .rec li b { height: 100%; display: grid; place-items: center; } .now div { grid-template-rows: 2rem 1fr 2rem; align-items: center; } }
+  @media (max-aspect-ratio: 4/5) { .side { grid-template: 4.6rem minmax(0, 1fr) / 1fr; } .now div { grid-template-rows: 1.3rem 1fr 1.2rem; } .face .opt { min-width: 5.5rem; } }
+ em { font-style: normal; } .note { position: absolute; left: .6rem; top: 3.1rem; max-width: 60%; font-size: max(11px, .82rem); line-height: 1.25; color: #fff; background: rgba(15,18,60,.55); border-radius: .5rem; padding: .1rem .5rem; }
+  @media (max-width: 719px) and (max-height: 419px) { .note { display: none; } }   /* 자리가 좁으면 보조 설명은 확대 창에서만 보인다 */
+  #time { --track: linear-gradient(90deg, #fbbf24, #fde68a 25%, #fbbf24 46%, #f97316 50%, #312e81 56%, #14173f 75%, #312e81 96%, #f97316); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ico-pause4" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75"/></symbol>
+<symbol id="ico-sun4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4" fill="#FFD66B" stroke="currentColor" stroke-width="1.75"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+<symbol id="ico-moon4" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z" fill="#C7D2FE" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M17 4.2v3M15.5 5.7h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="ico-star4" viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7-5.1-2.8-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<main class="lab" id="lab">
+<section class="view"><canvas id="sky" role="img" data-aria="viewA"></canvas><div class="clock" id="clock"></div><p class="note" data-i="note"></p>
+  <div class="face"><button type="button" class="opt" id="south" data-i="south"></button><button type="button" class="opt" id="north" data-i="north"></button></div></section>
+<section class="side"><div class="card now"><div class="c-sun"><small><svg class="ico" aria-hidden="true"><use href="#ico-sun4"></use></svg> <span class="cvd">▲</span><em data-i="sun"></em></small><b id="sunD"></b><span id="sunH"></span></div><div class="c-star"><small><svg class="ico" aria-hidden="true"><use href="#ico-star4"></use></svg> <span class="cvd">●</span><em id="starN"></em></small><b id="starD"></b><span id="starH"></span></div></div>
+  <div class="card rec" id="rec"></div></section>
+<section class="ctl"><button type="button" class="main" id="play"></button>
+  <div class="bar"><input type="range" id="time" min="6" max="30" step="0.05" data-aria="timeA"><div class="ticks" id="ticks"></div></div>
+  <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button></section>
+<p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+/* ---------- 11개 언어 + 쉬운 한국어 ---------- */
+const I18N = {
+  ko: {
+    play: "재생",
+    pause: "멈춤",
+    reset: "초기화",
+    dirs: ["북","북동","동","남동","남","남서","서","북서"],
+    title: "하루 동안 태양과 별의 위치 변화",
+    viewA: "시각에 따라 태양과 별자리가 움직이는 지평선 위 하늘",
+    timeA: "시각",
+    south: "남쪽 하늘",
+    north: "북쪽 하늘",
+    sun: "태양",
+    leo: "사자자리",
+    ori: "오리온자리",
+    uma: "큰곰자리",
+    polaris: "북극성",
+    height: "높이 {n}°",
+    below: "지평선 아래",
+    bright: "밝아서 안 보임",
+    recSun: "태양 관찰 기록",
+    recStar: "사자자리 관찰 기록",
+    first: "재생을 누르거나 시각을 옮겨 보세요. 태양은 어느 쪽으로 움직일까요?",
+    mMorn: "아침: 태양이 동쪽에서 떠올라 점점 높아져요.",
+    mNoon: "한낮: 태양이 남쪽 하늘에서 가장 높아요.",
+    mEve: "저녁: 태양이 서쪽으로 지고 하늘이 붉게 물들어요.",
+    mNight: "밤: 별자리도 동쪽에서 서쪽으로 움직여요. 점선을 따라가 보세요!",
+    mNorthDay: "북쪽 하늘에서는 태양이 보이지 않아요. 밤이 되면 큰곰자리를 찾아보세요.",
+    mNorthNight: "큰곰자리는 북극성 둘레를 돌아요. 북극성은 거의 제자리에 있어요.",
+    done: "규칙 발견! 하루 동안 태양과 별은 모두 동쪽 → 남쪽 → 서쪽으로 움직여 보여요.",
+    note: "춘분 무렵 모형 · 태양이 정남쪽에 올 때가 12시",
+    mAfternoon: "오후: 태양이 남서쪽으로 가며 점점 낮아져요."
+  },
+  "ko-easy": {
+    play: "보기",
+    pause: "멈춤",
+    reset: "처음부터",
+    dirs: ["북","북동","동","남동","남","남서","서","북서"],
+    title: "하루 동안 태양과 별은 어떻게 움직일까?",
+    viewA: "시각이 바뀌면 태양과 별자리가 움직이는 하늘",
+    timeA: "시각",
+    south: "남쪽 하늘",
+    north: "북쪽 하늘",
+    sun: "태양",
+    leo: "사자자리",
+    ori: "오리온자리",
+    uma: "큰곰자리",
+    polaris: "북극성",
+    height: "높이 {n}°",
+    below: "땅 아래",
+    bright: "밝아서 안 보여요",
+    recSun: "태양을 본 결과",
+    recStar: "사자자리를 본 결과",
+    first: "[보기]를 누르거나 시각을 바꿔 보세요. 태양은 어느 쪽으로 갈까요?",
+    mMorn: "아침이에요. 태양이 동쪽에서 떠서 점점 높아져요.",
+    mNoon: "한낮이에요. 태양이 남쪽에서 가장 높아요.",
+    mEve: "저녁이에요. 태양이 서쪽으로 져요. 하늘이 붉어져요.",
+    mNight: "밤이에요. 별자리도 동쪽에서 서쪽으로 가요. 점선을 따라가 보세요!",
+    mNorthDay: "북쪽 하늘에서는 태양이 안 보여요. 밤에 큰곰자리를 찾아보세요.",
+    mNorthNight: "큰곰자리는 북극성 둘레를 돌아요. 북극성은 거의 안 움직여요.",
+    done: "찾았어요! 태양과 별은 하루 동안 동쪽 → 남쪽 → 서쪽으로 움직여 보여요.",
+    note: "봄(춘분 무렵)의 모형 · 태양이 남쪽에 올 때가 12시",
+    mAfternoon: "오후예요. 태양이 남서쪽으로 가요. 점점 낮아져요."
+  },
+  en: {
+    play: "Play",
+    pause: "Pause",
+    reset: "Reset",
+    dirs: ["North","NE","East","SE","South","SW","West","NW"],
+    title: "The Sun and Stars Through a Day",
+    viewA: "Sky above the horizon where the Sun and constellations move with time",
+    timeA: "Time",
+    south: "South sky",
+    north: "North sky",
+    sun: "Sun",
+    leo: "Leo",
+    ori: "Orion",
+    uma: "Great Bear",
+    polaris: "Polaris",
+    height: "Height {n}°",
+    below: "Below horizon",
+    bright: "Too bright to see",
+    recSun: "Sun record",
+    recStar: "Leo record",
+    first: "Press Play or move the time. Which way does the Sun go?",
+    mMorn: "Morning: the Sun rises in the east and climbs higher.",
+    mNoon: "Midday: the Sun is highest in the south.",
+    mEve: "Evening: the Sun sets in the west and the sky turns red.",
+    mNight: "Night: constellations also move from east to west. Follow the dotted line!",
+    mNorthDay: "You cannot see the Sun in the north sky. Look for the Great Bear at night.",
+    mNorthNight: "The Great Bear circles Polaris, which stays almost still.",
+    done: "Pattern found! In a day, the Sun and stars both seem to move east → south → west.",
+    note: "Model near the March equinox · 12:00 = Sun due south",
+    mAfternoon: "Afternoon: the Sun moves to the southwest and gets lower."
+  },
+  zh: {
+    play: "播放",
+    pause: "暂停",
+    reset: "重置",
+    dirs: ["北","东北","东","东南","南","西南","西","西北"],
+    title: "一天中太阳和星星的位置变化",
+    viewA: "太阳和星座随时间移动的地平线上空",
+    timeA: "时刻",
+    south: "南方天空",
+    north: "北方天空",
+    sun: "太阳",
+    leo: "狮子座",
+    ori: "猎户座",
+    uma: "大熊座",
+    polaris: "北极星",
+    height: "高度 {n}°",
+    below: "地平线下",
+    bright: "天亮看不见",
+    recSun: "太阳观察记录",
+    recStar: "狮子座观察记录",
+    first: "按播放或拖动时刻。太阳往哪边移动？",
+    mMorn: "早晨：太阳从东方升起，越来越高。",
+    mNoon: "正午：太阳在南方天空最高。",
+    mEve: "傍晚：太阳从西方落下，天空变红。",
+    mNight: "夜晚：星座也从东向西移动。跟着虚线看！",
+    mNorthDay: "北方天空看不到太阳。到了夜晚找找大熊座。",
+    mNorthNight: "大熊座绕着北极星转，北极星几乎不动。",
+    done: "发现规律！一天中太阳和星星看起来都是东 → 南 → 西移动。",
+    note: "春分前后模型 · 太阳在正南时为12点",
+    mAfternoon: "下午：太阳移向西南方，越来越低。"
+  },
+  vi: {
+    play: "Phát",
+    pause: "Dừng",
+    reset: "Đặt lại",
+    dirs: ["Bắc","Đông Bắc","Đông","Đông Nam","Nam","Tây Nam","Tây","Tây Bắc"],
+    title: "Vị trí Mặt Trời và sao trong một ngày",
+    viewA: "Bầu trời trên đường chân trời, Mặt Trời và chòm sao di chuyển theo giờ",
+    timeA: "Thời gian",
+    south: "Trời phía Nam",
+    north: "Trời phía Bắc",
+    sun: "Mặt Trời",
+    leo: "Sư Tử",
+    ori: "Lạp Hộ (Orion)",
+    uma: "Gấu Lớn",
+    polaris: "Sao Bắc Cực",
+    height: "Độ cao {n}°",
+    below: "Dưới chân trời",
+    bright: "Trời sáng, không thấy",
+    recSun: "Ghi chép Mặt Trời",
+    recStar: "Ghi chép Sư Tử",
+    first: "Bấm Phát hoặc kéo thời gian. Mặt Trời đi về phía nào?",
+    mMorn: "Buổi sáng: Mặt Trời mọc ở phía Đông và lên cao dần.",
+    mNoon: "Giữa trưa: Mặt Trời cao nhất ở phía Nam.",
+    mEve: "Buổi tối: Mặt Trời lặn ở phía Tây, bầu trời đỏ dần.",
+    mNight: "Ban đêm: chòm sao cũng đi từ Đông sang Tây. Hãy theo đường chấm!",
+    mNorthDay: "Phía Bắc không thấy Mặt Trời. Ban đêm hãy tìm Gấu Lớn.",
+    mNorthNight: "Gấu Lớn quay quanh Sao Bắc Cực; Sao Bắc Cực gần như đứng yên.",
+    done: "Tìm ra quy luật! Mặt Trời và sao đều có vẻ đi Đông → Nam → Tây.",
+    note: "Mô hình quanh xuân phân · 12 giờ = Mặt Trời ở chính Nam",
+    mAfternoon: "Buổi chiều: Mặt Trời đi về phía Tây Nam và thấp dần."
+  },
+  ja: {
+    play: "再生",
+    pause: "一時停止",
+    reset: "リセット",
+    dirs: ["北","北東","東","南東","南","南西","西","北西"],
+    title: "1日の太陽と星の位置の変化",
+    viewA: "時刻とともに太陽と星座が動く地平線の上の空",
+    timeA: "時刻",
+    south: "南の空",
+    north: "北の空",
+    sun: "太陽",
+    leo: "しし座",
+    ori: "オリオン座",
+    uma: "おおぐま座",
+    polaris: "北極星",
+    height: "高さ {n}°",
+    below: "地平線の下",
+    bright: "明るくて見えない",
+    recSun: "太陽の記録",
+    recStar: "しし座の記録",
+    first: "再生を押すか時刻を動かそう。太陽はどちらへ動くかな？",
+    mMorn: "朝：太陽が東からのぼり、だんだん高くなるよ。",
+    mNoon: "真昼：太陽は南の空でいちばん高いよ。",
+    mEve: "夕方：太陽が西にしずみ、空が赤くそまるよ。",
+    mNight: "夜：星座も東から西へ動くよ。点線をたどろう！",
+    mNorthDay: "北の空に太陽は見えないよ。夜になったらおおぐま座をさがそう。",
+    mNorthNight: "おおぐま座は北極星のまわりを回るよ。北極星はほとんど動かないよ。",
+    done: "きまり発見！太陽も星も、東 → 南 → 西へ動いて見えるよ。",
+    note: "春分のころのモデル · 太陽が真南のとき12時",
+    mAfternoon: "午後：太陽が南西へ動き、だんだん低くなるよ。"
+  },
+  ru: {
+    play: "Пуск",
+    pause: "Пауза",
+    reset: "Сброс",
+    dirs: ["Север","СВ","Восток","ЮВ","Юг","ЮЗ","Запад","СЗ"],
+    title: "Солнце и звёзды в течение суток",
+    viewA: "Небо над горизонтом: Солнце и созвездия движутся со временем",
+    timeA: "Время",
+    south: "Юг неба",
+    north: "Север неба",
+    sun: "Солнце",
+    leo: "Лев",
+    ori: "Орион",
+    uma: "Большая Медведица",
+    polaris: "Полярная звезда",
+    height: "Высота {n}°",
+    below: "Под горизонтом",
+    bright: "Светло, не видно",
+    recSun: "Записи: Солнце",
+    recStar: "Записи: Лев",
+    first: "Нажми «Пуск» или сдвинь время. Куда движется Солнце?",
+    mMorn: "Утро: Солнце восходит на востоке и поднимается выше.",
+    mNoon: "Полдень: Солнце выше всего на юге.",
+    mEve: "Вечер: Солнце садится на западе, небо краснеет.",
+    mNight: "Ночь: созвездия тоже движутся с востока на запад. Следи за пунктиром!",
+    mNorthDay: "На севере Солнца не видно. Ночью найди Большую Медведицу.",
+    mNorthNight: "Большая Медведица кружит вокруг Полярной звезды, а та почти неподвижна.",
+    done: "Правило найдено! Солнце и звёзды видимо движутся: восток → юг → запад.",
+    note: "Модель: около весеннего равноденствия · 12:00 — Солнце точно на юге",
+    mAfternoon: "День: Солнце движется на юго-запад и опускается ниже."
+  },
+  th: {
+    play: "เล่น",
+    pause: "หยุด",
+    reset: "เริ่มใหม่",
+    dirs: ["เหนือ","ตะวันออกเฉียงเหนือ","ตะวันออก","ตะวันออกเฉียงใต้","ใต้","ตะวันตกเฉียงใต้","ตะวันตก","ตะวันตกเฉียงเหนือ"],
+    title: "ตำแหน่งดวงอาทิตย์และดาวในหนึ่งวัน",
+    viewA: "ท้องฟ้าเหนือขอบฟ้าที่ดวงอาทิตย์และกลุ่มดาวเคลื่อนไปตามเวลา",
+    timeA: "เวลา",
+    south: "ฟ้าทิศใต้",
+    north: "ฟ้าทิศเหนือ",
+    sun: "ดวงอาทิตย์",
+    leo: "สิงโต",
+    ori: "นายพราน",
+    uma: "หมีใหญ่",
+    polaris: "ดาวเหนือ",
+    height: "สูง {n}°",
+    below: "ใต้ขอบฟ้า",
+    bright: "สว่างจนมองไม่เห็น",
+    recSun: "บันทึกดวงอาทิตย์",
+    recStar: "บันทึกกลุ่มดาวสิงโต",
+    first: "กดเล่นหรือเลื่อนเวลา ดวงอาทิตย์เคลื่อนไปทางไหน?",
+    mMorn: "เช้า: ดวงอาทิตย์ขึ้นทางตะวันออกและสูงขึ้นเรื่อย ๆ",
+    mNoon: "เที่ยง: ดวงอาทิตย์อยู่สูงที่สุดทางทิศใต้",
+    mEve: "เย็น: ดวงอาทิตย์ตกทางตะวันตก ท้องฟ้าเป็นสีแดง",
+    mNight: "กลางคืน: กลุ่มดาวก็เคลื่อนจากตะวันออกไปตะวันตก ดูตามเส้นประ!",
+    mNorthDay: "ฟ้าทิศเหนือไม่เห็นดวงอาทิตย์ กลางคืนลองหาหมีใหญ่",
+    mNorthNight: "หมีใหญ่หมุนรอบดาวเหนือ ส่วนดาวเหนือแทบไม่ขยับ",
+    done: "พบแบบแผน! ดวงอาทิตย์และดาวดูเหมือนเคลื่อนจาก ตะวันออก → ใต้ → ตะวันตก",
+    note: "แบบจำลองช่วงวสันตวิษุวัต · 12 น. = ดวงอาทิตย์อยู่ทิศใต้พอดี",
+    mAfternoon: "บ่าย: ดวงอาทิตย์เคลื่อนไปทางตะวันตกเฉียงใต้และต่ำลงเรื่อย ๆ"
+  },
+  tl: {
+    play: "I-play",
+    pause: "Ihinto",
+    reset: "I-reset",
+    dirs: ["Hilaga","Hilagang-silangan","Silangan","Timog-silangan","Timog","Timog-kanluran","Kanluran","Hilagang-kanluran"],
+    title: "Posisyon ng Araw at bituin sa isang araw",
+    viewA: "Langit sa itaas ng abot-tanaw kung saan gumagalaw ang Araw at mga konstelasyon",
+    timeA: "Oras",
+    south: "Langit sa timog",
+    north: "Langit sa hilaga",
+    sun: "Araw",
+    leo: "Leo",
+    ori: "Orion",
+    uma: "Malaking Oso",
+    polaris: "Polaris",
+    height: "Taas {n}°",
+    below: "Nasa ilalim",
+    bright: "Maliwanag, di makita",
+    recSun: "Tala ng Araw",
+    recStar: "Tala ng Leo",
+    first: "I-play o igalaw ang oras. Saan papunta ang Araw?",
+    mMorn: "Umaga: sumisikat ang Araw sa silangan at tumataas.",
+    mNoon: "Tanghali: pinakamataas ang Araw sa timog.",
+    mEve: "Hapon: lumulubog ang Araw sa kanluran at namumula ang langit.",
+    mNight: "Gabi: mula silangan pakanluran din ang mga konstelasyon. Sundan ang tuldok!",
+    mNorthDay: "Walang Araw sa hilaga. Sa gabi, hanapin ang Malaking Oso.",
+    mNorthNight: "Umiikot ang Malaking Oso sa Polaris na halos di gumagalaw.",
+    done: "Nakita ang pattern! Araw at bituin ay tila silangan → timog → kanluran.",
+    note: "Modelo sa Marso equinox · 12:00 = Araw sa timog",
+    mAfternoon: "Pagkatapos ng tanghali: papuntang timog-kanluran ang Araw at bumababa."
+  },
+  km: {
+    play: "ចាក់",
+    pause: "ផ្អាក",
+    reset: "កំណត់ឡើងវិញ",
+    dirs: ["ជើង","ឦសាន","កើត","អាគ្នេយ៍","ត្បូង","និរតី","លិច","ពាយ័ព្យ"],
+    title: "ទីតាំងព្រះអាទិត្យ និងផ្កាយក្នុងមួយថ្ងៃ",
+    viewA: "មេឃលើជើងមេឃ ដែលព្រះអាទិត្យ និងតារានិករផ្លាស់ទីតាមម៉ោង",
+    timeA: "ម៉ោង",
+    south: "មេឃខាងត្បូង",
+    north: "មេឃខាងជើង",
+    sun: "ព្រះអាទិត្យ",
+    leo: "សិង្ហ",
+    ori: "អូរីយ៉ុង",
+    uma: "ខ្លាឃ្មុំធំ",
+    polaris: "ផ្កាយជើង",
+    height: "កម្ពស់ {n}°",
+    below: "ក្រោមជើងមេឃ",
+    bright: "ភ្លឺពេក មើលមិនឃើញ",
+    recSun: "កំណត់ត្រាព្រះអាទិត្យ",
+    recStar: "កំណត់ត្រាសិង្ហ",
+    first: "ចុចចាក់ ឬរំកិលម៉ោង។ ព្រះអាទិត្យទៅទិសណា?",
+    mMorn: "ព្រឹក៖ ព្រះអាទិត្យរះពីទិសកើត ហើយឡើងខ្ពស់បន្តិចម្ដងៗ។",
+    mNoon: "ថ្ងៃត្រង់៖ ព្រះអាទិត្យខ្ពស់បំផុតនៅទិសត្បូង។",
+    mEve: "ល្ងាច៖ ព្រះអាទិត្យលិចនៅទិសលិច មេឃប្រែជាក្រហម។",
+    mNight: "យប់៖ តារានិករក៏ផ្លាស់ពីកើតទៅលិចដែរ។ តាមបន្ទាត់ចំណុច!",
+    mNorthDay: "មេឃខាងជើងមិនឃើញព្រះអាទិត្យទេ។ ពេលយប់រកខ្លាឃ្មុំធំ។",
+    mNorthNight: "ខ្លាឃ្មុំធំវិលជុំវិញផ្កាយជើង ដែលស្ទើរតែមិនផ្លាស់ទី។",
+    done: "រកឃើញគំរូ! ព្រះអាទិត្យ និងផ្កាយហាក់ដូចជាទៅ កើត → ត្បូង → លិច។",
+    note: "គំរូជិតថ្ងៃ ២១ មីនា · ម៉ោង 12 = ព្រះអាទិត្យចំទិសត្បូង",
+    mAfternoon: "រសៀល៖ ព្រះអាទិត្យទៅទិសនិរតី ហើយទាបបន្តិចម្ដងៗ។"
+  },
+  mn: {
+    play: "Тоглуулах",
+    pause: "Зогсоох",
+    reset: "Дахин эхлэх",
+    dirs: ["Хойд","Зүүн хойд","Зүүн","Зүүн өмнө","Өмнө","Баруун өмнө","Баруун","Баруун хойд"],
+    title: "Нэг өдрийн Нар ба одны байрлал",
+    viewA: "Нар ба одны ордууд цагаар хөдлөх тэнгэрийн хаяаны дээрх тэнгэр",
+    timeA: "Цаг",
+    south: "Өмнөд тэнгэр",
+    north: "Хойд тэнгэр",
+    sun: "Нар",
+    leo: "Арслан",
+    ori: "Орион",
+    uma: "Их Баавгай",
+    polaris: "Алтан гадас",
+    height: "Өндөр {n}°",
+    below: "Хаяаны доор",
+    bright: "Гэрэлтэй, харагдахгүй",
+    recSun: "Нарны тэмдэглэл",
+    recStar: "Арслангийн тэмдэглэл",
+    first: "Тоглуулах дар эсвэл цагийг хөдөлгө. Нар хаашаа явах вэ?",
+    mMorn: "Өглөө: Нар зүүнээс мандаж, улам өндөрсөнө.",
+    mNoon: "Үд: Нар өмнөд тэнгэрт хамгийн өндөр байна.",
+    mEve: "Орой: Нар баруунд жаргаж, тэнгэр улайна.",
+    mNight: "Шөнө: одны ордууд ч зүүнээс баруун тийш явна. Тасархай шугамыг дага!",
+    mNorthDay: "Хойд тэнгэрт Нар харагдахгүй. Шөнө Их Баавгайг хайгаарай.",
+    mNorthNight: "Их Баавгай Алтан гадсыг тойрно. Алтан гадас бараг хөдлөхгүй.",
+    done: "Зүй тогтол олдлоо! Нар ба од зүүн → өмнө → баруун тийш хөдлөх мэт харагдана.",
+    note: "Хаврын тэгшитгэлийн загвар · 12 цаг = Нар яг өмнө зүгт",
+    mAfternoon: "Үдээс хойш: Нар баруун урагш явж, улам намсана."
+  },
+  uz: {
+    play: "Ijro",
+    pause: "To‘xtatish",
+    reset: "Qaytadan",
+    dirs: ["Shimol","Shimoli-sharq","Sharq","Janubi-sharq","Janub","Janubi-g‘arb","G‘arb","Shimoli-g‘arb"],
+    title: "Bir kunda Quyosh va yulduzlar o‘rni",
+    viewA: "Ufq ustidagi osmon: Quyosh va yulduz turkumlari vaqt bilan siljiydi",
+    timeA: "Vaqt",
+    south: "Janubiy osmon",
+    north: "Shimoliy osmon",
+    sun: "Quyosh",
+    leo: "Arslon",
+    ori: "Orion",
+    uma: "Katta Ayiq",
+    polaris: "Qutb yulduzi",
+    height: "Balandlik {n}°",
+    below: "Ufq ostida",
+    bright: "Yorug‘, ko‘rinmaydi",
+    recSun: "Quyosh qaydi",
+    recStar: "Arslon qaydi",
+    first: "Ijroni bosing yoki vaqtni suring. Quyosh qayoqqa siljiydi?",
+    mMorn: "Tong: Quyosh sharqdan chiqib, tobora ko‘tariladi.",
+    mNoon: "Tush: Quyosh janubda eng baland bo‘ladi.",
+    mEve: "Kechqurun: Quyosh g‘arbda botadi, osmon qizaradi.",
+    mNight: "Tun: yulduz turkumlari ham sharqdan g‘arbga siljiydi. Nuqtali chiziqqa qarang!",
+    mNorthDay: "Shimolda Quyosh ko‘rinmaydi. Tunda Katta Ayiqni toping.",
+    mNorthNight: "Katta Ayiq Qutb yulduzi atrofida aylanadi, u esa deyarli qimirlamaydi.",
+    done: "Qoida topildi! Quyosh va yulduzlar sharq → janub → g‘arb tomon siljigandek ko‘rinadi.",
+    note: "Bahorgi teng kunlik modeli · 12:00 = Quyosh aniq janubda",
+    mAfternoon: "Tushdan keyin: Quyosh janubi-g‘arbga o‘tib, tobora pasayadi."
+  }
+};
+
+const $ = id => document.getElementById(id);
+const ico = n => '<svg class="ico" aria-hidden="true"><use href="#ico-' + n + '"></use></svg>';
+const cvdSym = s => '<span class="cvd">' + s + ' </span>';
+let lang = 'ko', T = I18N.ko, cvd = false, last = null, playing = false, dirty = true, seen = true, rem = 16;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%, 11px 이상) */
+const MINPX = 11;
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; if (parseFloat(getComputedStyle(e).fontSize) < MINPX) e.style.fontSize = MINPX + 'px'; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e); const r = range.getBoundingClientRect(), box = e.closest('[data-box]') || e;
+      return r.width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1 || r.height - parseFloat(c.fontSize) * .5 > e.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = Math.max(base[i] * k * root, MINPX) + 'px'; });
+  }
+}
+
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = 'bulb') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = ico(icon) + '<span>' + text() + '</span>'; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mod = (v, n) => ((v % n) + n) % n;
+const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = (a, b, p) => a + (b - a) * p;
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;   // 씨앗이 같으면 늘 같은 무늬
+const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const hhmm = h => { const m = Math.round(mod(h, 24) * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const put = (id, s) => { const e = $(id); if (e && e.textContent !== s) e.textContent = s; };
+const rgba = (c, a = 1) => 'rgba(' + c.map((v, i) => i < 3 ? Math.round(v) : v).join(',') + ',' + a + ')';
+/* 캔버스를 화면 크기에 맞춘다 */
+function cv(id) {
+  const c = $(id), w = c.clientWidth, h = c.clientHeight, d = clamp(devicePixelRatio || 1, 1, 2);
+  if (!w || !h) return null;
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; return { x, w, h, d };
+}
+const pic = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
+const blob = c => pic(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, rgba(c, 1)); g.addColorStop(.25, rgba(c, .5)); g.addColorStop(.6, rgba(c, .12)); g.addColorStop(1, rgba(c, 0)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+const GLOW = { b: blob([165, 195, 255]), w: blob([255, 255, 255]), o: blob([255, 190, 130]), m: blob([150, 160, 225]), y: blob([255, 214, 130]) };
+const dab = (x, img, px, py, r, a = 1) => { x.globalAlpha = a; x.drawImage(img, px - r, py - r, r * 2, r * 2); x.globalAlpha = 1; };
+/* 글자 표지: 화면 밖으로 나가지 않게 안쪽으로 당긴다 */
+function tag(c, s, px, py, o = {}) {
+  const x = c.x, z = Math.max(MINPX, (o.size || 1) * rem); x.font = (o.weight || 700) + ' ' + z + 'px ' + getComputedStyle(document.body).fontFamily; x.textBaseline = 'middle';
+  const max = o.max || c.w - 12; let w = x.measureText(s).width, q = 1; if (w > max) { q = Math.max(MINPX / z, max / w); w *= q; x.font = x.font.replace(/[\d.]+px/, z * q + 'px'); }
+  const pw = w + z * (o.bg ? 1 : .2), ph = z * 1.6; px = clamp(px, pw / 2 + 4, c.w - pw / 2 - 4); py = clamp(py, ph / 2 + 3, c.h - ph / 2 - 3);
+  if (o.bg) { x.fillStyle = o.bg; x.beginPath(); x.roundRect(px - pw / 2, py - ph / 2, pw, ph, ph / 2); x.fill(); if (o.line) { x.strokeStyle = o.line; x.lineWidth = 1.4; x.stroke(); } }
+  else { x.lineWidth = z * .22; x.lineJoin = 'round'; x.strokeStyle = o.halo || 'rgba(5,8,30,.75)'; x.textAlign = 'center'; x.strokeText(s, px, py); }
+  x.fillStyle = o.color || '#fff'; x.textAlign = 'center'; x.fillText(s, px, py + z * .04); return [px, py, pw, ph];
+}
+function arrow(x, pts, col, w, head = 3.2) {   // 점들을 잇는 굽은 화살표
+  x.strokeStyle = x.fillStyle = col; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke();
+  const a = pts[pts.length - 1], b = pts[pts.length - 2], t = Math.atan2(a[1] - b[1], a[0] - b[0]), r = w * head;
+  x.beginPath(); x.moveTo(a[0] + Math.cos(t) * r, a[1] + Math.sin(t) * r); x.lineTo(a[0] + Math.cos(t + 2.3) * r, a[1] + Math.sin(t + 2.3) * r); x.lineTo(a[0] + Math.cos(t - 2.3) * r, a[1] + Math.sin(t - 2.3) * r); x.fill();
+}
+const arc = (cx, cy, rx, ry, a, b, n = 28) => Array.from({ length: n + 1 }, (_, i) => { const t = (a + (b - a) * i / n) * R; return [cx + Math.cos(t) * rx, cy - Math.sin(t) * ry]; });
+/* 빛나는 태양: 표면 무늬 + 코로나 */
+const SUNPIC = pic(320, 320, x => {
+  const g = x.createRadialGradient(130, 120, 10, 160, 160, 158); g.addColorStop(0, '#fffdf0'); g.addColorStop(.35, '#ffe98f'); g.addColorStop(.72, '#ffb82e'); g.addColorStop(.93, '#f27a12'); g.addColorStop(1, '#d9560a');
+  x.beginPath(); x.arc(160, 160, 158, 0, 7); x.clip(); x.fillStyle = g; x.fillRect(0, 0, 320, 320); const r = rnd(77);
+  for (let i = 0; i < 1500; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 156; x.fillStyle = r() < .5 ? 'rgba(255,250,200,.16)' : 'rgba(205,80,0,.13)'; x.beginPath(); x.ellipse(160 + Math.cos(a) * d, 160 + Math.sin(a) * d, 2 + r() * 7, 1 + r() * 4, a, 0, 7); x.fill(); }
+});
+function drawSun(c, px, py, r, t, k = 1) {
+  const x = c.x; x.save(); x.globalCompositeOperation = 'lighter';
+  for (const [m, a] of [[5.2, .3], [3, .5], [1.75, .85]]) { const g = x.createRadialGradient(px, py, r * .5, px, py, r * m); g.addColorStop(0, 'rgba(255,190,80,' + a * k + ')'); g.addColorStop(.4, 'rgba(255,140,40,' + a * .3 * k + ')'); g.addColorStop(1, 'rgba(255,110,20,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r * m, 0, 7); x.fill(); }
+  x.translate(px, py); const n = rnd(9);
+  for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283 + t * .02, l = r * (1.28 + n() * .75 + (calm ? 0 : Math.sin(t * (.5 + n()) + i) * .1)), w = .035 + n() * .05; x.fillStyle = 'rgba(255,205,110,' + (.07 + n() * .1) * k + ')'; x.beginPath(); x.moveTo(Math.cos(a - w) * r * .95, Math.sin(a - w) * r * .95); x.lineTo(Math.cos(a) * l, Math.sin(a) * l); x.lineTo(Math.cos(a + w) * r * .95, Math.sin(a + w) * r * .95); x.fill(); }
+  x.restore(); x.drawImage(SUNPIC, px - r, py - r, r * 2, r * 2);
+}
+/* 우주 배경: 별과 은하수 (크기가 바뀔 때만 다시 그린다) */
+const spaces = {};
+function space(c, id, seed = 5) {
+  const key = c.w + 'x' + c.h + '@' + c.d; let s = spaces[id];
+  if (!s || s.key !== key) {
+    s = spaces[id] = { key, tw: [] }; const n = rnd(seed), m = Math.max(c.w, c.h);
+    s.img = pic(Math.round(c.w * c.d), Math.round(c.h * c.d), x => {
+      x.scale(c.d, c.d); const g = x.createLinearGradient(0, 0, c.w * .4, c.h); g.addColorStop(0, '#0b1036'); g.addColorStop(.5, '#070a24'); g.addColorStop(1, '#120d38'); x.fillStyle = g; x.fillRect(0, 0, c.w, c.h);
+      x.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 170; i++) { const p = n() * 1.3 - .15, o = (n() + n() + n() - 1.5) * .2; dab(x, n() < .25 ? GLOW.o : n() < .5 ? GLOW.m : GLOW.b, p * c.w, c.h * (.92 - p * .85 + o), m * (.03 + n() * .09), .035 + n() * .05); }
+      for (let i = 0; i < c.w * c.h / 480; i++) { const band = n() < .5, p = n(), py = band ? c.h * (.92 - p * .85 + (n() + n() - 1) * .22) : n() * c.h; x.fillStyle = ['#fff', '#cfdcff', '#ffe6c8'][Math.floor(n() * 3)]; x.globalAlpha = .2 + n() * .65; x.beginPath(); x.arc(p * c.w, py, .3 + n() * n() * .95, 0, 7); x.fill(); }
+      x.globalAlpha = 1;
+    });
+    for (let i = 0; i < 34; i++) s.tw.push([n() * c.w, n() * c.h, 1 + n() * 1.4, n() * 6, .6 + n() * 2]);
+  }
+  c.x.drawImage(s.img, 0, 0, c.w, c.h); return s;
+}
+function twinkle(c, s, t) { for (const [px, py, r, f, w] of s.tw) { const a = calm ? .7 : .55 + .45 * Math.sin(t * w + f); dab(c.x, GLOW.b, px, py, r * 4, a * .6); c.x.globalAlpha = a; c.x.fillStyle = '#fff'; c.x.beginPath(); c.x.arc(px, py, r * .6, 0, 7); c.x.fill(); } c.x.globalAlpha = 1; }
+/* 부드럽게 값 옮기기: 새로 부르면 앞의 움직임은 끝난다 */
+let gliding = 0;
+function glide(from, to, ms, f, end) {
+  const my = ++gliding; if (calm) { f(to); dirty = true; end && end(); return; }
+  const t0 = performance.now(); (function go() { if (my !== gliding) return; const p = clamp((performance.now() - t0) / ms, 0, 1); f(mix(from, to, p * p * (3 - 2 * p))); dirty = true; p < 1 ? requestAnimationFrame(go) : end && end(); })();
+}
+function setPlay(on) { playing = on; gliding++; const b = $('play'); if (b) { b.innerHTML = ico(on ? 'pause4' : 'play-film') + '<span>' + T[on ? 'pause' : 'play'] + '</span>'; b.setAttribute('aria-pressed', on); fit('#play'); } dirty = true; }
+/* 끌기: 누른 자리와 움직인 거리를 알려 준다 */
+function drag(id, f, up) {
+  const c = $(id); let was = null, moved = 0;
+  const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.clientWidth / r.width, (e.clientY - r.top) * c.clientHeight / r.height]; };
+  c.addEventListener('pointerdown', e => { was = at(e); moved = 0; try { c.setPointerCapture(e.pointerId); } catch {} });
+  c.addEventListener('pointermove', e => { if (!was) return; const p = at(e); moved += Math.hypot(p[0] - was[0], p[1] - was[1]); if (moved > 4) f(p, was); was = p; });
+  c.addEventListener('pointerup', e => { if (was && moved <= 4 && up) up(at(e)); was = null; }); c.addEventListener('pointercancel', () => { was = null; });
+}
+/* ---------- 부모 책과 언어·색약 모드 동기화 + 그리기 반복 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { rem = parseFloat(getComputedStyle(document.documentElement).fontSize); render(); if ($('play')) setPlayLabel(); if (last) say(...last); refit(); dirty = true; }
+function setPlayLabel() { const b = $('play'); b.innerHTML = ico(playing ? 'pause4' : 'play-film') + '<span>' + T[playing ? 'pause' : 'play'] + '</span>'; }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) l = 'ko';   // 모르는 언어가 오면 한국어로 보여 준다
+  lang = l; T = I18N[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+function boot() {
+  applyLang('ko'); let was = performance.now(), drawn = 0;
+  new ResizeObserver(refresh).observe(document.documentElement); document.fonts.addEventListener('loadingdone', () => { refit(); dirty = true; });
+  new IntersectionObserver(a => { seen = a[a.length - 1].isIntersecting; dirty = true; }).observe($('lab'));   // 책장이 덮여 안 보이면 쉰다
+  (function tick(now) {
+    requestAnimationFrame(tick); const dt = clamp((now - was) / 1000, 0, .06); was = now; if (!seen || !innerWidth) return;
+    if (playing) { step(dt); dirty = true; }
+    if (dirty || (!calm && now - drawn > 90)) { dirty = false; drawn = now; draw(now / 1000); }
+  })(was);
+  if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+}
+
+/* ---------- 하늘: 실제 별 좌표(적경·적위)를 서울 위도 37.5°에서 본 방위·고도로 바꾼다 ---------- */
+const LAT = 37.5 * R, SL = Math.sin(LAT), CL = Math.cos(LAT);
+const CON = {
+  leo: { s: [[10.14,11.97,1.4,'b'],[10.12,16.76,3.5],[10.33,19.84,2,'o'],[10.28,23.42,3.4],[9.88,26,3.9],[9.76,23.77,3],[11.24,20.52,2.6],[11.24,15.43,3.3],[11.82,14.57,2.1]], l: '0-1-2-3-4-5 2-6-8-7-0 6-7' },
+  vir: { s: [[13.42,-11.16,1,'b'],[12.69,-1.45,2.7],[12.33,-.67,3.9],[11.84,1.76,3.6],[12.93,3.4,3.4],[13.04,10.96,2.8],[13.58,-.6,3.4],[13.17,-5.54,4.2],[14.03,1.54,4.2],[14.77,1.89,3.7],[14.27,-6,4],[14.72,-5.66,3.9]], l: '3-2-1-4-5 1-7-0-10-11 4-6-8-9' },
+  boo: { s: [[14.26,19.18,-.05,'o'],[14.75,27.07,2.4,'o'],[15.26,33.31,3.5],[15.03,40.39,3.5],[14.53,38.31,3],[14.53,30.37,3.6],[13.91,18.4,2.7],[14.69,13.73,3.8]], l: '0-1-2-3-4-5-0-6 0-7' },
+  cyg: { s: [[20.69,45.28,1.25],[20.37,40.26,2.2],[20.77,33.97,2.5],[19.75,45.13,2.9],[19.51,27.96,3.1,'o'],[19.94,35.08,3.9],[21.22,30.23,3.2],[19.5,51.73,3.8]], l: '0-1-5-4 1-2-6 1-3-7' },
+  lyr: { s: [[18.62,38.78,0,'b'],[18.74,39.67,4.2],[18.75,37.6,4.1],[18.91,36.9,4.2],[18.98,32.69,3.2],[18.83,33.36,3.5]], l: '0-1-2-0 2-3-4-5-2' },
+  aql: { s: [[19.85,8.87,.8],[19.77,10.61,2.7,'o'],[19.92,6.41,3.7],[19.42,3.11,3.4],[19.09,13.86,3],[19.1,-4.88,3.4],[20.19,-.82,3.2],[19.87,1,3.9]], l: '4-1-0-2-7-6 0-3-5' },
+  peg: { s: [[23.08,15.21,2.5],[23.06,28.08,2.4,'o'],[.22,15.18,2.8],[.14,29.09,2.1],[22.69,10.83,3.4],[22.17,6.2,3.5],[21.74,9.87,2.4,'o'],[22.72,30.22,2.9],[22.83,24.6,3.5],[22.12,25.35,3.8]], l: '0-1-3-2-0-4-5-6 1-7 1-8-9' },
+  and: { s: [[.14,29.09,2.1],[.66,30.86,3.3],[1.16,35.62,2.1,'o'],[2.06,42.33,2.2,'o'],[.95,38.5,3.9],[.83,41.08,4.2]], l: '0-1-2-3 2-4-5' },
+  psc: { s: [[2.03,2.76,3.8],[1.76,9.16,4.1],[1.52,15.35,3.6],[1.23,24.58,4.3],[1.32,27.26,4.3],[1.19,30.09,4.3],[1.69,5.49,4.2],[1.05,7.89,4.1],[.81,7.59,4.2],[23.99,6.86,4],[23.67,5.63,4],[23.47,6.38,4.1],[23.29,3.28,3.7],[23.45,1.26,4.4],[23.7,1.78,4.3]], l: '0-1-2-3-4-5-3 0-6-7-8-9-10-11-12-13-14-10' },
+  ori: { s: [[5.92,7.41,.5,'o'],[5.24,-8.2,.1,'b'],[5.42,6.35,1.6,'b'],[5.53,-.3,2.2,'b'],[5.6,-1.2,1.7,'b'],[5.68,-1.94,1.8,'b'],[5.8,-9.67,2.1,'b'],[5.59,9.93,3.4]], l: '0-7-2-3-4-5-0 5-6-1-3' },
+  gem: { s: [[7.58,31.89,1.6],[7.76,28.03,1.1,'o'],[6.63,16.4,1.9],[7.34,21.98,3.5],[6.73,25.13,3],[6.38,22.51,2.9,'o'],[6.25,22.51,3.3],[7.07,20.57,3.9],[7.19,30.25,4.1]], l: '1-0-8-4-5-6 1-3-7-2' },
+  cma: { s: [[6.75,-16.72,-1.46,'b'],[6.38,-17.96,2,'b'],[7.14,-26.39,1.8],[6.98,-28.97,1.5,'b'],[7.4,-29.3,2.4],[7.05,-23.83,3],[7.06,-15.63,4.1],[6.94,-17.05,4.2]], l: '1-0-5-2-4 2-3 0-7-6' },
+  uma: { s: [[11.06,61.75,1.8,'o'],[11.03,56.38,2.4],[11.9,53.69,2.4],[12.26,57.03,3.3],[12.9,55.96,1.8],[13.4,54.93,2.2],[13.79,49.31,1.9],[8.5,60.72,3.4],[9.85,59.04,3.8],[9.53,63.06,3.7],[9.55,51.68,3.2],[8.99,48.04,3.1],[11.77,47.78,3.7],[11.16,44.5,3],[10.37,41.5,3.1]], l: '0-1-2-3-0 3-4-5-6 0-9-7-8-1 8-10-11 2-12-13-14' },
+  umi: { s: [[2.53,89.26,2],[17.54,86.59,4.2],[16.77,82.04,4.1],[15.73,77.79,4.2],[14.85,74.16,2.1,'o'],[15.35,71.83,3],[16.29,75.76,4.6]], l: '0-1-2-3-4-5-6-3' },
+  cas: { s: [[.15,59.15,2.3],[.68,56.54,2.2],[.95,60.72,2.2],[1.43,60.24,2.7],[1.91,63.67,3.4]], l: '0-1-2-3-4' }
+};
+const uv = (ra, dec) => [Math.cos(dec * R) * Math.cos(ra * 15 * R), Math.cos(dec * R) * Math.sin(ra * 15 * R), Math.sin(dec * R)];
+for (const k in CON) { const q = CON[k]; q.v = q.s.map(s => uv(s[0], s[1])); q.e = q.l.split(' ').flatMap(p => { const a = p.split('-').map(Number); return a.slice(1).map((b, i) => [a[i], b]); }); const m = q.v.reduce((a, b) => a.map((v, i) => v + b[i]), [0, 0, 0]), n = Math.hypot(...m); q.c = m.map(v => v / n); }
+/* 별시 lst(시)일 때의 [동, 북, 위] */
+const spin = lst => { const c = Math.cos(lst * 15 * R), s = Math.sin(lst * 15 * R); return v => { const a = v[0] * c + v[1] * s, b = v[0] * s - v[1] * c; return [-b, v[2] * CL - a * SL, v[2] * SL + a * CL]; }; };
+const azOf = v => mod(Math.atan2(v[0], v[1]) / R, 360), altOf = v => Math.asin(clamp(v[2], -1, 1)) / R, dirOf = v => T.dirs[Math.round(azOf(v) / 45) % 8];
+/* 지평선이 곧게 펴지는 입체 투영: az 방향을 바라본다 */
+const lens = (az, k, cx, hy) => { const s = Math.sin(az * R), c = Math.cos(az * R); return v => { const z = v[0] * s + v[1] * c, q = 2 / (1 + z); return z < -.55 ? null : [cx + k * q * (v[0] * c - v[1] * s), hy - k * q * v[2], q]; }; };
+const FAINT = (() => { const n = rnd(31), a = []; for (let i = 0; i < 1500; i++) { const z = n() * 2 - 1, t = n() * 6.283, q = Math.sqrt(1 - z * z); a.push([q * Math.cos(t), q * Math.sin(t), z,   .6 + n() ** 3 * 1.4, n() * 6.3, n()]); } return a; })();
+const MILKY = (() => { const n = rnd(12), a = [], sg = Math.sin(27.13 * R), cg = Math.cos(27.13 * R);
+  const gal = (l, b) => { const d = (122.93 - l) * R, cb = Math.cos(b * R), sb = Math.sin(b * R), z = sg * sb + cg * cb * Math.cos(d), y = cb * Math.sin(d), x = cg * sb - sg * cb * Math.cos(d), t = 192.86 * R; return [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t), z]; };
+  for (let i = 0; i < 420; i++) { const l = n() * 360, near = .45 + .55 * Math.cos(l * R / 2) ** 2, b = (n() + n() + n() - 1.5) * 16; a.push([...gal(l, b), .07 + n() * .16, near * (.05 + n() * .07), n() < .3 ? 'o' : n() < .5 ? 'm' : 'b']); }
+  for (let i = 0; i < 900; i++) FAINT.push([...gal(n() * 360, (n() + n() + n() - 1.5) * 15), .3 + n() * .45, n() * 6.3, n()]);
+  return a; })();
+const HUES = [[-18, [4,7,24], [10,16,48], [27,36,84]], [-10, [9,14,46], [31,33,88], [94,66,112]], [-4, [22,34,84], [96,78,124], [226,120,92]], [1, [48,86,150], [178,150,166], [255,170,96]], [8, [52,118,196], [142,190,228], [255,226,178]], [22, [34,104,196], [98,170,232], [206,232,250]]];
+const hue = a => { let i = 0; while (i < HUES.length - 2 && a > HUES[i + 1][0]) i++; const p = clamp((a - HUES[i][0]) / (HUES[i + 1][0] - HUES[i][0]), 0, 1); return [1, 2, 3].map(j => HUES[i][j].map((v, q) => mix(v, HUES[i + 1][j][q], p))); };
+const ridge = (az, s, m) => { const a = az * R; return (Math.sin(a * 3 + s) * .5 + Math.sin(a * 7 + s * 2.3) * .3 + Math.sin(a * 13 + s * 1.7) * .17 + Math.sin(a * 29 + s * 3.1) * .1 + Math.sin(a * 61 + s) * .05) * m; };
+const PUFF = pic(300, 110, x => { const n = rnd(8); for (let i = 0; i < 70; i++) { const p = n(), r = 14 + n() * 24 * Math.sin(p * 3.1), px = 40 + p * 220, py = 74 - n() * 38 * Math.sin(p * 3.1), g = x.createRadialGradient(px, py - 4, 0, px, py, r); g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); } });
+/* o: lst 별시, sun [적경, 적위], az 바라보는 방위, k 배율, hy 지평선 높이, cons 별자리, lines 선 보기, hot 강조, names 이름 보기 */
+function drawSky(c, o, t) {
+  const { x, w, h } = c, S = spin(o.lst), P = lens(o.az, o.k, w / 2, o.hy), sv = S(uv(...o.sun)), sa = altOf(sv), [top, mid, low] = hue(sa), day = smooth(-6, 10, sa), dark = 1 - smooth(-13, -4, sa), u = o.k / 260;
+  const g = x.createLinearGradient(0, Math.min(0, o.hy - o.k * 1.5), 0, o.hy); g.addColorStop(0, rgba(top)); g.addColorStop(.6, rgba(mid)); g.addColorStop(1, rgba(low)); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const sp = P(sv);
+  if (sp && sa > -16) { const a = smooth(-16, -2, sa) * (1 - .55 * smooth(5, 30, sa)), r = o.k * 1.7, gg = x.createRadialGradient(sp[0], Math.min(sp[1], o.hy + 10), 0, sp[0], Math.min(sp[1], o.hy + 10), r), warm = 1 - smooth(4, 26, sa), col = [255, mix(246, 150, warm), mix(214, 70, warm)]; gg.addColorStop(0, rgba(col, a * .85)); gg.addColorStop(.35, rgba(col, a * .28)); gg.addColorStop(1, rgba(col, 0)); x.fillStyle = gg; x.fillRect(0, 0, w, h); }
+  if (dark > .01) {
+    x.globalCompositeOperation = 'lighter';
+    for (const m of MILKY) { const v = S(m); if (v[2] < -.05) continue; const p = P(v); if (p && p[0] > -80 && p[0] < w + 80) dab(x, GLOW[m[5]], p[0], p[1], m[3] * o.k * p[2], m[4] * dark * 1.5); }
+    x.globalCompositeOperation = 'source-over';
+    for (const s of FAINT) { const v = S(s); if (v[2] < 0) continue; const p = P(v); if (!p || p[0] < 0 || p[0] > w || p[1] < 0) continue; x.globalAlpha = dark * (.4 + s[5] * .55) * (calm ? 1 : .8 + .2 * Math.sin(t * 2 + s[4])); x.fillStyle = s[5] < .2 ? '#ffe0bd' : s[5] > .7 ? '#c9d8ff' : '#fff'; const r = s[3] * clamp(u * 1.3, .7, 1.5); x.fillRect(p[0] - r / 2, p[1] - r / 2, r, r); }
+    x.globalAlpha = 1;
+  }
+  const spots = {};
+  if (dark > .01) for (const id of o.cons || []) {
+    const q = CON[id], pts = q.v.map(v => P(S(v))), hot = (o.hot || []).includes(id), on = o.lines === true || (o.lines || []).includes(id); if (pts.some(p => !p)) continue;
+    if (on) { x.strokeStyle = hot ? 'rgba(255,214,120,' + .95 * dark + ')' : 'rgba(150,175,255,' + .6 * dark + ')'; x.lineWidth = (hot ? 2.2 : 1.3) * clamp(u, .8, 1.6); x.lineCap = 'round'; if (hot) { x.shadowColor = 'rgba(255,190,80,.9)'; x.shadowBlur = 8; } x.beginPath(); for (const [a, b] of q.e) { const A = pts[a], B = pts[b], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, m = Math.min(4 * u, L * .2) / L; x.moveTo(mix(A[0], B[0], m), mix(A[1], B[1], m)); x.lineTo(mix(B[0], A[0], m), mix(B[1], A[1], m)); } x.stroke(); x.shadowBlur = 0; }
+    pts.forEach((p, i) => { const s = q.s[i], r = Math.max(.7, (4.9 - s[2]) * .62) * clamp(u, .62, 1.5), a = dark * (calm ? 1 : .86 + .14 * Math.sin(t * (1.6 + i % 3 * .7) + i * 2)); dab(x, GLOW[s[3] || 'w'], p[0], p[1], r * (s[2] < 2.2 ? 4.6 : 3.2), a * .85); x.globalAlpha = a; x.fillStyle = '#fff'; x.beginPath(); x.arc(p[0], p[1], r * .62, 0, 7); x.fill(); x.globalAlpha = 1;
+      if (s[2] < 1.3 && !calm) { x.strokeStyle = 'rgba(255,255,255,' + .4 * a + ')'; x.lineWidth = .8; x.beginPath(); x.moveTo(p[0] - r * 3.2, p[1]); x.lineTo(p[0] + r * 3.2, p[1]); x.moveTo(p[0], p[1] - r * 3.2); x.lineTo(p[0], p[1] + r * 3.2); x.stroke(); } });
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), v = S(q.c); spots[id] = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), v, up: pts.filter(p => p[1] < o.hy).length / pts.length };
+  }
+  if (sp && sa > -6 && o.sunR !== 0) { const r = o.k * .062 * clamp(sp[2], 1, 1.5); drawSun(c, sp[0], sp[1], r, t, .55 + .45 * (1 - smooth(6, 30, sa))); }
+  if (day > .05) for (const [az, al, z, a] of [[105, 16, .8, .75], [150, 30, .62, .6], [203, 14, .95, .8], [250, 26, .7, .65], [20, 20, .9, .8], [320, 26, .8, .7], [60, 34, .7, .6]]) { const q = az + (calm ? 0 : t * .12 % 360), p = P([Math.cos(al * R) * Math.sin(q * R), Math.cos(al * R) * Math.cos(q * R), Math.sin(al * R)]); if (p) { x.globalAlpha = a * day; const W = o.k * z * p[2] * .8; x.drawImage(PUFF, p[0] - W / 2, p[1] - W * .18, W, W * .37); x.globalAlpha = 1; } }
+  o.over && o.over(P, S, dark, day);
+  /* 산과 들 */
+  const shade = (n, d, warm) => rgba(n.map((v, i) => mix(v, d[i], day) + (warm ? [38, 12, 0][i] * (1 - Math.abs(clamp(sa / 9, -1, 1))) : 0)));
+  const hill = (s, base, amp, a, b) => { x.beginPath(); let first = true; for (let az = o.az - 122; az <= o.az + 122; az += 1) { const al = Math.max(.1, (base + ridge(az, s, amp)) * (o.hill || 1)) * R, p = P([Math.cos(al) * Math.sin(az * R), Math.cos(al) * Math.cos(az * R), Math.sin(al)]); if (!p) continue; first ? x.moveTo(p[0], p[1]) : x.lineTo(p[0], p[1]); first = false; } x.lineTo(w + 9e3, o.hy + 2); x.lineTo(-9e3, o.hy + 2); x.closePath(); const hg = x.createLinearGradient(0, o.hy - o.k * .24, 0, o.hy); hg.addColorStop(0, a); hg.addColorStop(1, b); x.fillStyle = hg; x.fill(); };
+  hill(1.2, 5.2, 4.2, shade([24,28,66], [112,142,178], 1), shade([34,38,82], [168,192,212], 1)); hill(4.1, 3, 2.7, shade([13,18,44], [72,112,110], 1), shade([20,26,56], [112,150,132], 1)); hill(7.7, 1.2, 1.5, shade([6,10,26], [44,84,54]), shade([9,14,32], [66,110,66]));
+  const gg = x.createLinearGradient(0, o.hy, 0, h); gg.addColorStop(0, shade([10,15,32], [98,142,78], 1)); gg.addColorStop(.35, shade([7,11,26], [66,114,58])); gg.addColorStop(1, shade([3,5,15], [32,68,36])); x.fillStyle = gg; x.fillRect(0, o.hy, w, h - o.hy);
+  const n = rnd(3); x.lineWidth = 1; for (let i = 0; i < 260; i++) { const p = n() ** 1.4, py = o.hy + 3 + (h - o.hy) * p, px = n() * w, l = 2 + p * 9; x.strokeStyle = shade(n() < .5 ? [18,26,48] : [2,4,12], n() < .5 ? [130,170,92] : [30,70,34]); x.globalAlpha = .5; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (n() - .5) * 4, py - l); x.stroke(); } x.globalAlpha = 1;
+  /* 나무·마을·천문대 실루엣 */
+  const at = az => P([Math.sin(az * R), Math.cos(az * R), 0]), z = o.k * .1, ink = shade([4,7,20], [30,62,42]);
+  for (const [az, s] of [[98, 1], [101, .7], [128, .8], [131, 1.1], [168, .6], [243, 1], [246, .75], [262, .9], [30, 1], [34, .7], [335, .9], [300, .8], [62, .9]]) { const p = at(az); if (!p) continue; const q = z * s * p[2]; x.fillStyle = ink; for (let i = 0; i < 4; i++) { const y = p[1] + 3 - i * q * .26, r = q * (.36 - i * .075); x.beginPath(); x.moveTo(p[0] - r, y); x.lineTo(p[0], y - q * .52); x.lineTo(p[0] + r, y); x.fill(); } }
+  const d = at(216); if (d) { const q = z * .75 * d[2]; x.fillStyle = shade([22,27,58], [214,222,236]); x.fillRect(d[0] - q * .5, d[1] - q * .5, q, q * .55); const dg = x.createLinearGradient(d[0] - q * .6, 0, d[0] + q * .6, 0); dg.addColorStop(0, shade([52,60,110], [250,252,255])); dg.addColorStop(1, shade([14,18,42], [150,166,190])); x.fillStyle = dg; x.beginPath(); x.arc(d[0], d[1] - q * .48, q * .58, Math.PI, 0); x.fill(); x.fillStyle = shade([4,6,18], [60,76,100]); x.save(); x.translate(d[0], d[1] - q * .48); x.rotate(-.35); x.fillRect(-q * .07, -q * .59, q * .14, q * .5); x.restore(); x.fillStyle = rgba([255, 214, 130], .25 + dark * .7); x.fillRect(d[0] - q * .08, d[1] - q * .28, q * .16, q * .33); }
+  for (const [az, s] of [[142, 1], [146, .8], [350, 1], [354, .8]]) { const p = at(az); if (!p) continue; const q = z * .46 * s * p[2]; x.fillStyle = shade([10,13,32], [206,190,170]); x.fillRect(p[0] - q * .6, p[1] - q * .6, q * 1.2, q * .7); x.fillStyle = shade([5,7,20], [140,78,62]); x.beginPath(); x.moveTo(p[0] - q * .75, p[1] - q * .58); x.lineTo(p[0], p[1] - q * 1.15); x.lineTo(p[0] + q * .75, p[1] - q * .58); x.fill(); x.fillStyle = rgba([255, 208, 120], .15 + dark * .8); x.fillRect(p[0] - q * .34, p[1] - q * .42, q * .24, q * .26); x.fillRect(p[0] + q * .1, p[1] - q * .42, q * .24, q * .26); }
+  return { P, S, spots, dark, day, sa, sp, sv };
+}
+/* 땅 위에 눕힌 나침반과 방위 표지 */
+function ground(c, o, dirs) {
+  const { x, w, h } = c, gh = h - o.hy, cy = o.hy + gh * .7, rx = Math.min(gh * 1.15, w * .14), ry = gh * .23;
+  if (gh > rem * 3) {
+    x.fillStyle = 'rgba(0,0,0,.4)'; x.beginPath(); x.ellipse(w / 2, cy + ry * .2, rx * 1.06, ry * 1.08, 0, 0, 7); x.fill();
+    let g = x.createLinearGradient(w / 2 - rx, 0, w / 2 + rx, 0); g.addColorStop(0, '#8d7440'); g.addColorStop(.3, '#f6e3a4'); g.addColorStop(.6, '#b2914c'); g.addColorStop(1, '#6f5829'); x.fillStyle = g; x.beginPath(); x.ellipse(w / 2, cy, rx, ry, 0, 0, 7); x.fill();
+    g = x.createRadialGradient(w / 2 - rx * .3, cy - ry * .4, 0, w / 2, cy, rx); g.addColorStop(0, '#fdfcf4'); g.addColorStop(1, '#cfd3e2'); x.fillStyle = g; x.beginPath(); x.ellipse(w / 2, cy, rx * .87, ry * .85, 0, 0, 7); x.fill();
+    x.strokeStyle = '#3a3f66'; for (let a = 0; a < 360; a += 10) { const q = a % 90 ? a % 30 ? .8 : .75 : .68; x.lineWidth = a % 90 ? .7 : 1.6; x.beginPath(); x.moveTo(w / 2 + Math.cos(a * R) * rx * .85, cy + Math.sin(a * R) * ry * .83); x.lineTo(w / 2 + Math.cos(a * R) * rx * q, cy + Math.sin(a * R) * ry * q); x.stroke(); }
+    const na = -o.az * R, nx = Math.sin(na), ny = -Math.cos(na), tip = (s, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(w / 2 + nx * rx * .64 * s, cy + ny * ry * .64 * s); x.lineTo(w / 2 - ny * rx * .11, cy + nx * ry * .16); x.lineTo(w / 2 + ny * rx * .11, cy - nx * ry * .16); x.fill(); };
+    tip(1, cvd ? '#D55E00' : '#d43a3a'); tip(-1, '#4a55a8'); x.fillStyle = '#f7e7b0'; x.beginPath(); x.ellipse(w / 2, cy, rx * .07, ry * .1, 0, 0, 7); x.fill();
+  }
+  const P = lens(o.az, o.k, w / 2, o.hy), used = [];
+  for (const i of [...dirs].sort((a, b) => a % 2 - b % 2)) { const a = i * 45, p = P([Math.sin(a * R), Math.cos(a * R), 0]); if (!p || p[0] < -5 || p[0] > w + 5) continue; const main = i % 2 === 0; x.fillStyle = main ? '#fde68a' : '#c7d2fe'; x.beginPath(); x.moveTo(p[0], o.hy - 2); x.lineTo(p[0] - 5, o.hy + 7); x.lineTo(p[0] + 5, o.hy + 7); x.fill(); if (!main) { x.font = '700 ' + Math.max(MINPX, rem * .85) + 'px ' + getComputedStyle(document.body).fontFamily; const q = Math.min(x.measureText(T.dirs[i]).width, w * .22) / 2 + rem * .45; if (used.some(u => Math.abs(u[0] - p[0]) < u[2] / 2 + q)) continue; }   // 글자가 겹치면 삼각형만 남긴다
+    const u = tag(c, T.dirs[i], p[0], o.hy + rem * (main ? 1.45 : 1.35), { size: main ? 1.15 : .85, bg: main ? '#312e81' : 'rgba(30,30,80,.7)', max: w * .22, line: main ? '#a5b4fc' : '' }); used.push(u); }
+}
+
+/* ---------- 1차시: 하루 동안의 하늘. 춘분 무렵이라 태양은 적경 0시·적위 0° ---------- */
+const GROUPS = ['.face .opt', '#sunD, #starD', '.now small', '.now span', '.rec h3', '.rec li b', '#play', '.sec'];
+const SUN0 = [0, 0], SHOTS = { sun: [6, 9, 12, 15, 18], leo: [18, 21, 24, 27] };
+let t = 6, north = false, got = { sun: {}, leo: {} }, phase = '', full = false;
+const lst = h => mod(h - 12, 24), whereAt = (id, h) => spin(lst(h))(id === 'sun' ? uv(0, 0) : id === 'uma' ? uv(12.9, 55.96) : uv(10.14, 11.97));
+function render() {
+  $('south').setAttribute('aria-pressed', !north); $('north').setAttribute('aria-pressed', north); $('time').value = t; $('time').setAttribute('aria-valuetext', hhmm(t)); put('clock', hhmm(t));
+  $('ticks').innerHTML = [6, 9, 12, 15, 18, 21, 24, 27, 30].map(h => '<span style="left:' + (h - 6) / 24 * 100 + '%">' + (h % 24) + '</span>').join('');
+  const row = id => '<div><h3>' + T[id === 'sun' ? 'recSun' : 'recStar'] + '</h3><ul>' + SHOTS[id].map(h => '<li class="' + (got[id][h] ? '' : 'e') + '" data-h="' + h + '"><i>' + hhmm(h) + '</i><b>' + (got[id][h] ? T.dirs[Math.round(azOf(whereAt(id, h)) / 45) % 8] : '?') + '</b></li>').join('') + '</ul></div>';
+  $('rec').innerHTML = row('sun') + row('leo'); live(true);
+}
+let shown = '';
+function live(force) {
+  const s = whereAt('sun', t), id = north ? 'uma' : 'leo', st = whereAt(id, t), sa = altOf(s), a = altOf(st), dim = sa > -5, key = [dirOf(s), Math.round(sa), dirOf(st), Math.round(a), dim, north].join();
+  put('clock', hhmm(t)); $('time').value = t; $('time').setAttribute('aria-valuetext', hhmm(t)); if (key === shown && !force) return; shown = key;
+  put('sunD', sa > -.6 ? dirOf(s) : '—'); put('sunH', sa > -.6 ? fill(T.height, { n: Math.max(0, Math.round(sa)) }) : T.below); put('starN', T[id]); put('starD', a > 0 && !dim ? dirOf(st) : '—'); put('starH', a <= 0 ? T.below : dim ? T.bright : fill(T.height, { n: Math.round(a) })); fit('#sunD, #starD', '.now span', '.now small');
+}
+function talk() {
+  const p = full ? 'done' : north ? (t > 19 && t < 29.2 ? 'mNorthNight' : 'mNorthDay') : t < 10.5 ? 'mMorn' : t < 13.5 ? 'mNoon' : t < 17 ? 'mAfternoon' : t < 19 ? 'mEve' : 'mNight';
+  if (p !== phase) { phase = p; say(() => T[p], p === 'done' ? 'good' : '', p === 'done' ? 'sparkle' : 'bulb'); }
+}
+function moveTo(n) {   // 지나온 관찰 시각을 기록한다
+  const a = Math.min(t, n) - .03, b = Math.max(t, n) + .03; let add = false; t = n;
+  for (const id in SHOTS) for (const h of SHOTS[id]) if (h >= a && h <= b && !got[id][h]) { got[id][h] = 1; add = true; }
+  if (add) { full = SHOTS.sun.every(h => got.sun[h]) && SHOTS.leo.every(h => got.leo[h]); render(); fit('.rec li b', '.rec h3'); } live(); talk(); dirty = true;
+}
+function step(dt) { moveTo(Math.min(30, t + dt * 1.25)); if (t >= 30) setPlay(false); }
+function trail(P, x, v, from, to, col, u) {
+  x.fillStyle = col; for (let h = from; h <= to; h += .25) { const q = spin(lst(h))(v), p = q[2] > -.02 && P(q); if (p) { x.beginPath(); x.arc(p[0], p[1], (h % 1 ? 1.4 : 2.7) * u, 0, 7); x.fill(); } }
+}
+function draw(now) {
+  const c = cv('sky'); if (!c) return; const g = clamp(c.h * .2, rem * 3, rem * 6), hy = c.h - g, k = Math.min(c.w / 4.3, (hy - rem * .4) / (north ? 1.8 : 1.6)), u = clamp(k / 210, .7, 1.5);
+  const o = { lst: lst(t), sun: SUN0, az: north ? 0 : 180, k, hy, cons: north ? ['uma', 'umi', 'cas'] : ['ori', 'leo', 'gem', 'cma', 'vir', 'boo'], lines: north ? ['uma'] : ['ori', 'leo'], hot: north ? ['uma'] : ['leo', 'ori'] };
+  o.over = (P, S, dark, day) => {
+    const x = c.x; if (!north) { trail(P, x, uv(0, 0), 6, Math.min(t, 18), cvd ? '#ffb000' : day > .5 ? 'rgba(255,120,20,.95)' : 'rgba(255,190,90,.8)', u); if (dark > .02) { x.globalAlpha = dark; trail(P, x, uv(10.14, 11.97), 18, t, '#ffe08a', u); trail(P, x, uv(5.92, 7.41), 18, t, '#9fc0ff', u); x.globalAlpha = 1; } }
+    else if (dark > .02) { x.globalAlpha = dark; trail(P, x, uv(13.79, 49.31), 18, t, '#ffe08a', u); trail(P, x, uv(11.06, 61.75), 18, t, '#9fc0ff', u); x.globalAlpha = 1; }
+  };
+  const s = drawSky(c, o, now); ground(c, o, north ? [6, 7, 0, 1, 2] : [2, 3, 4, 5, 6]);
+  if (s.dark > .5) { for (const id of o.hot) { const q = s.spots[id]; if (q && q.up > .6 && q.x > 0 && q.x < c.w) tag(c, (cvd ? '● ' : '') + T[id], q.x, q.y0 < rem * 4.6 ? q.y1 + rem * 1.3 : q.y0 - rem * 1.1, { size: .95, color: '#ffe9a8' }); } if (north) { const p = s.P(s.S(uv(2.53, 89.26))); tag(c, T.polaris, p[0], p[1] - rem * 1.2, { size: .9 }); } }
+  if (s.sp && s.sa > -1) tag(c, (cvd ? '▲ ' : '') + T.sun, s.sp[0], s.sp[1] - k * .13 - rem * .5, { size: .95 });
+}
+$('time').addEventListener('input', e => { if (playing) setPlay(false); gliding++; moveTo(+e.target.value); });
+$('play').addEventListener('click', () => { if (!playing && t >= 29.99) { t = 6; phase = ''; } if (!playing) { phase = ''; moveTo(t); } setPlay(!playing); });
+$('reset').addEventListener('click', () => { setPlay(false); t = 6; got = { sun: {}, leo: {} }; full = false; phase = ''; render(); say(() => T.first); });
+for (const id of ['south', 'north']) $(id).addEventListener('click', () => { north = id === 'north'; phase = ''; render(); talk(); refit(); dirty = true; });
+$('rec').addEventListener('click', e => { const li = e.target.closest('li'); if (li) { setPlay(false); glide(t, +li.dataset.h, 1400, moveTo); } });
+last = [() => T.first, '', 'bulb'];
+
+boot();
+</script>
+</body>
+</html>

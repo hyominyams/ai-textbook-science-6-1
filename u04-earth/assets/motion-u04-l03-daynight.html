@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>낮과 밤, 세계 시각 지구본 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    --p: #4F46E5; --p-deep: #3730A3; --p-soft: #E0E7FF; --paper: #EEF2FF; --ink: #1c1d3f; --sub: #4b4f78; --line: #c7cdf3;
+    --sun: #B45309; --star: #4338CA; --good: #11623a; --ico-fill: #C7D2FE; --disp: var(--font);
+    --s0: #2F855A; --s1: #C2410C; --s2: #92400E; --s3: #1D4ED8; }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  /* 색약 모드: Okabe-Ito + 기호 */
+  .cvd-mode { --sun: #A84300; --star: #0072B2; --good: #005f46; --s0: #007A59; --s1: #A84300; --s2: #8A5A00; --s3: #0072B2; }
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.25; user-select: none; word-break: keep-all; overflow-wrap: break-word; }
+  :is(:root[lang=zh], :root[lang=ja], html:lang(th), html:lang(km)) body { word-break: normal; } :root[lang=ja] body { word-break: auto-phrase; }
+  html:lang(th) :is(p, b, button, th, td, span, small, label) { line-height: 1.4; } html:lang(km) :is(p, b, button, th, td, span, small, label) { line-height: 1.5; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+  button:focus-visible, input:focus-visible, canvas:focus-visible { outline: .2rem solid #b45309; outline-offset: .1rem; }
+  b, h2, h3 { font-weight: 800; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  html { font-size: min(calc(100vw / 62), calc(100vh / 36), 22px); }
+  .lab { width: 100vw; height: 100vh; padding: .7rem; display: grid; gap: .55rem; grid-template: "view side" minmax(0, 1fr) "ctl ctl" 3.5rem "msg msg" 3.1rem / minmax(0, 1fr) var(--side-w, 16rem); }
+  .lab > *, .lab > * > * { min-width: 0; min-height: 0; }
+  .view { grid-area: view; position: relative; border-radius: .9rem; overflow: hidden; background: #070b24; box-shadow: 0 0 0 .1rem #2b2f6b, 0 .25rem .8rem rgba(30,27,90,.25); }
+  .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .side { grid-area: side; display: grid; gap: .5rem; }
+  .ctl { grid-area: ctl; display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 7rem; gap: .6rem; }
+  .main { background: linear-gradient(#5b53ee, var(--p-deep)); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.15rem; font-weight: 800; line-height: 1.15; padding: .2rem .6rem; display: flex; align-items: center; justify-content: center; gap: .45rem; --ico-fill: rgba(255,255,255,.3); box-shadow: 0 .15rem 0 #221d73; }
+  .main:active { transform: translateY(.1rem); } .main .ico { width: 1.5rem; height: 1.5rem; }
+  .main[aria-disabled=true] { background: #a9acd0; box-shadow: none; }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .98rem; line-height: 1.15; font-weight: 700; padding: 0 .5rem; } .sec:hover { background: #cdd7fe; }
+  .opt { background: #fff; border: .1rem solid var(--line); border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.15; padding: .15rem .4rem; } .opt:hover { border-color: var(--p); }
+  .opt[aria-pressed=true] { background: var(--p-soft); border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); color: var(--p-deep); }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: #312e81; font-size: 1.05rem; line-height: 1.22; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.5rem; height: 1.5rem; } .msg.good { background: #DDF5E6; color: var(--good); --ico-fill: #b5e6c8; } .cvd-mode .msg.good { background: #d9f0ea; }
+  .card { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; }
+  .bar { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; padding: .3rem 1rem .1rem; display: grid; grid-template-rows: 1.4rem minmax(0, 1fr); }
+  .bar .ticks { position: relative; margin: 0 .6rem; } .ticks span { position: absolute; transform: translateX(-50%); font: 700 .95rem/1.3 Outfit, var(--font); color: var(--sub); white-space: nowrap; }
+  input[type=range] { appearance: none; width: 100%; height: 1.4rem; background: none; cursor: pointer; display: block; }
+  input[type=range]::-webkit-slider-runnable-track { height: .55rem; border-radius: 1rem; background: var(--track, linear-gradient(90deg, #a5b4fc, #4F46E5)); box-shadow: inset 0 .08rem .15rem rgba(20,20,70,.35); }
+  input[type=range]::-moz-range-track { height: .55rem; border-radius: 1rem; background: var(--track, linear-gradient(90deg, #a5b4fc, #4F46E5)); }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 1.3rem; height: 1.3rem; margin-top: -.38rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #dfe4ff 55%, #a5b0f5); border: .14rem solid var(--p-deep); box-shadow: 0 .1rem .25rem rgba(20,20,70,.45); }
+  input[type=range]::-moz-range-thumb { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; border: .14rem solid var(--p-deep); }
+  @media (max-aspect-ratio: 13/10), (max-width: 600px) { html { font-size: min(calc(100vw / 37.5), calc(100vh / 33), 22px); } .ticks span { font-size: max(11px, .95rem); } .ctl { grid-template-columns: 8.4rem minmax(0, 1fr) 6.4rem; gap: .5rem; } .bar { padding-inline: .6rem; } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--side-h, 8rem) "ctl" 3.1rem "msg" 3.9rem / minmax(0, 1fr); } }
+  @media (max-aspect-ratio: 4/5) { html { font-size: min(calc(100vw / 33), calc(100vh / 52), 22px); } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--side-t, var(--side-h, 8rem)) "ctl" 6.6rem "msg" 5.6rem / minmax(0, 1fr); } .ctl { grid-template: 3.4rem minmax(0, 1fr) / 1fr 1fr; gap: .4rem; } .ctl .bar { order: -1; grid-column: 1 / -1; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .lab { --side-w: 17rem; --side-h: 9rem; --side-t: 9.4rem; }
+  .side { grid-template-rows: repeat(5, minmax(0, 1fr)); } .city { display: grid; grid-template: "n i" 1fr "t s" 1.3fr / minmax(0, 1fr) 5.4rem; align-items: center; padding: .25rem .7rem; text-align: left; transition: background .3s; }
+  .city b { grid-area: n; font-family: var(--disp); font-size: 1.08rem; } .city time { grid-area: t; font: 800 1.75rem/1.1 Outfit, sans-serif; } .city time small { font: 700 .85rem/1 Outfit, sans-serif; opacity: .75; margin-left: .3rem; } .city .i { grid-area: i; text-align: center; font-size: 1.55rem; line-height: 1; } .city .s { grid-area: s; text-align: center; font-size: 1.02rem; font-weight: 800; }
+  .city.d { background: linear-gradient(120deg, #fffbe8, #fdebb0); color: #6b3d05; border-color: #efcf7a; } .city.n { background: linear-gradient(120deg, #312e81, #14173f); color: #e6e9ff; border-color: #14173f; } .city[aria-pressed=true] { box-shadow: inset 0 0 0 .18rem var(--p); }
+  .clock { position: absolute; top: .5rem; left: .6rem; color: #fff; background: rgba(15,18,60,.75); border-radius: .6rem; padding: .15rem .7rem; font-size: 1rem; font-weight: 700; } .clock b { font: 800 1.35rem/1.2 Outfit, sans-serif; margin-left: .3rem; }
+  .note { position: absolute; right: .6rem; bottom: .45rem; font-size: max(11px, .8rem); color: #fff; background: rgba(20,16,30,.55); border-radius: .5rem; padding: .05rem .5rem; max-width: 70%; }
+  @media (max-aspect-ratio: 13/10), (max-width: 600px) { .side { grid-template: 1fr / repeat(5, minmax(0, 1fr)); gap: .35rem; } .city { grid-template: "n" 1.8rem "i" 2.1rem "t" 1fr "s" 1.7rem / minmax(0, 1fr); padding: .2rem; text-align: center; } .city time { font-size: 1.35rem; } .city time small { display: block; margin: .1rem 0 0; } }
+  @media (max-width: 719px) { .note { left: .5rem; right: .5rem; bottom: .3rem; max-width: none; width: fit-content; margin: 0 auto; text-align: center; line-height: 1.25; } }
+  @media (max-width: 719px) and (max-height: 419px) { .note { display: none; } }   /* 자리가 좁으면 보조 설명은 확대 창에서만 보인다 */
+  #time { --track: linear-gradient(90deg, #14173f, #312e81 22%, #f97316 26%, #fbbf24 32%, #fde68a 50%, #fbbf24 68%, #f97316 74%, #312e81 78%, #14173f); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ico-pause4" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75"/></symbol>
+<symbol id="ico-sun4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4" fill="#FFD66B" stroke="currentColor" stroke-width="1.75"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+<symbol id="ico-moon4" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z" fill="#C7D2FE" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M17 4.2v3M15.5 5.7h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="ico-star4" viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7-5.1-2.8-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="var(--ico-fill)" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<main class="lab" id="lab">
+<section class="view"><canvas id="room" role="img" data-aria="viewA"></canvas><div class="clock"><span data-i="seoulT"></span><b id="clock"></b></div><p class="note" data-i="note"></p></section>
+<section class="side" id="cities"></section>
+<section class="ctl"><button type="button" class="main" id="play"></button>
+  <div class="bar"><input type="range" id="time" min="0" max="24" step="0.05" data-aria="timeA"><div class="ticks" id="ticks"></div></div>
+  <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button></section>
+<p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+/* ---------- 11개 언어 + 쉬운 한국어 ---------- */
+const I18N = {
+  ko: {
+    play: "재생",
+    pause: "멈춤",
+    reset: "초기화",
+    title: "낮과 밤, 세계 시각 지구본 실험실",
+    viewA: "왼쪽 전등이 비추는 지구본. 끌어서 돌릴 수 있어요.",
+    timeA: "서울 시각",
+    seoulT: "서울 시각",
+    city: ["서울","도쿄","런던","뉴욕","시드니"],
+    day: "낮",
+    night: "밤",
+    lamp: "전등 (태양)",
+    note: "춘분·추분 무렵 표준시 기준, 서머타임 제외",
+    first: "지구본을 끌어 돌리거나 재생을 눌러 보세요. 어느 도시가 낮이 될까요?",
+    now: "낮: {d} · 밤: {n}",
+    done: "지구가 하루에 한 바퀴 자전해서 낮과 밤이 번갈아 와요. 도시마다 시각도 달라요!"
+  },
+  "ko-easy": {
+    play: "보기",
+    pause: "멈춤",
+    reset: "처음부터",
+    title: "낮과 밤, 세계 여러 도시의 시각",
+    viewA: "왼쪽 전등이 비추는 지구본. 끌어서 돌릴 수 있어요.",
+    timeA: "서울 시각",
+    seoulT: "서울 시각",
+    city: ["서울","도쿄","런던","뉴욕","시드니"],
+    day: "낮",
+    night: "밤",
+    lamp: "전등 (태양)",
+    note: "봄·가을(춘분·추분 무렵)의 시각이에요. 서머타임은 뺐어요.",
+    first: "지구본을 끌어서 돌리거나 [보기]를 눌러요. 어느 도시가 낮일까요?",
+    now: "낮: {d} · 밤: {n}",
+    done: "지구는 하루에 한 바퀴 돌아요. 그래서 낮과 밤이 바뀌어요. 도시마다 시각도 달라요!"
+  },
+  en: {
+    play: "Play",
+    pause: "Pause",
+    reset: "Reset",
+    title: "Day, Night and World Time Globe Lab",
+    viewA: "A globe lit by a lamp on the left. Drag to turn it.",
+    timeA: "Seoul time",
+    seoulT: "Seoul time",
+    city: ["Seoul","Tokyo","London","New York","Sydney"],
+    day: "Day",
+    night: "Night",
+    lamp: "Lamp (Sun)",
+    note: "Standard time near an equinox, no daylight saving",
+    first: "Drag the globe or press Play. Which cities get daylight?",
+    now: "Day: {d} · Night: {n}",
+    done: "Earth rotates once a day, so day and night take turns. Cities have different times too!"
+  },
+  zh: {
+    play: "播放",
+    pause: "暂停",
+    reset: "重置",
+    title: "昼夜与世界时刻地球仪实验室",
+    viewA: "左侧电灯照亮的地球仪，可拖动旋转。",
+    timeA: "首尔时刻",
+    seoulT: "首尔时刻",
+    city: ["首尔","东京","伦敦","纽约","悉尼"],
+    day: "白天",
+    night: "夜晚",
+    lamp: "电灯（太阳）",
+    note: "春分、秋分前后的标准时，不含夏令时",
+    first: "拖动地球仪或按播放。哪些城市会变成白天？",
+    now: "白天：{d} · 夜晚：{n}",
+    done: "地球每天自转一圈，所以昼夜交替，各城市的时刻也不同！"
+  },
+  vi: {
+    play: "Phát",
+    pause: "Dừng",
+    reset: "Đặt lại",
+    title: "Quả địa cầu: ngày, đêm và giờ thế giới",
+    viewA: "Quả địa cầu được đèn bên trái chiếu sáng. Kéo để xoay.",
+    timeA: "Giờ Seoul",
+    seoulT: "Giờ Seoul",
+    city: ["Seoul","Tokyo","London","New York","Sydney"],
+    day: "Ngày",
+    night: "Đêm",
+    lamp: "Đèn (Mặt Trời)",
+    note: "Giờ chuẩn quanh ngày phân, không tính giờ mùa hè",
+    first: "Kéo quả địa cầu hoặc bấm Phát. Thành phố nào sẽ là ban ngày?",
+    now: "Ngày: {d} · Đêm: {n}",
+    done: "Trái Đất tự quay một vòng mỗi ngày nên ngày đêm luân phiên. Giờ mỗi thành phố cũng khác!"
+  },
+  ja: {
+    play: "再生",
+    pause: "一時停止",
+    reset: "リセット",
+    title: "昼と夜・世界の時刻 地球儀実験室",
+    viewA: "左の電灯が照らす地球儀。ドラッグで回せます。",
+    timeA: "ソウルの時刻",
+    seoulT: "ソウルの時刻",
+    city: ["ソウル","東京","ロンドン","ニューヨーク","シドニー"],
+    day: "昼",
+    night: "夜",
+    lamp: "電灯（太陽）",
+    note: "春分・秋分ごろの標準時（サマータイムなし）",
+    first: "地球儀をドラッグするか再生を押そう。昼になる都市はどこかな？",
+    now: "昼：{d} · 夜：{n}",
+    done: "地球が1日に1回自転するから、昼と夜がくり返すよ。都市ごとに時刻もちがうよ！"
+  },
+  ru: {
+    play: "Пуск",
+    pause: "Пауза",
+    reset: "Сброс",
+    title: "Глобус: день, ночь и время в мире",
+    viewA: "Глобус, освещённый лампой слева. Потяни, чтобы повернуть.",
+    timeA: "Время в Сеуле",
+    seoulT: "Время в Сеуле",
+    city: ["Сеул","Токио","Лондон","Нью-Йорк","Сидней"],
+    day: "День",
+    night: "Ночь",
+    lamp: "Лампа (Солнце)",
+    note: "Поясное время около равноденствия, без летнего времени",
+    first: "Поверни глобус или нажми «Пуск». В каких городах будет день?",
+    now: "День: {d} · Ночь: {n}",
+    done: "Земля делает оборот за сутки, поэтому день сменяет ночь. И время в городах разное!"
+  },
+  th: {
+    play: "เล่น",
+    pause: "หยุด",
+    reset: "เริ่มใหม่",
+    title: "ลูกโลกกลางวัน กลางคืน และเวลาโลก",
+    viewA: "ลูกโลกที่มีโคมไฟส่องจากด้านซ้าย ลากเพื่อหมุน",
+    timeA: "เวลากรุงโซล",
+    seoulT: "เวลากรุงโซล",
+    city: ["โซล","โตเกียว","ลอนดอน","นิวยอร์ก","ซิดนีย์"],
+    day: "กลางวัน",
+    night: "กลางคืน",
+    lamp: "โคมไฟ (ดวงอาทิตย์)",
+    note: "เวลามาตรฐานช่วงวิษุวัต ไม่รวมเวลาออมแสง",
+    first: "ลากลูกโลกหรือกดเล่น เมืองใดจะเป็นกลางวัน?",
+    now: "กลางวัน: {d} · กลางคืน: {n}",
+    done: "โลกหมุนรอบตัวเองวันละรอบ กลางวันกลางคืนจึงสลับกัน เวลาแต่ละเมืองก็ต่างกัน!"
+  },
+  tl: {
+    play: "I-play",
+    pause: "Ihinto",
+    reset: "I-reset",
+    title: "Globo ng Araw, Gabi at Oras ng Mundo",
+    viewA: "Globong iniilawan ng lampara sa kaliwa. I-drag para iikot.",
+    timeA: "Oras sa Seoul",
+    seoulT: "Oras sa Seoul",
+    city: ["Seoul","Tokyo","London","New York","Sydney"],
+    day: "Araw",
+    night: "Gabi",
+    lamp: "Lampara (Araw)",
+    note: "Standard time malapit sa equinox, walang daylight saving",
+    first: "I-drag ang globo o i-play. Aling lungsod ang magiging araw?",
+    now: "Araw: {d} · Gabi: {n}",
+    done: "Umiikot ang Daigdig minsan bawat araw kaya nagpapalit ang araw at gabi. Iba-iba rin ang oras!"
+  },
+  km: {
+    play: "ចាក់",
+    pause: "ផ្អាក",
+    reset: "កំណត់ឡើងវិញ",
+    title: "ភូគោល៖ ថ្ងៃ យប់ និងម៉ោងពិភពលោក",
+    viewA: "ភូគោលដែលចង្កៀងខាងឆ្វេងបំភ្លឺ។ អូសដើម្បីបង្វិល។",
+    timeA: "ម៉ោងនៅសេអ៊ូល",
+    seoulT: "ម៉ោងនៅសេអ៊ូល",
+    city: ["សេអ៊ូល","តូក្យូ","ឡុងដ៍","ញូវយ៉ក","ស៊ីដនី"],
+    day: "ថ្ងៃ",
+    night: "យប់",
+    lamp: "ចង្កៀង (ព្រះអាទិត្យ)",
+    note: "ម៉ោងស្តង់ដារជិតសមរាត្រី មិនគិតម៉ោងរដូវក្តៅ",
+    first: "អូសភូគោល ឬចុចចាក់។ ទីក្រុងណានឹងជាថ្ងៃ?",
+    now: "ថ្ងៃ៖ {d} · យប់៖ {n}",
+    done: "ផែនដីវិលមួយជុំក្នុងមួយថ្ងៃ ទើបថ្ងៃយប់ឆ្លាស់គ្នា។ ម៉ោងទីក្រុងក៏ខុសគ្នា!"
+  },
+  mn: {
+    play: "Тоглуулах",
+    pause: "Зогсоох",
+    reset: "Дахин эхлэх",
+    title: "Өдөр, шөнө ба дэлхийн цагийн бөмбөрцөг",
+    viewA: "Зүүн талын чийдэн гэрэлтүүлсэн бөмбөрцөг. Чирж эргүүлнэ.",
+    timeA: "Сөүлийн цаг",
+    seoulT: "Сөүлийн цаг",
+    city: ["Сөүл","Токио","Лондон","Нью-Йорк","Сидней"],
+    day: "Өдөр",
+    night: "Шөнө",
+    lamp: "Чийдэн (Нар)",
+    note: "Тэгшитгэлийн үеийн стандарт цаг, зуны цаггүй",
+    first: "Бөмбөрцгийг эргүүл эсвэл тоглуул. Аль хотод өдөр болох вэ?",
+    now: "Өдөр: {d} · Шөнө: {n}",
+    done: "Дэлхий өдөрт нэг эргэдэг тул өдөр, шөнө ээлжилнэ. Хот бүрийн цаг ч өөр!"
+  },
+  uz: {
+    play: "Ijro",
+    pause: "To‘xtatish",
+    reset: "Qaytadan",
+    title: "Kun, tun va dunyo vaqti globusi",
+    viewA: "Chapdagi chiroq yoritgan globus. Aylantirish uchun torting.",
+    timeA: "Seul vaqti",
+    seoulT: "Seul vaqti",
+    city: ["Seul","Tokio","London","Nyu-York","Sidney"],
+    day: "Kun",
+    night: "Tun",
+    lamp: "Chiroq (Quyosh)",
+    note: "Teng kunlik atrofidagi standart vaqt, yozgi vaqtsiz",
+    first: "Globusni torting yoki Ijroni bosing. Qaysi shaharlarda kun bo‘ladi?",
+    now: "Kun: {d} · Tun: {n}",
+    done: "Yer kuniga bir marta aylanadi, shuning uchun kun va tun almashadi. Shaharlar vaqti ham har xil!"
+  }
+};
+
+const $ = id => document.getElementById(id);
+const ico = n => '<svg class="ico" aria-hidden="true"><use href="#ico-' + n + '"></use></svg>';
+const cvdSym = s => '<span class="cvd">' + s + ' </span>';
+let lang = 'ko', T = I18N.ko, cvd = false, last = null, playing = false, dirty = true, seen = true, rem = 16;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%, 11px 이상) */
+const MINPX = 11;
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; if (parseFloat(getComputedStyle(e).fontSize) < MINPX) e.style.fontSize = MINPX + 'px'; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e); const r = range.getBoundingClientRect(), box = e.closest('[data-box]') || e;
+      return r.width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1 || r.height - parseFloat(c.fontSize) * .5 > e.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = Math.max(base[i] * k * root, MINPX) + 'px'; });
+  }
+}
+
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = 'bulb') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = ico(icon) + '<span>' + text() + '</span>'; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mod = (v, n) => ((v % n) + n) % n;
+const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = (a, b, p) => a + (b - a) * p;
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;   // 씨앗이 같으면 늘 같은 무늬
+const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const hhmm = h => { const m = Math.round(mod(h, 24) * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const put = (id, s) => { const e = $(id); if (e && e.textContent !== s) e.textContent = s; };
+const rgba = (c, a = 1) => 'rgba(' + c.map((v, i) => i < 3 ? Math.round(v) : v).join(',') + ',' + a + ')';
+/* 캔버스를 화면 크기에 맞춘다 */
+function cv(id) {
+  const c = $(id), w = c.clientWidth, h = c.clientHeight, d = clamp(devicePixelRatio || 1, 1, 2);
+  if (!w || !h) return null;
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; return { x, w, h, d };
+}
+const pic = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
+const blob = c => pic(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, rgba(c, 1)); g.addColorStop(.25, rgba(c, .5)); g.addColorStop(.6, rgba(c, .12)); g.addColorStop(1, rgba(c, 0)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+const GLOW = { b: blob([165, 195, 255]), w: blob([255, 255, 255]), o: blob([255, 190, 130]), m: blob([150, 160, 225]), y: blob([255, 214, 130]) };
+const dab = (x, img, px, py, r, a = 1) => { x.globalAlpha = a; x.drawImage(img, px - r, py - r, r * 2, r * 2); x.globalAlpha = 1; };
+/* 글자 표지: 화면 밖으로 나가지 않게 안쪽으로 당긴다 */
+function tag(c, s, px, py, o = {}) {
+  const x = c.x, z = Math.max(MINPX, (o.size || 1) * rem); x.font = (o.weight || 700) + ' ' + z + 'px ' + getComputedStyle(document.body).fontFamily; x.textBaseline = 'middle';
+  const max = o.max || c.w - 12; let w = x.measureText(s).width, q = 1; if (w > max) { q = Math.max(MINPX / z, max / w); w *= q; x.font = x.font.replace(/[\d.]+px/, z * q + 'px'); }
+  const pw = w + z * (o.bg ? 1 : .2), ph = z * 1.6; px = clamp(px, pw / 2 + 4, c.w - pw / 2 - 4); py = clamp(py, ph / 2 + 3, c.h - ph / 2 - 3);
+  if (o.bg) { x.fillStyle = o.bg; x.beginPath(); x.roundRect(px - pw / 2, py - ph / 2, pw, ph, ph / 2); x.fill(); if (o.line) { x.strokeStyle = o.line; x.lineWidth = 1.4; x.stroke(); } }
+  else { x.lineWidth = z * .22; x.lineJoin = 'round'; x.strokeStyle = o.halo || 'rgba(5,8,30,.75)'; x.textAlign = 'center'; x.strokeText(s, px, py); }
+  x.fillStyle = o.color || '#fff'; x.textAlign = 'center'; x.fillText(s, px, py + z * .04); return [px, py, pw, ph];
+}
+function arrow(x, pts, col, w, head = 3.2) {   // 점들을 잇는 굽은 화살표
+  x.strokeStyle = x.fillStyle = col; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke();
+  const a = pts[pts.length - 1], b = pts[pts.length - 2], t = Math.atan2(a[1] - b[1], a[0] - b[0]), r = w * head;
+  x.beginPath(); x.moveTo(a[0] + Math.cos(t) * r, a[1] + Math.sin(t) * r); x.lineTo(a[0] + Math.cos(t + 2.3) * r, a[1] + Math.sin(t + 2.3) * r); x.lineTo(a[0] + Math.cos(t - 2.3) * r, a[1] + Math.sin(t - 2.3) * r); x.fill();
+}
+const arc = (cx, cy, rx, ry, a, b, n = 28) => Array.from({ length: n + 1 }, (_, i) => { const t = (a + (b - a) * i / n) * R; return [cx + Math.cos(t) * rx, cy - Math.sin(t) * ry]; });
+/* 빛나는 태양: 표면 무늬 + 코로나 */
+const SUNPIC = pic(320, 320, x => {
+  const g = x.createRadialGradient(130, 120, 10, 160, 160, 158); g.addColorStop(0, '#fffdf0'); g.addColorStop(.35, '#ffe98f'); g.addColorStop(.72, '#ffb82e'); g.addColorStop(.93, '#f27a12'); g.addColorStop(1, '#d9560a');
+  x.beginPath(); x.arc(160, 160, 158, 0, 7); x.clip(); x.fillStyle = g; x.fillRect(0, 0, 320, 320); const r = rnd(77);
+  for (let i = 0; i < 1500; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 156; x.fillStyle = r() < .5 ? 'rgba(255,250,200,.16)' : 'rgba(205,80,0,.13)'; x.beginPath(); x.ellipse(160 + Math.cos(a) * d, 160 + Math.sin(a) * d, 2 + r() * 7, 1 + r() * 4, a, 0, 7); x.fill(); }
+});
+function drawSun(c, px, py, r, t, k = 1) {
+  const x = c.x; x.save(); x.globalCompositeOperation = 'lighter';
+  for (const [m, a] of [[5.2, .3], [3, .5], [1.75, .85]]) { const g = x.createRadialGradient(px, py, r * .5, px, py, r * m); g.addColorStop(0, 'rgba(255,190,80,' + a * k + ')'); g.addColorStop(.4, 'rgba(255,140,40,' + a * .3 * k + ')'); g.addColorStop(1, 'rgba(255,110,20,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r * m, 0, 7); x.fill(); }
+  x.translate(px, py); const n = rnd(9);
+  for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283 + t * .02, l = r * (1.28 + n() * .75 + (calm ? 0 : Math.sin(t * (.5 + n()) + i) * .1)), w = .035 + n() * .05; x.fillStyle = 'rgba(255,205,110,' + (.07 + n() * .1) * k + ')'; x.beginPath(); x.moveTo(Math.cos(a - w) * r * .95, Math.sin(a - w) * r * .95); x.lineTo(Math.cos(a) * l, Math.sin(a) * l); x.lineTo(Math.cos(a + w) * r * .95, Math.sin(a + w) * r * .95); x.fill(); }
+  x.restore(); x.drawImage(SUNPIC, px - r, py - r, r * 2, r * 2);
+}
+/* 우주 배경: 별과 은하수 (크기가 바뀔 때만 다시 그린다) */
+const spaces = {};
+function space(c, id, seed = 5) {
+  const key = c.w + 'x' + c.h + '@' + c.d; let s = spaces[id];
+  if (!s || s.key !== key) {
+    s = spaces[id] = { key, tw: [] }; const n = rnd(seed), m = Math.max(c.w, c.h);
+    s.img = pic(Math.round(c.w * c.d), Math.round(c.h * c.d), x => {
+      x.scale(c.d, c.d); const g = x.createLinearGradient(0, 0, c.w * .4, c.h); g.addColorStop(0, '#0b1036'); g.addColorStop(.5, '#070a24'); g.addColorStop(1, '#120d38'); x.fillStyle = g; x.fillRect(0, 0, c.w, c.h);
+      x.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 170; i++) { const p = n() * 1.3 - .15, o = (n() + n() + n() - 1.5) * .2; dab(x, n() < .25 ? GLOW.o : n() < .5 ? GLOW.m : GLOW.b, p * c.w, c.h * (.92 - p * .85 + o), m * (.03 + n() * .09), .035 + n() * .05); }
+      for (let i = 0; i < c.w * c.h / 480; i++) { const band = n() < .5, p = n(), py = band ? c.h * (.92 - p * .85 + (n() + n() - 1) * .22) : n() * c.h; x.fillStyle = ['#fff', '#cfdcff', '#ffe6c8'][Math.floor(n() * 3)]; x.globalAlpha = .2 + n() * .65; x.beginPath(); x.arc(p * c.w, py, .3 + n() * n() * .95, 0, 7); x.fill(); }
+      x.globalAlpha = 1;
+    });
+    for (let i = 0; i < 34; i++) s.tw.push([n() * c.w, n() * c.h, 1 + n() * 1.4, n() * 6, .6 + n() * 2]);
+  }
+  c.x.drawImage(s.img, 0, 0, c.w, c.h); return s;
+}
+function twinkle(c, s, t) { for (const [px, py, r, f, w] of s.tw) { const a = calm ? .7 : .55 + .45 * Math.sin(t * w + f); dab(c.x, GLOW.b, px, py, r * 4, a * .6); c.x.globalAlpha = a; c.x.fillStyle = '#fff'; c.x.beginPath(); c.x.arc(px, py, r * .6, 0, 7); c.x.fill(); } c.x.globalAlpha = 1; }
+/* 부드럽게 값 옮기기: 새로 부르면 앞의 움직임은 끝난다 */
+let gliding = 0;
+function glide(from, to, ms, f, end) {
+  const my = ++gliding; if (calm) { f(to); dirty = true; end && end(); return; }
+  const t0 = performance.now(); (function go() { if (my !== gliding) return; const p = clamp((performance.now() - t0) / ms, 0, 1); f(mix(from, to, p * p * (3 - 2 * p))); dirty = true; p < 1 ? requestAnimationFrame(go) : end && end(); })();
+}
+function setPlay(on) { playing = on; gliding++; const b = $('play'); if (b) { b.innerHTML = ico(on ? 'pause4' : 'play-film') + '<span>' + T[on ? 'pause' : 'play'] + '</span>'; b.setAttribute('aria-pressed', on); fit('#play'); } dirty = true; }
+/* 끌기: 누른 자리와 움직인 거리를 알려 준다 */
+function drag(id, f, up) {
+  const c = $(id); let was = null, moved = 0;
+  const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.clientWidth / r.width, (e.clientY - r.top) * c.clientHeight / r.height]; };
+  c.addEventListener('pointerdown', e => { was = at(e); moved = 0; try { c.setPointerCapture(e.pointerId); } catch {} });
+  c.addEventListener('pointermove', e => { if (!was) return; const p = at(e); moved += Math.hypot(p[0] - was[0], p[1] - was[1]); if (moved > 4) f(p, was); was = p; });
+  c.addEventListener('pointerup', e => { if (was && moved <= 4 && up) up(at(e)); was = null; }); c.addEventListener('pointercancel', () => { was = null; });
+}
+/* ---------- 부모 책과 언어·색약 모드 동기화 + 그리기 반복 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { rem = parseFloat(getComputedStyle(document.documentElement).fontSize); render(); if ($('play')) setPlayLabel(); if (last) say(...last); refit(); dirty = true; }
+function setPlayLabel() { const b = $('play'); b.innerHTML = ico(playing ? 'pause4' : 'play-film') + '<span>' + T[playing ? 'pause' : 'play'] + '</span>'; }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) l = 'ko';   // 모르는 언어가 오면 한국어로 보여 준다
+  lang = l; T = I18N[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+function boot() {
+  applyLang('ko'); let was = performance.now(), drawn = 0;
+  new ResizeObserver(refresh).observe(document.documentElement); document.fonts.addEventListener('loadingdone', () => { refit(); dirty = true; });
+  new IntersectionObserver(a => { seen = a[a.length - 1].isIntersecting; dirty = true; }).observe($('lab'));   // 책장이 덮여 안 보이면 쉰다
+  (function tick(now) {
+    requestAnimationFrame(tick); const dt = clamp((now - was) / 1000, 0, .06); was = now; if (!seen || !innerWidth) return;
+    if (playing) { step(dt); dirty = true; }
+    if (dirty || (!calm && now - drawn > 90)) { dirty = false; drawn = now; draw(now / 1000); }
+  })(was);
+  if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+}
+
+/* ---------- 입체 지구본: 직접 그린 대륙 윤곽 + 생성한 지형·구름·도시 불빛 무늬를 점마다 비춘다 ---------- */
+const LAND = [
+  [-17,15,-16,21,-13,27,-9,32,-6,35.5,0,36,10,37,11,34,20,31,25,32,32,31,35,28,37,21,40,15,43,12,51,12,48,5,41,-2,39,-7,41,-15,35,-20,35,-24,32,-28,27,-34,20,-35,18,-32,15,-27,12,-18,13,-9,9,-1,9,4,4,6,-4,5,-8,4.5,-13,8,-16,12],
+  [-9,37,-9,43,-2,43.5,-1,46,-4,48.5,2,51,5,53,8,54,8,57,11,56,11,54,20,54.5,21,57,24,59,30,60,25,60.5,21,61,25,65,22,66,17,62,18,60,16,56.5,13,55.5,11,59,6,58,5,62,12,66,18,70,26,71,40,67.5,33,66.5,40,64.5,44,68,54,68.5,60,69,68,68.5,68,72,73,72,75,68,80,73,90,75,104,77.5,113,74,130,71.5,140,73,160,70,170,69.5,180,69,190,66,180,62.5,170,60,163,59,162,55,157,51,155,57,160,61,150,59,140,55,136,54,140,50,139,46,131,43,129.5,41,127.5,39.5,129.5,36.5,128.5,35,126.3,34.5,126.5,37,125,38,124.5,40,121.5,39,121,41,118,39,122,37,119.5,35,122,31,120,27,116,23,110,21,108,21.5,106,18.5,109,13,105,9,103,11,100.5,13.5,99.5,10,103.5,4,103.5,1.3,101,3,98.5,8,98,16,94,17,91,22.5,87,21.5,80.5,15.5,80,11,77.5,8,74,14,72.8,20,70,21,67,25,57,26,54,27,50,30,48,30,51,25,56.5,26,59.5,22.5,55,17,44,12.7,42,17,38,22,35,28,34,31,36,36,28,36.5,26.5,39,29,41,35,42,41,41,37,45,39,47,33,46,30.5,46,28,42,26,40.5,23,40,23,37,21,37.5,19.5,41.5,14,45,13,44,18,40.5,16,38,12,42,9,44.3,3.5,43,0,40,-2,37,-5.5,36],
+  [-168,66,-156,71,-140,70,-128,70,-115,68,-95,68,-94,72,-85,69,-82,67,-87,64,-94,60,-92,57,-82,55,-80,51,-79,55,-77,60,-73,62,-65,59,-60,55,-56,52,-66,50,-65,47,-61,46,-66,44,-70,43,-70,41.5,-74,40,-76,37,-76,35,-81,31,-80,26,-82,28,-84,30,-90,29.5,-97,28,-97,22,-95,18.5,-91,19,-87,21.5,-88,16,-83.5,15,-83.5,10,-79,9.5,-77.5,8,-80,7,-85,10,-88,13,-94,16,-102,18,-106,21,-109,26,-113,31,-110,24,-112,26,-117,33,-121,35,-124,40,-124,48,-130,54,-138,59,-148,60.5,-153,58,-163,55,-158,58.5,-165,62],
+  [-77.5,8,-72,12,-62,10.5,-52,5,-50,0,-44,-2.5,-35,-6,-35,-9,-39,-14,-41,-22,-48,-26,-53,-34,-58,-35,-57,-38,-62,-39,-65,-42,-66,-46,-69,-50,-68,-55,-74,-52,-75,-46,-73,-38,-70,-19,-76,-14,-81,-6,-80,-2,-77,4],
+  [114,-22,114,-34,118,-35,124,-33,131,-31.5,138,-35,141,-38,147,-38.5,150,-37,153,-31,153,-26,146,-19,142.5,-11,141,-17,136,-15,136.5,-12,131,-11.5,126,-14,122,-18],
+  [-73,78,-60,82,-33,83.5,-18,80,-22,72,-40,65,-43,60,-50,62,-54,69,-58,75], [-180,-90,-180,-78,-150,-77,-120,-74,-100,-73,-75,-73,-60,-64,-60,-75,-30,-77,0,-70,40,-68,80,-67,110,-66,150,-69,170,-73,165,-78,180,-78,180,-90],
+  [-5,50,1,51,1.5,53,-2,56,-3,58.5,-6,57,-3,54,-5,52], [-10,52,-6,52.3,-6,55,-9,54.5], [-24,65,-14,64.5,-15,66.5,-23,66.3],
+  [130.9,34,136,33.6,140,35,142,39.5,141,41.3,139.5,38.5,136,36.5,132,35.4], [140,42,143,42,145.3,43.5,142,45.4], [130,33.5,132,33,131,31], [142,46,143.5,49,142.5,54], [120.3,22.5,121.5,24,121.5,25.3,120.2,24],
+  [120,16,122,14,124,12.8,122,17.5,121,18.5], [122,7,125.5,6,126.3,8.5,124,9], [109,1,114,-3.5,116.5,-3,119,5,116.5,7,112,3], [95.5,5.5,104,-2,105.5,-5.8,102,-4,98,1.5], [105.5,-6.5,114.4,-7.5,114.4,-8.6,106,-7.6], [119.5,-5,121,-3,123,-5,121.5,-1,125,1.5,120,1],
+  [131,-1,138,-1.7,145,-4.5,150,-10.4,143,-9,138,-8,133,-4], [172.8,-34.5,178.4,-37.8,175,-41.5,174,-39], [172.7,-40.7,174,-42,169,-46.6,166.7,-45.8], [44,-16.5,49.3,-12.2,50,-16,47,-25,43.8,-22], [80,9.6,81.8,7.5,80.3,6], [-85,22,-80,23,-74.3,20.2,-78,20], [-74.4,18.5,-72,20,-68.5,18.6],
+  [-80,73,-68,70,-62,66.5,-66,62,-72,64,-74,68,-85,70], [-117,70,-105,69,-105,73,-117,73], [-90,77,-78,76.5,-62,82.5,-85,82.5], [-59,47.7,-53,46.8,-55.5,51.4], [52,71,57,71,68,77,60,76], [11,78,22,77.5,25,80,12,80], [145,-41,148.3,-41,147,-43.6]
+];
+const LAKE = [[47,45,53,46.5,53,41,54,37,50,37.5,49,41,47,43], [-92,47,-84,47,-84,46,-88,46.5], [-88,42,-86,42,-85,46,-87.5,45], [31.5,.5,34,.5,34,-2.5,32,-2.5], [58,45,61,46,60,43.5], [104,51.5,109.5,55.5,110,55,106,51.5]];
+const TW = 1024, TH = 512, TEX = (() => {
+  const mask = pic(TW, TH, x => { x.fillStyle = '#000'; x.fillRect(0, 0, TW, TH); const poly = (a, c) => { x.fillStyle = c; for (const o of [-360, 0, 360]) { x.beginPath(); for (let i = 0; i < a.length; i += 2) x.lineTo((a[i] + o + 180) / 360 * TW, (90 - a[i + 1]) / 180 * TH); x.fill(); } }; LAND.forEach(a => poly(a, '#fff')); LAKE.forEach(a => poly(a, '#000')); });
+  const soft = pic(TW, TH, x => { x.filter = 'blur(9px)'; x.drawImage(mask, 0, 0); }), get = c => c.getContext('2d').getImageData(0, 0, TW, TH).data, M = get(mask), B = get(soft);
+  const n = rnd(2024), G = Float32Array.from({ length: 65536 }, n);
+  const noise = (u, v, p) => { const a = Math.floor(u), b = Math.floor(v), f = u - a, g = v - b, s = f * f * (3 - 2 * f), t = g * g * (3 - 2 * g), i = mod(a, p), j = (i + 1) % p, q = (b & 255) << 8, r = ((b + 1) & 255) << 8; return mix(mix(G[q + i], G[q + j], s), mix(G[r + i], G[r + j], s), t); };
+  const fbm = (u, v, p, o) => { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * noise(u * p, v * p / 2 + i * 37, p); p *= 2; a *= .5; } return s; };   // u, v: 0~1, 가로로 이어진다
+  const DRY = [[8,24,24,9,1],[28,23,13,9,1],[47,24,11,9,1],[62,31,9,6,.7],[72,28,6,5,.6],[98,42,17,6,.85],[62,42,12,5,.6],[132,-25,13,7,.95],[-110,33,8,7,.7],[20,-24,6,6,.7],[-69,-24,3,8,.8],[-69,-44,4,7,.5]];
+  const rgb = new Uint8ClampedArray(TW * TH * 3), sea = new Uint8Array(TW * TH), lit = new Uint8Array(TW * TH), cld = new Uint8Array(TW * TH);
+  for (let j = 0; j < TH; j++) { const la = 90 - (j + .5) / TH * 180, v = j / TH; for (let i = 0; i < TW; i++) {
+    const k = j * TW + i, u = i / TW, lo = u * 360 - 180, pole = smooth(78, 56, Math.abs(la)), e = .47 + (fbm(u, v, 32, 4) - .47) * pole, d = .44 + (fbm(u, v + .31, 64, 3) - .44) * pole;
+    const mi = mod(i + Math.round((e - .47) * 14), TW), mj = clamp(j + Math.round((d - .44) * 10), 0, TH - 1), land = M[(mj * TW + mi) * 4] > 127; let c;
+    if (land) {
+      let dry = 0; for (const [a, b, p, q, w] of DRY) { const r = ((lo - a) / p) ** 2 + ((la - b) / q) ** 2; if (r < 4) dry = Math.max(dry, w * Math.exp(-r * .8)); }
+      const L = Math.abs(la), wet = 1 - smooth(0, 24, L), cold = smooth(50, 66, L + (e - .47) * 16); c = [mix(96, 38, wet), mix(134, 104, wet), mix(66, 44, wet)];
+      c = c.map((q, z) => mix(q, [206,176,118][z], clamp(dry * 1.25 + (d - .44) * .5, 0, 1))); c = c.map((q, z) => mix(q, [118,128,102][z], cold * .75));
+      const ice = la < -62 || (lo > -74 && lo < -12 && la > 59.5) ? 1 : smooth(69, 78, L + (e - .47) * 22); c = c.map((q, z) => mix(q, [238,244,250][z], ice)); const s = .8 + (e - .47) * 1.5 + (d - .44) * .7; c = c.map(q => q * clamp(s + .16, .55, 1.3));
+      if (ice < .3 && dry < .6 && L < 62 && noise(u * 512, v * 256, 512) > .84 - (lo > -12 && lo < 45 && la > 36 || lo > 68 && lo < 145 && la > 8 && la < 46 || lo > -98 && lo < -70 && la > 28 && la < 48 ? .22 : 0)) lit[k] = 150 + 105 * n();
+    } else { const s = B[k * 4] / 255, p = clamp(s * 1.5, 0, 1); c = [mix(9, 34, p), mix(38, 120, p), mix(98, 168, p)].map(q => q * (.86 + (e - .47) * .5)); const f = smooth(72, 80, Math.abs(la) + (e - .47) * 26); c = c.map((q, z) => mix(q, [226,236,246][z], f)); sea[k] = 255 * (1 - f); }
+    rgb[k * 3] = c[0]; rgb[k * 3 + 1] = c[1]; rgb[k * 3 + 2] = c[2];
+    const w = fbm(u, v + .5, 8, 3) - .44, band = .05 * Math.cos(la * R * 6) + (Math.abs(la) > 40 ? .035 : 0) + (Math.abs(la) < 8 ? .05 : 0); cld[k] = 255 * smooth(.47, .74, fbm(mod(u + w * .1, 1), v + w * .16 + .17, 16, 5) + band) * (.12 + .88 * smooth(80, 56, Math.abs(la)));
+  } }
+  return { rgb, sea, lit, cld };
+})();
+const ORB = {};
+/* o: lat 카메라 위도, rot 가운데 경도, sun 빛 방향(화면 기준 오른쪽·위·앞), roll 축 기울기(도, 시계 방향), cloud 구름 세기 */
+function drawEarth(c, id, cx, cy, r, o) {
+  const N = Math.round(clamp(r * 2 * c.d, 24, 540)), key = N + '|' + o.lat.toFixed(2) + '|' + (o.roll || 0).toFixed(2); let q = ORB[id];
+  if (!q || q.key !== key) {
+    q = ORB[id] = { key, N, cv: pic(N, N, () => {}), n: new Float32Array(N * N * 3), la: new Float32Array(N * N), lo: new Float32Array(N * N), al: new Float32Array(N * N) }; q.x = q.cv.getContext('2d'); q.im = q.x.createImageData(N, N);
+    const cl = Math.cos(o.lat * R), sl = Math.sin(o.lat * R), cr = Math.cos((o.roll || 0) * R), sr = Math.sin((o.roll || 0) * R), H = N / 2;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; let X = (i + .5 - H) / (H - 1), Y = (H - j - .5) / (H - 1); const d = Math.hypot(X, Y), a = clamp((1 - d) * (H - 1) + .5, 0, 1); q.al[k] = a; if (!a) continue; if (d > 1) { X /= d; Y /= d; } const Z = Math.sqrt(Math.max(0, 1 - X * X - Y * Y)); q.n[k * 3] = X; q.n[k * 3 + 1] = Y; q.n[k * 3 + 2] = Z; const x = X * cr - Y * sr, y = X * sr + Y * cr; q.la[k] = (.5 - Math.asin(clamp(y * cl + Z * sl, -1, 1)) / Math.PI) * TH; q.lo[k] = (Math.atan2(x, Z * cl - y * sl) / 6.28318531 + .5) * TW; }
+  }
+  const m = Math.hypot(...o.sun), sx = o.sun[0] / m, sy = o.sun[1] / m, sz = o.sun[2] / m, D = q.im.data, off = o.rot / 360 * TW, coff = off + (o.drift || 0), W = TW - 1, cloud = o.cloud ?? .8, hz = Math.hypot(sx, sy, sz + 1) || 1;
+  const { rgb, sea, lit, cld } = TEX;
+  for (let k = 0, p = 0; k < q.al.length; k++, p += 4) {
+    const a = q.al[k]; if (!a) { D[p + 3] = 0; continue; }
+    const X = q.n[k * 3], Y = q.n[k * 3 + 1], Z = q.n[k * 3 + 2], u = q.lo[k] + off + 2 * TW - .5, v = clamp(q.la[k] - .5, 0, TH - 1.01), i = Math.floor(u), j = v | 0, f = u - i, g = v - j, i0 = i & W, i1 = (i + 1) & W, A = j * TW + i0, B = j * TW + i1, w0 = (1 - f) * (1 - g), w1 = f * (1 - g), w2 = (1 - f) * g, w3 = f * g;
+    const s = (t, m, b) => t[A * m + b] * w0 + t[B * m + b] * w1 + t[(A + TW) * m + b] * w2 + t[(B + TW) * m + b] * w3;
+    const ci = Math.floor(q.lo[k] + coff + 2 * TW) & W, cj = v | 0, cd = (cld[cj * TW + ci] + cld[cj * TW + ((ci + 1) & W)]) / 510 * cloud;
+    const l = X * sx + Y * sy + Z * sz, day = l < -.1 ? 0 : l > .16 ? 1 : (t => t * t * (3 - 2 * t))((l + .1) / .26), dif = day * (.42 + .72 * Math.max(0, l)), rim = (1 - Z) ** 3, dusk = Math.max(0, 1 - Math.abs(l - .03) / .13) * .3;
+    let r0 = s(rgb, 3, 0), g0 = s(rgb, 3, 1), b0 = s(rgb, 3, 2); const h = Math.max(0, (X * sx + Y * sy + Z * (sz + 1)) / hz), sp = h > .9 ? h ** 60 * .55 * s(sea, 1, 0) * day * (1 - cd) : 0, li = s(lit, 1, 0) * (1 - day) * (1 - cd * .6) * (o.lights ?? 1);
+    r0 = mix(r0, 250, cd); g0 = mix(g0, 251, cd); b0 = mix(b0, 255, cd); const amb = (o.amb || .085) * (1 - day);
+    D[p] = r0 * (dif + amb * .7) + sp + li + 46 * rim * day + dusk * r0 * .7; D[p + 1] = g0 * (dif + amb * .85) + sp + li * .78 + 116 * rim * day + dusk * g0 * .2; D[p + 2] = b0 * (dif + amb * 1.6) + sp * .9 + li * .42 + 215 * rim * day + 14 * rim; D[p + 3] = a * 255;
+  }
+  q.x.putImageData(q.im, 0, 0); const x = c.x, gx = cx + sx * r * .1, gy = cy - sy * r * .1, gg = x.createRadialGradient(gx, gy, r * .93, gx, gy, r * 1.17); gg.addColorStop(0, 'rgba(110,180,255,.5)'); gg.addColorStop(.35, 'rgba(90,150,255,.18)'); gg.addColorStop(1, 'rgba(80,130,255,0)'); if (o.halo !== 0) { x.fillStyle = gg; x.beginPath(); x.arc(gx, gy, r * 1.17, 0, 7); x.fill(); }
+  x.imageSmoothingQuality = 'high'; x.drawImage(q.cv, cx - r, cy - r, r * 2, r * 2);
+}
+/* 위도·경도가 화면 어디에 있는지: [x, y, 앞뒤] */
+function onEarth(la, lo, cx, cy, r, o) { const a = la * R, b = (lo - o.rot) * R, cl = Math.cos(o.lat * R), sl = Math.sin(o.lat * R), x = Math.cos(a) * Math.sin(b), y0 = Math.sin(a), z0 = Math.cos(a) * Math.cos(b), y = y0 * cl - z0 * sl, z = y0 * sl + z0 * cl, cr = Math.cos((o.roll || 0) * R), sr = Math.sin((o.roll || 0) * R); return [cx + (x * cr + y * sr) * r, cy - (y * cr - x * sr) * r, z]; }
+
+/* ---------- 3차시: 전등(태양) 앞에서 도는 지구본. 춘분·추분이라 빛은 자전축에 수직 ---------- */
+const GROUPS = ['.city b', '.city .s', '.clock span', '.note', '.city time small', '#play', '.sec'];
+const CITY = [[37.57, 126.98, 9], [35.68, 139.69, 9], [51.51, -.13, 0], [40.71, -74, -5], [-33.87, 151.21, 10]];
+let t = 9, pick = 0, seenD = 0, seenN = 0, sig = '', full = false;
+const sub = () => (12 - (t - 9)) * 15, isDay = i => Math.cos((CITY[i][1] - sub()) * R) > 0;   // sub: 태양이 바로 위에 있는 경도
+function render() {
+  $('ticks').innerHTML = [0, 3, 6, 9, 12, 15, 18, 21, 24].map(h => '<span style="left:' + h / 24 * 100 + '%">' + h + '</span>').join('');
+  $('cities').innerHTML = CITY.map((c, i) => '<button type="button" class="card city" data-n="' + i + '" aria-pressed="' + (i === pick) + '"><b>' + T.city[i] + '</b><time><span></span><small>' + (i ? (c[2] === 9 ? '±0' : (c[2] > 9 ? '+' : '−') + Math.abs(c[2] - 9)) + 'h' : '') + '</small></time><span class="i"></span><span class="s"></span></button>').join(''); sig = ''; live();
+}
+function live() {
+  put('clock', hhmm(t)); $('time').value = t; $('time').setAttribute('aria-valuetext', hhmm(t)); const d = CITY.map((_, i) => isDay(i)), k = d.join();
+  document.querySelectorAll('.city').forEach((e, i) => { const s = e.querySelector('time span'), v = hhmm(t - 9 + CITY[i][2]); if (s.textContent !== v) s.textContent = v; if (k !== sig) { e.className = 'card city ' + (d[i] ? 'd' : 'n'); e.querySelector('.i').innerHTML = ico(d[i] ? 'sun4' : 'moon4'); e.querySelector('.s').innerHTML = cvdSym(d[i] ? '▲' : '●') + T[d[i] ? 'day' : 'night']; } }); if (k !== sig) fit('.city .s'); const was = sig; sig = k; return was !== k;
+}
+function talk() { const names = f => T.city.filter((_, i) => isDay(i) === f).join(', ') || '—'; full ? say(() => T.done, 'good', 'sparkle') : say(() => fill(T.now, { d: names(true), n: names(false) }), '', 'globe'); }
+function moveTo(n) { t = mod(n, 24); CITY.forEach((_, i) => isDay(i) ? seenD |= 1 << i : seenN |= 1 << i); const all = seenD === 31 && seenN === 31 && !full; if (all) full = true; if (live() || all) talk(); dirty = true; }
+let turned = 0; function step(dt) { turned += dt * 1.5; moveTo(t + dt * 1.5); }
+let geo = null, back = null;
+function room(c, tab, cx, cy, r, lx, ly) {   // 과학실: 벽·선반·나무 실험대
+  const x = c.x, { w, h } = c, n = rnd(21); let g = x.createRadialGradient(lx, ly, 0, lx, ly, w * .95); g.addColorStop(0, '#8d7466'); g.addColorStop(.35, '#46405f'); g.addColorStop(1, '#141634'); x.fillStyle = g; x.fillRect(0, 0, w, tab);
+  x.fillStyle = 'rgba(8,8,26,.35)'; const sy = tab * .3; x.fillRect(w * .62, sy, w * .4, tab * .025); x.fillStyle = 'rgba(255,220,180,.14)'; x.fillRect(w * .62, sy, w * .4, 1.2);
+  for (let i = 0; i < 9; i++) { const bw = w * (.012 + n() * .016), bh = tab * (.1 + n() * .1), bx = w * (.65 + i * .036); x.fillStyle = ['#3a3f7a', '#5a3b52', '#2f5560', '#6a5538'][i % 4]; x.globalAlpha = .7; x.fillRect(bx, sy - bh, bw, bh); x.fillStyle = 'rgba(255,240,210,.35)'; x.fillRect(bx, sy - bh * .8, bw, 1.5); } x.globalAlpha = 1;
+  g = x.createLinearGradient(0, tab, 0, h); g.addColorStop(0, '#b98552'); g.addColorStop(.08, '#a06d3f'); g.addColorStop(1, '#4e3020'); x.fillStyle = g; x.fillRect(0, tab, w, h - tab);
+  for (let i = 0; i < 90; i++) { const p = n(), y = tab + (h - tab) * p * p + 2; x.strokeStyle = n() < .5 ? 'rgba(60,30,12,.22)' : 'rgba(255,214,160,.13)'; x.lineWidth = .6 + p * 1.4; const a = n() * w, l = w * (.1 + n() * .35); x.beginPath(); x.moveTo(a, y); x.bezierCurveTo(a + l * .3, y + n() * 5 - 2, a + l * .6, y - n() * 5 + 2, a + l, y); x.stroke(); }
+  g = x.createRadialGradient(lx + r * .5, tab + (h - tab) * .4, 0, lx + r * .5, tab + (h - tab) * .4, w * .6); g.addColorStop(0, 'rgba(255,226,160,.5)'); g.addColorStop(1, 'rgba(10,6,30,.55)'); x.fillStyle = g; x.fillRect(0, tab, w, h - tab); x.fillStyle = 'rgba(255,235,200,.35)'; x.fillRect(0, tab, w, 1.5);
+}
+function draw(now) {
+  const c = cv('room'); if (!c) return; const { x, w, h } = c, H = h - (innerWidth < 720 ? document.querySelector('.note').offsetHeight * 1.1 : 0), r = Math.min(H * .335, w * .245), cx = w * .6, cy = H * .47, tab = H * .74, base = Math.min(H - rem * 1.2, cy + r * 1.47), lx = Math.max(w * .13, r * .5), ly = cy, L = r * .3; geo = { r };
+  const key = [w, h, H, c.d].join(); if (!back || back.key !== key) back = { key, img: pic(Math.round(w * c.d), Math.round(h * c.d), y => { y.scale(c.d, c.d); room({ x: y, w, h }, tab, cx, cy, r, lx, ly); }) }; x.drawImage(back.img, 0, 0, w, h);
+  const flat = (px, py, a, b, al) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(8,4,16,' + al + ')'); g.addColorStop(.6, 'rgba(8,4,16,' + al * .55 + ')'); g.addColorStop(1, 'rgba(8,4,16,0)'); x.save(); x.translate(px, py); x.scale(a, b); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.fill(); x.restore(); };
+  flat(cx + r * .75, base + r * .02, r * 1.35, r * .17, .75); flat(lx, base, r * .55, r * .1, .6);
+  /* 빛줄기 */
+  x.save(); x.globalCompositeOperation = 'lighter'; let g = x.createLinearGradient(lx, 0, cx, 0); g.addColorStop(0, 'rgba(255,224,150,.5)'); g.addColorStop(1, 'rgba(255,214,130,.05)'); x.fillStyle = g; x.beginPath(); x.moveTo(lx + L * .4, ly - L * .8); x.lineTo(cx, cy - r * 1.03); x.lineTo(cx, cy + r * 1.03); x.lineTo(lx + L * .4, ly + L * .8); x.fill(); x.restore();
+  /* 전등: 받침·목·갓·전구 */
+  const brass = (a, b, o) => { const q = x.createLinearGradient(a, 0, b, 0); (o || ['#5b6078', '#e7ebf7', '#8990ab', '#3b3f56']).forEach((s, i, m) => q.addColorStop(i / (m.length - 1), s)); return q; };
+  x.fillStyle = brass(lx - r * .3, lx + r * .3); x.beginPath(); x.ellipse(lx - L * .5, base, r * .3, r * .075, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.ellipse(lx - L * .5, base - r * .025, r * .27, r * .055, 0, 0, 7); x.fill();
+  x.fillStyle = brass(lx - L * .5 - r * .035, lx - L * .5 + r * .035); x.fillRect(lx - L * .5 - r * .03, ly, r * .06, base - ly - r * .02);
+  g = x.createLinearGradient(0, ly - L * 1.3, 0, ly + L * 1.3); g.addColorStop(0, '#6d74d8'); g.addColorStop(.3, '#a9aff5'); g.addColorStop(.6, '#4a45c0'); g.addColorStop(1, '#25216b'); x.fillStyle = g; x.beginPath(); x.moveTo(lx + L * .25, ly - L * 1.35); x.quadraticCurveTo(lx - L * .7, ly - L * 1.1, lx - L * 1.15, ly - L * .35); x.lineTo(lx - L * 1.15, ly + L * .35); x.quadraticCurveTo(lx - L * .7, ly + L * 1.1, lx + L * .25, ly + L * 1.35); x.fill();
+  x.fillStyle = '#fff3cf'; x.beginPath(); x.ellipse(lx + L * .25, ly, L * .24, L * 1.35, 0, 0, 7); x.fill(); drawSun(c, lx + L * .35, ly, L * .62, now, .75);
+  /* 지구본 받침 */
+  x.fillStyle = brass(cx - r * .55, cx + r * .55, ['#a5713c', '#7a4a24', '#52301a', '#2a170c']); x.beginPath(); x.ellipse(cx, base, r * .55, r * .12, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,214,160,.28)'; x.beginPath(); x.ellipse(cx - r * .04, base - r * .035, r * .48, r * .085, 0, 0, 7); x.fill();
+  const B = ['#fbe7a8', '#d3a94e', '#8a6424', '#4c3410']; x.fillStyle = brass(cx - r * .07, cx + r * .07, B); x.beginPath(); x.moveTo(cx - r * .05, cy + r * 1.12); x.lineTo(cx + r * .05, cy + r * 1.12); x.quadraticCurveTo(cx + r * .06, base - r * .16, cx + r * .18, base - r * .04); x.lineTo(cx - r * .18, base - r * .04); x.quadraticCurveTo(cx - r * .06, base - r * .16, cx - r * .05, cy + r * 1.12); x.fill();
+  x.lineCap = 'round'; x.strokeStyle = '#3d290c'; x.lineWidth = r * .075; x.beginPath(); x.arc(cx, cy, r * 1.12, -Math.PI / 2, Math.PI / 2); x.stroke(); g = x.createLinearGradient(0, cy - r, 0, cy + r); B.forEach((s, i) => g.addColorStop(i / 3, s)); x.strokeStyle = g; x.lineWidth = r * .05; x.stroke();
+  x.strokeStyle = '#e8c978'; x.lineWidth = r * .035; x.beginPath(); x.moveTo(cx, cy - r * 1.14); x.lineTo(cx, cy - r * .86); x.moveTo(cx, cy + r * .95); x.lineTo(cx, cy + r * 1.14); x.stroke();
+  const o = { lat: 22, rot: sub() + 90, sun: [-1, 0, 0], cloud: .28, halo: 0, amb: .24 }; drawEarth(c, 'g', cx, cy, r, o);
+  /* 경위선·명암 경계선·유리 광택 */
+  x.lineWidth = .8; x.strokeStyle = 'rgba(255,255,255,.2)'; const line = f => { let on = false; x.beginPath(); for (let i = 0; i <= 72; i++) { const p = f(i), q = onEarth(p[0], p[1], cx, cy, r, o); if (q[2] > 0) { on ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); on = true; } else on = false; } x.stroke(); };
+  for (let a = 0; a < 360; a += 30) line(i => [-90 + i * 2.5, a]); for (const a of [-60, -30, 0, 30, 60]) line(i => [a, i * 5]);
+  x.setLineDash([6, 5]); x.strokeStyle = 'rgba(255,226,140,.9)'; x.lineWidth = 1.8; line(i => [-90 + i * 2.5, sub() + 90]); x.setLineDash([]);
+  g = x.createRadialGradient(cx - r * .55, cy - r * .5, 0, cx - r * .55, cy - r * .5, r * .5); g.addColorStop(0, 'rgba(255,250,225,.34)'); g.addColorStop(1, 'rgba(255,250,225,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+  x.strokeStyle = '#f4dc97'; x.lineWidth = r * .035; const np = onEarth(90, 0, cx, cy, r, o); x.beginPath(); x.moveTo(np[0], np[1]); x.lineTo(np[0], cy - r * 1.13); x.stroke(); x.fillStyle = '#f9e8b4'; x.beginPath(); x.arc(cx, cy - r * 1.14, r * .05, 0, 7); x.fill();
+  /* 자전 방향 (서→동) */
+  arrow(x, arc(cx, cy - r * 1.13, r * .3, r * .09, 200, 385), cvd ? '#56B4E9' : '#c7d2fe', Math.max(2.5, r * .028), 2.6);
+  /* 도시 핀 */
+  const vis = CITY.map((q, i) => ({ i, p: onEarth(q[0], q[1], cx, cy, r, o) })).filter(q => q.p[2] > .04), used = [];
+  for (const { i, p } of vis) { const d = isDay(i), z = r * .06 * (i === pick ? 1.35 : 1); x.fillStyle = 'rgba(0,0,0,.4)'; x.beginPath(); x.ellipse(p[0] + z * .4, p[1], z * .6, z * .25, 0, 0, 7); x.fill(); x.fillStyle = cvd ? (d ? '#E69F00' : '#56B4E9') : d ? '#ef4444' : '#818cf8'; x.strokeStyle = '#fff'; x.lineWidth = 1.3; x.beginPath(); x.moveTo(p[0], p[1]); x.quadraticCurveTo(p[0] - z * 1.1, p[1] - z * 1.2, p[0] - z * .8, p[1] - z * 2); x.arc(p[0], p[1] - z * 2, z * .8, Math.PI, 0); x.quadraticCurveTo(p[0] + z * 1.1, p[1] - z * 1.2, p[0], p[1]); x.fill(); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(p[0], p[1] - z * 2, z * .32, 0, 7); x.fill(); }
+  for (const { i, p } of vis) { const s = i === pick ? .92 : .8, right = i === 1 || i === 4 || i === 2; let ly2 = p[1] - r * .12; x.font = '700 ' + s * rem + 'px ' + getComputedStyle(document.body).fontFamily; const wd = x.measureText(T.city[i]).width / 2 + rem * .9; tag(c, T.city[i], p[0] + (right ? wd : -wd), ly2 + (i === 1 ? rem * .55 : i === 0 ? -rem * .3 : 0), { size: s, bg: i === pick ? '#4F46E5' : 'rgba(18,20,62,.78)', line: i === pick ? '#fff' : '' }); }
+  tag(c, (cvd ? '▲ ' : '') + T.day, cx - r * .62, cy + r * 1.18, { size: 1, bg: 'rgba(250,204,80,.95)', color: '#5a3200' }); tag(c, (cvd ? '● ' : '') + T.night, cx + r * .66, cy + r * 1.18, { size: 1, bg: '#1e1b5e', line: '#8b93e8' });
+  tag(c, T.lamp, lx, ly + L * 1.35 + rem * 1.1, { size: .85, max: w * .32 });
+}
+drag('room', (p, w) => { if (playing) setPlay(false); gliding++; moveTo(t + (p[0] - w[0]) / (geo ? geo.r : 100) * 57.3 / 15); });
+$('time').addEventListener('input', e => { if (playing) setPlay(false); gliding++; const v = +e.target.value; moveTo(Math.min(v, 23.99)); });
+$('play').addEventListener('click', () => { if (!playing) { full = false; seenD = seenN = 0; sig = ''; } setPlay(!playing); });
+$('cities').addEventListener('click', e => { const b = e.target.closest('.city'); if (!b) return; setPlay(false); pick = +b.dataset.n; document.querySelectorAll('.city').forEach((q, i) => q.setAttribute('aria-pressed', i === pick)); const to = mod(15 - CITY[pick][2] + 9, 24); glide(t, t + mod(to - t + 12, 24) - 12, 1500, moveTo, talk); });   // 고른 도시가 낮 3시가 되게 돌린다
+$('reset').addEventListener('click', () => { setPlay(false); t = 9; pick = 0; seenD = seenN = 0; full = false; render(); say(() => T.first); });
+last = [() => T.first, '', 'bulb'];
+
+boot();
+</script>
+</body>
+</html>

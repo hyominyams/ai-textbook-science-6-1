@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연속 사진 위치 변화 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    --p: #0EA5E9; --p-deep: #0369A1; --p-soft: #E0F2FE; --paper: #F6FAFD; --ink: #16283a; --sub: #44586b; --line: #cfe0ec;
+    --a: #0284C7; --b: #E4632A; --c: #7B4FB3; --good: #11623a; --bad: #B4322B; --ico-fill: #BAE6FD; --disp: var(--font); }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  /* 색약 모드: Okabe-Ito 고대비 + 기호 */
+  .cvd-mode { --a: #0072B2; --b: #D55E00; --c: #CC79A7; --good: #005f46; --bad: #a84300; }
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  :is(:root[lang=zh], :root[lang=ja], html:lang(th), html:lang(km)) body { word-break: normal; } :root[lang=ja] body { word-break: auto-phrase; }
+  html:lang(th) :is(p, b, button, th, td, span, small, label) { line-height: 1.4; } html:lang(km) :is(p, b, button, th, td, span, small, label) { line-height: 1.55; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+  button:focus-visible, input:focus-visible { outline: .2rem solid #b45309; outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .lab > * > * { min-width: 0; min-height: 0; }
+  .view { grid-area: view; position: relative; border: .1rem solid #a9c6d8; border-radius: .9rem; overflow: hidden; background: #cfe8f6; box-shadow: inset 0 0 0 .1rem rgba(255,255,255,.5); }
+  .view > svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene text { font-family: Outfit, var(--font); font-weight: 700; } .scene .w { font-family: var(--font); }
+  .main { background: linear-gradient(#0a86c4, var(--p-deep)); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.2rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); box-shadow: 0 .15rem 0 #02486f; }
+  .main:active { transform: translateY(.1rem); } .main .ico { width: 1.6rem; height: 1.6rem; }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .98rem; line-height: 1.15; font-weight: 700; padding: 0 .5rem; } .sec:hover { background: #c9e8fb; }
+  .opt { background: #fff; border: .1rem solid var(--line); border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.15; padding: .2rem .4rem; } .opt:hover { border-color: var(--p); }
+  .opt[aria-pressed=true] { background: var(--p-soft); border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); color: var(--p-deep); }
+  .busy :is(.main, .opt) { opacity: .55; cursor: default; } .busy .opt[aria-pressed=true] { opacity: 1; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: #075483; font-size: 1.05rem; line-height: 1.22; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; } .msg.good { background: #DDF5E6; color: var(--good); --ico-fill: #b5e6c8; } .msg.bad { background: #FDEBDD; color: #8a3a10; --ico-fill: #ffd3b0; }
+  .cvd-mode .msg.good { background: #d9f0ea; } .card { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; }
+  .watch { position: absolute; width: 6.6rem; top: .5rem; right: .6rem; filter: drop-shadow(0 .2rem .25rem rgba(10,30,50,.35)); } .watch svg { display: block; width: 100%; } .watch text { font-family: Outfit, sans-serif; font-weight: 700; }
+  .fast { position: absolute; top: .6rem; left: .6rem; background: rgba(9,30,48,.78); color: #fff; border-radius: 1rem; padding: .15rem .6rem; font: 700 1rem/1.4 Outfit, sans-serif; --ico-fill: rgba(255,255,255,.25); } .fast[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+html { font-size: min(calc(100vw / 46), calc(100vh / 38), 22px); }
+  .lab { grid-template: "view view" minmax(0, 1fr) "cards cards" 8.6rem "go reset" 3.3rem "msg msg" 3.2rem / minmax(0, 1fr) 9rem; }
+  .cards { grid-area: cards; display: grid; grid-template: 1.5rem minmax(0, 1fr) / repeat(3, minmax(0, 1fr)); gap: .2rem .6rem; }
+  .cards > small { grid-column: 1 / -1; font-size: 1rem; font-weight: 700; color: var(--sub); text-align: center; line-height: 1.5rem; }
+  .mode { display: grid; grid-template-rows: 1.8rem minmax(0, 1fr); gap: .1rem; } .mode b { font-size: 1.05rem; line-height: 1.7rem; font-weight: 800; }
+  .bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: .25rem; align-items: end; border-bottom: .12rem solid #7f97a8; padding: 0 .3rem; background: repeating-linear-gradient(transparent 0 calc(25% - 1px), #e3edf4 calc(25% - 1px) 25%); }
+  .bars i { height: 0; border-radius: .25rem .25rem 0 0; background: linear-gradient(90deg, rgba(255,255,255,.35), transparent 45%, rgba(0,30,60,.18)), var(--col); transition: height .25s; }
+  #go { grid-area: go; } #reset { grid-area: reset; }
+  #flash { position: absolute; inset: 0; background: radial-gradient(70% 90% at 50% 0, rgba(255,255,255,.95), rgba(255,255,255,.25) 60%, transparent); opacity: 0; pointer-events: none; }
+  .t { font-size: calc(var(--u) * .95px); }
+  @media (min-aspect-ratio: 3/2) { html { font-size: min(calc(100vw / 62), calc(100vh / 34), 22px); } .lab { grid-template: "view cards" minmax(0, 1fr) "go reset" 3.3rem "msg msg" 3rem / minmax(0, 1fr) 17rem; } .cards { grid-template: 1.5rem repeat(3, minmax(0, 1fr)) / minmax(0, 1fr); gap: .4rem; } }
+  @media (max-aspect-ratio: 6/5) { html { font-size: min(calc(100vw / 38), calc(100vh / 42), 22px); }  }   /* 책 속 크기: 글자를 키운다 */
+  @media (max-aspect-ratio: 4/5) { html { font-size: min(calc(100vw / 34), calc(100vh / 54), 22px); } .lab { grid-template: "view view" 25rem "cards cards" minmax(0, 1fr) "go reset" 4rem "msg msg" 5.4rem / minmax(0, 1fr) 9rem; } .watch { width: 7.5rem; } .t { font-size: calc(var(--u) * .82px); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g-shade" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".38" stop-color="#fff" stop-opacity=".08"/><stop offset=".56" stop-color="#001a30" stop-opacity="0"/><stop offset="1" stop-color="#001a30" stop-opacity=".42"/></linearGradient>
+<linearGradient id="g-win" x1=".1" x2=".7" y2="1"><stop offset="0" stop-color="#e9f8ff"/><stop offset=".45" stop-color="#8fbdd6"/><stop offset=".47" stop-color="#5f8fab"/><stop offset="1" stop-color="#36576d"/></linearGradient>
+<radialGradient id="g-tire"><stop offset=".6" stop-color="#1b232b"/><stop offset=".82" stop-color="#3a454f"/><stop offset="1" stop-color="#12181d"/></radialGradient>
+<linearGradient id="g-rim" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b9c6d0"/><stop offset="1" stop-color="#74838f"/></linearGradient>
+<radialGradient id="g-sh"><stop offset="0" stop-color="#0a1620" stop-opacity=".6"/><stop offset=".55" stop-color="#0a1620" stop-opacity=".32"/><stop offset="1" stop-color="#0a1620" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-metal" x2="0" y2="1"><stop offset="0" stop-color="#f7fafc"/><stop offset=".3" stop-color="#c4d0d9"/><stop offset=".55" stop-color="#8d9ca8"/><stop offset="1" stop-color="#5f6e7a"/></linearGradient>
+<linearGradient id="g-dark" x2="0" y2="1"><stop offset="0" stop-color="#4d5c69"/><stop offset=".2" stop-color="#26323c"/><stop offset="1" stop-color="#111a22"/></linearGradient>
+<linearGradient id="g-sky" x2="0" y2="1"><stop offset="0" stop-color="#4fa9de"/><stop offset=".6" stop-color="#a9dbf5"/><stop offset="1" stop-color="#eaf7fd"/></linearGradient>
+<linearGradient id="g-cat" x2="0" y2="1"><stop offset="0" stop-color="#e2a548"/><stop offset=".6" stop-color="#d08b32"/><stop offset="1" stop-color="#f5e3bd"/></linearGradient>
+<radialGradient id="g-leaf" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#a9d77a"/><stop offset=".55" stop-color="#5c9f4d"/><stop offset="1" stop-color="#2f6b3c"/></radialGradient>
+<radialGradient id="g-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#fff3c4" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-red"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="#ff5a48" stop-opacity=".85"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<main class="lab" id="lab">
+<section class="view">
+    <svg class="scene" id="sc" role="img" data-aria="viewA"></svg>
+    <div class="watch" id="watch"></div><div id="flash"></div>
+  </section>
+  <section class="cards" id="cards"></section>
+  <button type="button" class="main" id="go"></button>
+  <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+/* ---------- 11개 언어 + 쉬운 한국어 ---------- */
+const I18N = {
+  ko: {
+    title: "연속 사진 위치 변화 실험실",
+    viewA: "눈금자가 있는 트랙 위의 장난감 자동차와 연속 촬영 카메라",
+    same: "일정한 빠르기",
+    faster: "점점 빨라짐",
+    slower: "점점 느려짐",
+    shoot: "촬영 시작",
+    shooting: "촬영 중…",
+    gap: "0.5초마다 이동한 거리",
+    ref: "기준점",
+    reset: "초기화",
+    first: "운동을 고르고 [촬영 시작]을 눌러요. 0.5초마다 사진이 찍혀요!",
+    rSame: "잔상 사이 간격이 모두 같아요. 같은 시간 동안 같은 거리를 이동했어요!",
+    rFaster: "간격이 점점 넓어져요. 같은 시간 동안 점점 더 멀리 이동했어요!",
+    rSlower: "간격이 점점 좁아져요. 같은 시간 동안 이동한 거리가 점점 짧아졌어요!",
+    all: "세 운동을 모두 찍었어요! 간격을 보면 빠르기가 어떻게 변하는지 알 수 있어요."
+  },
+  "ko-easy": {
+    title: "사진으로 보는 위치 변화 실험",
+    viewA: "자가 놓인 길 위의 장난감 자동차와 사진을 잇달아 찍는 카메라",
+    same: "빠르기가 같아요",
+    faster: "점점 빨라져요",
+    slower: "점점 느려져요",
+    shoot: "사진 찍기",
+    shooting: "찍고 있어요…",
+    gap: "0.5초마다 움직인 거리",
+    ref: "기준점",
+    reset: "처음부터",
+    first: "하나를 고르고 [사진 찍기]를 눌러요. 0.5초마다 사진을 찍어요!",
+    rSame: "자동차 사이가 모두 똑같아요. 같은 시간에 같은 거리를 움직였어요!",
+    rFaster: "자동차 사이가 점점 넓어져요. 같은 시간에 점점 더 멀리 움직였어요!",
+    rSlower: "자동차 사이가 점점 좁아져요. 같은 시간에 움직인 거리가 점점 짧아졌어요!",
+    all: "세 가지를 다 찍었어요! 자동차 사이를 보면 빠르기가 어떻게 바뀌는지 알 수 있어요."
+  },
+  en: {
+    title: "Sequential Photo Position Lab",
+    viewA: "A toy car on a track with a ruler and a strobe camera",
+    same: "Constant",
+    faster: "Speeding up",
+    slower: "Slowing down",
+    shoot: "Start shooting",
+    shooting: "Shooting…",
+    gap: "Distance moved every 0.5 s",
+    ref: "Reference point",
+    reset: "Reset",
+    first: "Pick a motion and press [Start shooting]. A photo is taken every 0.5 s!",
+    rSame: "The gaps are all equal. The car moved the same distance in each equal time!",
+    rFaster: "The gaps get wider. The car moved farther and farther in each equal time!",
+    rSlower: "The gaps get narrower. The car moved less and less in each equal time!",
+    all: "You shot all three motions! The gaps show how the speed changes."
+  },
+  zh: {
+    title: "连续照片位置变化实验室",
+    viewA: "带刻度尺轨道上的玩具车和连拍相机",
+    same: "快慢不变",
+    faster: "越来越快",
+    slower: "越来越慢",
+    shoot: "开始拍摄",
+    shooting: "拍摄中…",
+    gap: "每0.5秒移动的距离",
+    ref: "参照点",
+    reset: "重置",
+    first: "选择一种运动，按[开始拍摄]。每0.5秒拍一张照片！",
+    rSame: "残影之间的间隔都相同。相同时间内移动了相同的距离！",
+    rFaster: "间隔越来越宽。相同时间内移动得越来越远！",
+    rSlower: "间隔越来越窄。相同时间内移动的距离越来越短！",
+    all: "三种运动都拍好了！看间隔就能知道快慢怎样变化。"
+  },
+  vi: {
+    title: "Thí nghiệm vị trí qua ảnh liên tiếp",
+    viewA: "Xe đồ chơi trên đường ray có thước đo và máy ảnh chụp liên tiếp",
+    same: "Không đổi",
+    faster: "Nhanh dần",
+    slower: "Chậm dần",
+    shoot: "Bắt đầu chụp",
+    shooting: "Đang chụp…",
+    gap: "Quãng đường đi trong mỗi 0,5 giây",
+    ref: "Mốc",
+    reset: "Làm lại",
+    first: "Chọn một chuyển động rồi bấm [Bắt đầu chụp]. Cứ 0,5 giây chụp một ảnh!",
+    rSame: "Các khoảng cách đều bằng nhau. Trong thời gian như nhau, xe đi được quãng đường bằng nhau!",
+    rFaster: "Khoảng cách rộng dần. Trong thời gian như nhau, xe đi được ngày càng xa!",
+    rSlower: "Khoảng cách hẹp dần. Trong thời gian như nhau, quãng đường đi được ngắn dần!",
+    all: "Em đã chụp cả ba chuyển động! Nhìn khoảng cách là biết tốc độ thay đổi thế nào."
+  },
+  ja: {
+    title: "連続写真の位置変化実験室",
+    viewA: "目盛りつきトラックの上のおもちゃの車と連写カメラ",
+    same: "一定の速さ",
+    faster: "だんだん速く",
+    slower: "だんだん遅く",
+    shoot: "撮影スタート",
+    shooting: "撮影中…",
+    gap: "0.5秒ごとに動いた距離",
+    ref: "基準点",
+    reset: "リセット",
+    first: "運動を選んで[撮影スタート]を押しましょう。0.5秒ごとに写真がとれます！",
+    rSame: "間隔がすべて同じです。同じ時間に同じ距離を動きました！",
+    rFaster: "間隔がだんだん広がります。同じ時間に動く距離がのびています！",
+    rSlower: "間隔がだんだんせまくなります。同じ時間に動く距離が短くなっています！",
+    all: "3つの運動をすべて撮影しました！間隔を見ると速さの変化がわかります。"
+  },
+  ru: {
+    title: "Лаборатория последовательных фотографий",
+    viewA: "Игрушечная машинка на дорожке с линейкой и камера серийной съёмки",
+    same: "Постоянная скорость",
+    faster: "Ускоряется",
+    slower: "Замедляется",
+    shoot: "Начать съёмку",
+    shooting: "Съёмка…",
+    gap: "Путь за каждые 0,5 с",
+    ref: "Точка отсчёта",
+    reset: "Сброс",
+    first: "Выбери движение и нажми [Начать съёмку]. Снимок делается каждые 0,5 с!",
+    rSame: "Все промежутки одинаковы. За равное время машинка проходит равный путь!",
+    rFaster: "Промежутки растут. За равное время машинка проходит всё больший путь!",
+    rSlower: "Промежутки уменьшаются. За равное время машинка проходит всё меньший путь!",
+    all: "Все три движения сняты! По промежуткам видно, как меняется скорость."
+  },
+  th: {
+    title: "ทดลองตำแหน่งด้วยภาพถ่ายต่อเนื่อง",
+    viewA: "รถของเล่นบนรางที่มีไม้บรรทัดและกล้องถ่ายภาพต่อเนื่อง",
+    same: "เร็วคงที่",
+    faster: "เร็วขึ้นเรื่อย ๆ",
+    slower: "ช้าลงเรื่อย ๆ",
+    shoot: "เริ่มถ่ายภาพ",
+    shooting: "กำลังถ่าย…",
+    gap: "ระยะทางทุก 0.5 วินาที",
+    ref: "จุดอ้างอิง",
+    reset: "เริ่มใหม่",
+    first: "เลือกการเคลื่อนที่แล้วกด [เริ่มถ่ายภาพ] กล้องจะถ่ายทุก 0.5 วินาที!",
+    rSame: "ระยะห่างเท่ากันทั้งหมด ในเวลาเท่ากัน รถเคลื่อนที่ได้ระยะทางเท่ากัน!",
+    rFaster: "ระยะห่างกว้างขึ้นเรื่อย ๆ ในเวลาเท่ากัน รถไปได้ไกลขึ้นเรื่อย ๆ!",
+    rSlower: "ระยะห่างแคบลงเรื่อย ๆ ในเวลาเท่ากัน รถไปได้ระยะทางสั้นลง!",
+    all: "ถ่ายครบทั้งสามแบบแล้ว! ดูระยะห่างก็รู้ว่าความเร็วเปลี่ยนไปอย่างไร"
+  },
+  tl: {
+    title: "Laboratoryo ng Sunod-sunod na Larawan",
+    viewA: "Laruang kotse sa track na may ruler at kamerang sunod-sunod kumuha",
+    same: "Hindi nagbabago",
+    faster: "Bumibilis",
+    slower: "Bumabagal",
+    shoot: "Simulan ang kuha",
+    shooting: "Kumukuha…",
+    gap: "Layo ng galaw bawat 0.5 s",
+    ref: "Punto ng sanggunian",
+    reset: "Ulitin",
+    first: "Pumili ng galaw at pindutin ang [Simulan ang kuha]. May larawan bawat 0.5 segundo!",
+    rSame: "Pare-pareho ang mga pagitan. Pantay na layo ang nilakbay sa pantay na oras!",
+    rFaster: "Lumalawak ang mga pagitan. Palayo nang palayo ang nilalakbay sa pantay na oras!",
+    rSlower: "Kumikitid ang mga pagitan. Paikli nang paikli ang nilalakbay sa pantay na oras!",
+    all: "Nakunan mo na ang tatlong galaw! Makikita sa pagitan kung paano nagbabago ang bilis."
+  },
+  km: {
+    title: "ពិសោធន៍ទីតាំងតាមរូបថតបន្តបន្ទាប់",
+    viewA: "ឡានក្មេងលេងលើផ្លូវមានបន្ទាត់ និងម៉ាស៊ីនថតបន្តបន្ទាប់",
+    same: "ល្បឿនថេរ",
+    faster: "លឿនឡើងៗ",
+    slower: "យឺតទៅៗ",
+    shoot: "ចាប់ផ្ដើមថត",
+    shooting: "កំពុងថត…",
+    gap: "ចម្ងាយក្នុងរៀងរាល់ 0.5 វិនាទី",
+    ref: "ចំណុចយោង",
+    reset: "សាជាថ្មី",
+    first: "ជ្រើសចលនា រួចចុច [ចាប់ផ្ដើមថត]។ ថតមួយរូបរៀងរាល់ 0.5 វិនាទី!",
+    rSame: "គម្លាតស្មើគ្នាទាំងអស់។ ក្នុងពេលស្មើគ្នា ឡានទៅបានចម្ងាយស្មើគ្នា!",
+    rFaster: "គម្លាតកាន់តែធំ។ ក្នុងពេលស្មើគ្នា ឡានទៅបានកាន់តែឆ្ងាយ!",
+    rSlower: "គម្លាតកាន់តែតូច។ ក្នុងពេលស្មើគ្នា ឡានទៅបានចម្ងាយកាន់តែខ្លី!",
+    all: "ថតចលនាទាំងបីរួចហើយ! មើលគម្លាតក៏ដឹងថាល្បឿនប្រែប្រួលយ៉ាងណា។"
+  },
+  mn: {
+    title: "Дараалсан зургийн байрлалын лаборатори",
+    viewA: "Шугамтай зам дээрх тоглоомон машин ба дараалан авагч камер",
+    same: "Тогтмол хурд",
+    faster: "Улам хурдасна",
+    slower: "Улам удааширна",
+    shoot: "Зураг авч эхлэх",
+    shooting: "Авч байна…",
+    gap: "0.5 секунд бүрд туулсан зам",
+    ref: "Тооллын цэг",
+    reset: "Дахин эхлэх",
+    first: "Хөдөлгөөнөө сонгоод [Зураг авч эхлэх]-ийг дар. 0.5 секунд тутам зураг авна!",
+    rSame: "Зай бүгд ижил байна. Ижил хугацаанд ижил зам туулжээ!",
+    rFaster: "Зай улам өргөсөж байна. Ижил хугацаанд улам хол явжээ!",
+    rSlower: "Зай улам нарийсаж байна. Ижил хугацаанд туулах зам богиноссон!",
+    all: "Гурван хөдөлгөөнийг бүгдийг авлаа! Зайг харвал хурдны өөрчлөлтийг мэднэ."
+  },
+  uz: {
+    title: "Ketma-ket suratlarda joylashuv laboratoriyasi",
+    viewA: "Chizg‘ichli yo‘lakdagi o‘yinchoq mashina va ketma-ket suratga oluvchi kamera",
+    same: "O‘zgarmas tezlik",
+    faster: "Tobora tezlashadi",
+    slower: "Tobora sekinlashadi",
+    shoot: "Suratga olish",
+    shooting: "Olinmoqda…",
+    gap: "Har 0,5 soniyada bosilgan masofa",
+    ref: "Sanoq nuqtasi",
+    reset: "Qaytadan",
+    first: "Harakatni tanlab, [Suratga olish] tugmasini bosing. Har 0,5 soniyada surat olinadi!",
+    rSame: "Oraliqlar bir xil. Teng vaqtda teng masofa bosib o‘tildi!",
+    rFaster: "Oraliqlar kengayib boradi. Teng vaqtda tobora uzoqroqqa yurdi!",
+    rSlower: "Oraliqlar torayib boradi. Teng vaqtda bosilgan masofa qisqarib boradi!",
+    all: "Uchala harakat ham suratga olindi! Oraliqlarga qarab tezlik qanday o‘zgarishini bilamiz."
+  }
+};
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { a: '●', b: '▲', c: '◆' }, sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e); const r = range.getBoundingClientRect(), box = e.closest('[data-box]') || e;
+      return r.width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1 || r.height - parseFloat(c.fontSize) * .5 > e.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+/* 장면 틀: 최소 W×H가 늘 보이고, 남는 자리에는 하늘·바닥이 더 보인다. --u는 1rem의 장면 길이 */
+function frame(svg, W, H, cx, base) {
+  const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return null;
+  const s = Math.min(w / W, h / H), v = { s, x: cx - w / s / 2, y: base - h / s, w: w / s, h: h / s };
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  svg.style.setProperty('--u', parseFloat(getComputedStyle(document.documentElement).fontSize) / s); return v;
+}
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) { busy = b; $('lab').classList.toggle('busy', b); document.querySelectorAll('.main, .opt').forEach(e => e.setAttribute('aria-disabled', b)); }
+
+/* ---------- 움직임과 그림 부품 ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const f1 = v => +v.toFixed(1), put = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+/* 씨앗이 같은 난수: 다시 그려도 같은 무늬 */
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const specks = (x0, x1, y0, y1, n, seed, len = 1.6) => { const r = rnd(seed); return many(n, () => `M${f1(x0 + (x1 - x0) * r())} ${f1(y0 + (y1 - y0) * r())}h${len}`); };
+/* 멈춤 단추를 누르면 gen이 바뀌어 진행 중이던 움직임이 모두 끝난다 */
+let gen = 0;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const g = gen; let t = 0, was = performance.now();
+  (function step() { if (g !== gen) return; const n = performance.now(); t += Math.min(60, n - was); was = n; const p = Math.min(1, t / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+/* 물리 계산용: f(dt)가 참을 돌려줄 때까지 반복한다 */
+const loop = f => new Promise(done => {
+  if (calm) { while (!f(1 / 60)); return done(); }
+  const g = gen; let was = performance.now();
+  (function step() { if (g !== gen) return; const n = performance.now(), dt = Math.min(.06, (n - was) / 1000); was = n; f(dt) ? done() : requestAnimationFrame(step); })();
+});
+const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="url(#g-tire)"/><g class="wh" data-r="${r}"><circle r="${f1(r * .68)}" fill="url(#g-rim)"/><path d="${many(5, i => { const a = i * 1.2566; return `M0 0L${f1(Math.sin(a) * r * .6)} ${f1(-Math.cos(a) * r * .6)}`; })}" stroke="#53626e" stroke-width="${f1(r * .16)}"/><circle r="${f1(r * .17)}" fill="#e9eff3" stroke="#53626e" stroke-width=".6"/></g><path d="M${f1(-r * .75)} ${f1(-r * .42)}A${r * .86} ${r * .86} 0 0 1 ${f1(-r * .1)} ${f1(-r * .85)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="${f1(r * .1)}"/></g>`;
+const roll = (el, d) => el.querySelectorAll('.wh').forEach(w => w.setAttribute('transform', `rotate(${f1(d / w.dataset.r * 57.3 % 360)})`));
+const shadow = (rx, ry = 5) => `<ellipse class="sh" rx="${rx}" ry="${ry}" cy="1" fill="url(#g-sh)"/>`;
+/* 자동차 옆모습: 원점은 바퀴 닿는 곳 가운데, 오른쪽을 향한다 */
+const CAR = 'M-60 -14C-62 -25 -58 -31 -49 -33L-39 -35C-31 -47 -20 -53 -4 -53H8C21 -53 29 -45 38 -35C51 -33 60 -29 62 -20V-12C62 -9 60 -8 56 -8H-55C-59 -8 -60 -10 -60 -14Z';
+const car = (col, extra = '') => `${shadow(72, 7)}<path d="${CAR}" fill="${col}"/><path d="${CAR}" fill="url(#g-shade)"/><path d="M-57 -13H60V-10C60 -8 58 -7 55 -7H-54C-57 -7 -57 -9 -57 -13Z" fill="#202b34"/>
+<path d="M-31 -36C-26 -45 -18 -48.500 -6 -48.500H-3V-35H-31Z M2 -48.500H8C17 -48.500 23 -43 31 -35H2Z" fill="url(#g-win)" stroke="#1c2b37" stroke-width="1.200"/><path d="M-22 -36L-14 -47.500H-10L-18 -36Z M10 -35.500L6 -48H9L15 -35.500Z" fill="#fff" opacity=".45"/>
+<path d="M-52 -29C-20 -33 20 -33 56 -27" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.300"/><path d="M-.500 -34V-14M-32 -34C-34 -26 -33 -20 -30 -15" fill="none" stroke="#001a30" stroke-opacity=".4" stroke-width="1"/><path d="M-13 -28.500H-6M13 -28.500H20" stroke="#fff" stroke-opacity=".85" stroke-width="1.800" stroke-linecap="round"/>
+<path d="M30 -38L35 -41V-36Z" fill="${col}" stroke="#001a30" stroke-opacity=".35" stroke-width=".7"/><path d="M50 -29C56 -28 60 -25 61 -21L52 -23Z" fill="#fffbe0" stroke="#7d8b95" stroke-width=".6"/><path d="M-60 -24C-60 -28 -57 -30 -53 -31L-52 -25Z" fill="#c9281e"/><ellipse class="brk" cx="-60" cy="-27" rx="18" ry="11" fill="url(#g-red)" opacity="0"/>
+<path d="M-50 -8A15 15 0 0 1 -20 -8Z M21 -8A15 15 0 0 1 51 -8Z" fill="#131a20"/>${wheel(-35, -11, 11)}${wheel(36, -11, 11)}${extra}`;
+/* 초시계: 금속 테두리 + 눈금판 + 실시간 초침 + LCD */
+const WATCH = `<svg viewBox="0 0 100 114" aria-hidden="true"><rect x="42" y="1" width="16" height="12" rx="3" fill="url(#g-metal)"/><rect x="76" y="13" width="12" height="9" rx="2.500" fill="url(#g-metal)" transform="rotate(42 82 17)"/><circle cx="50" cy="62" r="49" fill="url(#g-metal)"/><circle cx="50" cy="62" r="49" fill="none" stroke="#fff" stroke-opacity=".7"/><circle cx="50" cy="62" r="43" fill="#0f1a23"/><circle cx="50" cy="62" r="41" fill="#f8fbfd"/><path d="${many(60, i => { const a = i * .10472, r = i % 5 ? 37 : 33; return `M${f1(50 + 40 * Math.sin(a))} ${f1(62 - 40 * Math.cos(a))}L${f1(50 + r * Math.sin(a))} ${f1(62 - r * Math.cos(a))}`; })}" stroke="#33475a" stroke-width=".9"/><rect x="21" y="66" width="58" height="23" rx="4" fill="#12222c" stroke="#8fa2b0"/><rect x="22.500" y="67.500" width="55" height="9" rx="3" fill="#fff" opacity=".09"/><text id="lcd" x="50" y="84" text-anchor="middle" font-size="18.500" fill="#7df0c4">0.00</text><g transform="translate(50 62)"><path id="hand" d="M0 9V-35" stroke="#e0342b" stroke-width="2" stroke-linecap="round"/><circle r="3.500" fill="#33475a"/></g><path d="M20 40A38 38 0 0 1 48 23L44 34A30 30 0 0 0 28 46Z" fill="#fff" opacity=".7"/></svg>`;
+function clock(t) { $('lcd').textContent = t.toFixed(2); $('hand').setAttribute('transform', `rotate(${f1(t * 36 % 360)})`); }   // 한 바퀴 10초
+
+/* ---------- 실험 ---------- */
+const MODES = ['same', 'faster', 'slower'], COL = { same: 'var(--a)', faster: 'var(--b)', slower: 'var(--c)' }, KEY = { same: 'a', faster: 'b', slower: 'c' };
+const GROUPS = ['.main', '.sec', '.msg', '.mode b', '.cards > small'];
+const M = 55, X = m => 110 + m * M, TIME = 4, GAP = .5;
+/* 위치(m): 등속 2.5 m/s · 등가속 1.25 m/s² (0에서 출발) · 등감속 (5 m/s에서 멈춤) */
+const POS = { same: t => 2.5 * t, faster: t => .625 * t * t, slower: t => 5 * t - .625 * t * t };
+const V0 = { same: 2.5, faster: 0, slower: 5 };
+let mode = 'same', shots = 0, x = 0, now = 0;   // shots: 이번에 찍은 사진 수
+const done = {};
+
+$('watch').innerHTML = WATCH;
+$('sc').innerHTML = (() => {
+  const r = rnd(5), grain = many(26, i => { const y = -26 + i * 5.4; return `M-700 ${f1(y)}C${f1(-300 + 200 * r())} ${f1(y - 5 + 10 * r())} ${f1(500 + 200 * r())} ${f1(y - 5 + 10 * r())} 1500 ${f1(y)}`; });
+  const jar = (x, c) => `<g transform="translate(${x} -128)"><path d="M-9 0V-22L-5 -28V-34H5V-28L9 -22V0Z" fill="#eef7fb" opacity=".9" stroke="#86a6ba" stroke-width=".8"/><path d="M-8 -1V-15H8V-1Z" fill="${c}" opacity=".8"/><path d="M-6 -4V-22" stroke="#fff" stroke-width="2" opacity=".8"/></g>`;
+  return `<defs><linearGradient id="wall" x2="0" y2="1"><stop offset="0" stop-color="#dcecf5"/><stop offset="1" stop-color="#b6d3e3"/></linearGradient><linearGradient id="wood" x2="0" y2="1"><stop offset="0" stop-color="#e5c090"/><stop offset=".5" stop-color="#cf9f68"/><stop offset="1" stop-color="#a87443"/></linearGradient><linearGradient id="rail" x2="0" y2="1"><stop offset="0" stop-color="#6d7d8a"/><stop offset="1" stop-color="#39464f"/></linearGradient><linearGradient id="beam" x2="0" y2="1"><stop offset="0" stop-color="#fffbe6" stop-opacity=".9"/><stop offset="1" stop-color="#fffbe6" stop-opacity="0"/></linearGradient><g id="ghostcar">${car('currentColor')}</g></defs>
+  <rect x="-800" y="-900" width="2400" height="900" fill="url(#wall)"/><path d="${many(26, i => `M${-700 + i * 90} -900V-30`)}${many(12, i => `M-800 ${-76 - i * 62}H1600`)}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+  <g transform="translate(8 -92)"><rect x="-86" y="-120" width="172" height="112" rx="4" fill="#f6fafc"/><rect x="-79" y="-113" width="158" height="98" fill="url(#g-sky)"/><path d="M-79 -36C-50 -52 -20 -34 14 -46S60 -44 79 -38V-15H-79Z" fill="#83b987"/><ellipse cx="-30" cy="-86" rx="22" ry="7" fill="#fff" opacity=".85"/><path d="M0 -113V-15M-79 -66H79" stroke="#f6fafc" stroke-width="5"/><path d="M-92 -8H92V0H-92Z" fill="#e3edf3"/><path d="M-60 -113H-30L-70 -15H-79V-66Z" fill="#fff" opacity=".28"/></g>
+  <path d="M-78 -84H94L218 -30H-52Z" fill="#fff" opacity=".22"/>
+  <g transform="translate(-66 0)"><path d="M470 -128H700V-121H470Z" fill="#b98855"/><path d="M470 -121H700L696 -116H474Z" fill="#7d5630" opacity=".55"/>${jar(488, '#5cc0e8')}${jar(514, '#f0a35c')}${jar(540, '#8ac979')}${['#c55b4d', '#3f7ea6', '#e0b04a', '#5b8a6b', '#7b6aa8'].map((c, i) => `<rect x="${566 + i * 13}" y="${-168 + i % 3 * 5}" width="12" height="${40 - i % 3 * 5}" rx="1" fill="${c}"/><rect x="${568 + i * 13}" y="-160" width="8" height="2" fill="#fff" opacity=".6"/>`).join('')}<g transform="translate(664 -128)"><path d="M-10 0H10M0 0V-8" stroke="#6b4a2a" stroke-width="3"/><circle cy="-25" r="17" fill="#6db7de"/><path d="M-12 -34C-4 -38 2 -30 -2 -24S-12 -20 -16 -24M4 -20C10 -26 16 -22 15 -16" fill="#7fb972"/><circle cy="-25" r="17" fill="url(#g-shade)"/></g></g>
+  <rect x="-800" y="-32" width="2400" height="900" fill="url(#wood)"/><path d="M-800 -32H1600" stroke="#fbe6c4" stroke-width="2.500"/><path d="${grain}" fill="none" stroke="#7d4f25" stroke-opacity=".22" stroke-width="1.200"/>
+  <path d="M-800 14H1600V24H-800Z" fill="#2a1705" opacity=".22"/><path d="M-800 -15H1600L1600 12H-800Z" fill="url(#rail)"/><path d="M-800 -15H1600M-800 -9H1600" stroke="#c9d6de" stroke-width="1.500"/><path d="M-800 5H1600" stroke="#0f1a22" stroke-width="2" opacity=".6"/><path d="M-800 -2H1600" stroke="#fff" stroke-opacity=".6" stroke-width="1.200" stroke-dasharray="12 10"/>
+  <g><path d="M84 13H688V40H84Z" fill="#fff6d6"/><path d="M84 13H688V17H84Z" fill="#fff"/><path d="M84 40H688V43H84Z" fill="#b99a4e"/><path d="${many(101, i => `M${X(i / 10)} 13V${i % 10 ? i % 5 ? 18 : 21 : 25}`)}" stroke="#4a3a1a" stroke-width="1"/>${many(11, i => `<text class="t" x="${X(i)}" y="37" text-anchor="middle" fill="#3a2c10">${i}${i === 10 ? ' m' : ''}</text>`)}</g>
+  <g transform="translate(110 -13)"><ellipse cx="4" cy="1" rx="12" ry="3" fill="url(#g-sh)"/><path d="M0 0V-104" stroke="url(#g-metal)" stroke-width="4"/><path d="M0 -104V0" stroke="#7d8d98" stroke-width="3"/><path d="M1 -104C16 -110 26 -96 46 -103V-78C28 -71 16 -86 1 -79Z" fill="#e0342b"/><path d="M1 -104C16 -110 26 -96 46 -103V-78C28 -71 16 -86 1 -79Z" fill="url(#g-shade)"/><circle cy="-105" r="3" fill="#f2c14e"/></g><text class="t w" id="ref" x="162" y="-96" fill="#8f1f18" stroke="#eef6fa" stroke-width="4" paint-order="stroke"></text>
+  <g id="ghosts"></g><g id="car"></g><g id="marks"></g>
+  <g id="cam"><rect x="-4" y="-60" width="8" height="62" fill="url(#g-metal)"/><path id="beam" d="M-12 40L-330 270H330L12 40Z" fill="url(#beam)" opacity="0"/><rect x="-27" y="0" width="54" height="30" rx="5" fill="url(#g-dark)"/><rect x="-27" y="4" width="54" height="5" fill="#5a6b78"/><rect x="-16" y="28" width="32" height="9" rx="3" fill="#1a242c"/><ellipse cy="38" rx="13" ry="4" fill="#4f86a8"/><ellipse cx="-4" cy="37" rx="4" ry="1.500" fill="#fff" opacity=".8"/><circle cx="20" cy="16" r="2.500" fill="#ff5147"/></g>`;
+})();
+
+const layout = () => { const v = frame($('sc'), 700, 262, 372, 78); if (v) $('cam').setAttribute('transform', `translate(330 ${f1(v.y)})`); };
+const place = () => { $('car').setAttribute('transform', `translate(${f1(X(x))} -1) scale(.5)`); roll($('car'), x * M / .5); };
+function drawShots() {
+  const P = POS[mode], c = COL[mode];
+  $('ghosts').innerHTML = many(shots, i => `<use href="#ghostcar" transform="translate(${f1(X(P(i * GAP)))} -1) scale(.5)" opacity=".46" color="${c}"/>`);
+  $('marks').innerHTML = many(shots, i => { const a = X(P(i * GAP)), b = i && X(P((i - 1) * GAP)), w = a - b, d = P(i * GAP) - P((i - 1) * GAP); return `<path d="M${f1(a)} 2V56" stroke="${c}" stroke-width="1.400" stroke-dasharray="3 3"/><circle cx="${f1(a)}" cy="56" r="4" fill="${c}" stroke="#fff" stroke-width="1.200"/>` + (i && w > 16 ? `<path d="M${f1(b + 5)} 56H${f1(a - 7)}m-5 -3.500l5 3.500l-5 3.500" fill="none" stroke="#3b2208" stroke-width="1.800"/>` : '') + (i && w > 40 ? `<text class="t" x="${f1((a + b) / 2)}" y="72" text-anchor="middle" fill="#2e1a05" stroke="#f3d9b2" stroke-width="3" paint-order="stroke">${d.toFixed(2)}</text>` : ''); });
+}
+function render() {
+  const P = POS;
+  $('ref').textContent = T.ref; $('car').innerHTML = car(COL[mode]); place(); drawShots(); clock(now);
+  $('cards').innerHTML = `<small>${T.gap}</small>` + MODES.map(m => { const n = m === mode && busy ? shots - 1 : done[m] ? 8 : 0; return `<button type="button" class="opt mode" data-m="${m}" aria-pressed="${m === mode}" aria-disabled="${busy}" style="--col:${COL[m]}"><b>${sym(KEY[m])}${T[m]}</b><span class="bars">${many(8, i => `<i style="height:${i < n ? f1((P[m]((i + 1) * GAP) - P[m](i * GAP)) / 2.5 * 100) : 0}%"></i>`)}</span></button>`; }).join('');
+  $('go').innerHTML = ico('play-film') + `<span>${busy ? T.shooting : T.shoot}</span>`;
+}
+const start = m => m === 'faster' ? 0 : -1;   // 등속·감속 운동은 0 m 앞에서 밀어 준다
+const bar = i => { const e = $('cards').querySelectorAll('[aria-pressed=true] i')[i]; if (e) e.style.height = f1((POS[mode]((i + 1) * GAP) - POS[mode](i * GAP)) / 2.5 * 100) + '%'; };
+function snap() {
+  shots++; drawShots(); if (shots > 1) bar(shots - 2);
+  if (calm) return;
+  $('flash').animate([{ opacity: .5 }, { opacity: 0 }], 260); $('beam').animate([{ opacity: .85 }, { opacity: 0 }], 300);
+}
+async function shoot() {
+  const P = POS[mode], v = V0[mode], g = gen;
+  shots = 0; now = 0; x = start(mode); setBusy(true); render(); refit();
+  if (x < 0) await tween(2000 * -x / v, p => { x = -1 + p * p; place(); });
+  snap();
+  await tween(TIME * 1000, p => {
+    now = p * TIME; x = P(now); place(); clock(now);
+    while (shots < 9 && now >= shots * GAP - 1e-6) snap();
+  });
+  if (mode !== 'slower') await tween(700, p => { x = P(TIME) + (mode === 'same' ? 2.5 : 5) * p * .7; place(); });   // 트랙 밖으로 지나간다
+  if (g !== gen) return;
+  done[mode] = true; setBusy(false); render(); refit();
+  const m = mode, all = MODES.every(k => done[k]);
+  say(() => T['r' + m[0].toUpperCase() + m.slice(1)] + (all ? ' ' + T.all : ''), 'good', 'sparkle');
+}
+function clear() { gen++; shots = 0; now = 0; x = start(mode); setBusy(false); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'reset') { clear(); MODES.forEach(m => delete done[m]); render(); refit(); say(() => T.first, '', 'bulb'); }
+  else if (busy) return;
+  else if (b.dataset.m) { mode = b.dataset.m; clear(); if (done[mode]) { shots = 9; now = TIME; x = POS[mode](TIME); } render(); refit(); const m = mode; say(() => done[m] ? T['r' + m[0].toUpperCase() + m.slice(1)] : T.first, done[m] ? 'good' : '', 'bulb'); }
+  else if (b.id === 'go') shoot();
+});
+x = start(mode);
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { layout(); render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 장면과 글자 크기를 다시 맞춘다
+new ResizeObserver(() => { layout(); render(); refit(); }).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+last = [() => T.first, '', 'bulb']; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

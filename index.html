@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>초등학교 과학 6-1 · AI TEXTBOOK PRESS</title>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&display=swap">
+  <script src="u01-acid-base/assets/icons.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+      background: linear-gradient(135deg, #e8f1fa 0%, #f4f7fb 50%, #eef2ff 100%);
+      color: #1e293b;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      word-break: keep-all;
+    }
+    .shelf {
+      width: min(1160px, 100%);
+      background: #ffffff;
+      border: 1px solid #d4e0ee;
+      border-radius: 20px;
+      box-shadow: 0 22px 54px rgba(24, 46, 78, 0.12);
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      overflow: hidden;
+    }
+    .cover-col {
+      position: relative;
+      background: url("u01-acid-base/assets/cover-science-6-1.jpg") center / cover no-repeat;
+      min-height: 520px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+    }
+    .cover-col::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(16, 46, 82, 0.38) 0%, rgba(16, 46, 82, 0.04) 45%, rgba(16, 46, 82, 0.56) 100%);
+    }
+    .cover-col > * { position: relative; z-index: 1; }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    .cover-title {
+      font-family: "NanumSquareRound", sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.18;
+      margin-top: 10px;
+      text-shadow: 0 3px 14px rgba(15, 36, 66, 0.42);
+    }
+    .cover-title small { display: block; font-size: 18px; font-weight: 700; opacity: .95; margin-bottom: 4px; }
+    .credit { font-size: 13px; font-weight: 700; opacity: .92; }
+
+    .toc-col {
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .toc-head h1 {
+      font-family: "NanumSquareRound", sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: #163356;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toc-head p { margin-top: 6px; font-size: 14px; color: #51637a; line-height: 1.5; }
+    .ico { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+
+    .units { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .u-card {
+      text-decoration: none;
+      color: inherit;
+      border: 1.5px solid var(--bd);
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .u-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(24, 46, 78, 0.1); }
+    .u-top { display: flex; align-items: center; justify-content: space-between; }
+    .u-num {
+      font-family: "Outfit", sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--c);
+      line-height: 1;
+    }
+    .u-ico { color: var(--c); --ico-fill: var(--fill); font-size: 24px; }
+    .u-name {
+      font-family: "NanumSquareRound", sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      color: #152538;
+    }
+    .u-desc { font-size: 13px; color: #4a5c72; line-height: 1.45; }
+    .u-meta { margin-top: auto; padding-top: 6px; font-size: 12px; font-weight: 700; color: var(--deep); display: flex; justify-content: space-between; }
+
+    .u1 { --c: #7C5DFA; --deep: #4C2DB8; --bg: #F8F6FF; --bd: #D8CEFC; --fill: #E6DFFF; }
+    .u2 { --c: #0EA5E9; --deep: #0369A1; --bg: #F2FAFF; --bd: #BBE3FA; --fill: #D8F0FE; }
+    .u3 { --c: #10B981; --deep: #047857; --bg: #F0FDF7; --bd: #B7EED8; --fill: #D1FAE5; }
+    .u4 { --c: #4F46E5; --deep: #3730A3; --bg: #F3F5FF; --bd: #C7D2FE; --fill: #E0E7FF; }
+
+    .foot {
+      border-top: 1px solid #e2eaf3;
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #5b6d82;
+    }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { background: #eff5fb; color: #264a73; padding: 4px 10px; border-radius: 99px; font-weight: 700; font-size: 12px; }
+    @media (max-width: 860px) {
+      .shelf { grid-template-columns: 1fr; }
+      html, body { height: auto; min-height: 100%; }
+      body { display: block; padding: 12px; }
+      .toc-col { padding: 20px 18px; }
+      .cover-col { min-height: 200px; padding: 20px; }
+      .units { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shelf">
+    <section class="cover-col">
+      <div>
+        <span class="badge">2022 개정 교육과정 · 1~4단원 완간</span>
+        <div class="cover-title"><small>초등학교</small>과학 6-1</div>
+      </div>
+      <div class="credit">지은이 박준효 · AI TEXTBOOK PRESS</div>
+    </section>
+    <section class="toc-col">
+      <div class="toc-head">
+        <h1><svg class="ico" aria-hidden="true"><use href="#ico-book"></use></svg> 단원 선택 · 전체 차례</h1>
+        <p>원하는 단원을 누르면 양면 펼침 HTML 교과서가 바로 열립니다. 각 단원 차례에서도 다른 단원으로 자유롭게 이동할 수 있습니다.</p>
+      </div>
+      <div class="units">
+        <a class="u-card u1" href="u01-acid-base/index.html">
+          <div class="u-top"><span class="u-num">01</span><span class="u-ico"><svg class="ico" aria-hidden="true"><use href="#ico-flask"></use></svg></span></div>
+          <div class="u-name">산과 염기</div>
+          <div class="u-desc">용액 분류, 리트머스·양배추 지시약, 산성·염기성 성질과 생활 활용</div>
+          <div class="u-meta"><span>8차시 · 13 펼침면</span><span>가상 실험실 7종 →</span></div>
+        </a>
+        <a class="u-card u2" href="u02-motion/index.html">
+          <div class="u-top"><span class="u-num">02</span><span class="u-ico"><svg class="ico" aria-hidden="true"><use href="#ico-motion"></use></svg></span></div>
+          <div class="u-name">물체의 운동</div>
+          <div class="u-desc">연속 사진 위치 변화, 빠르기·속력 계산, 거리-시간 그래프, 제동 거리와 통학로 안전</div>
+          <div class="u-meta"><span>7차시 · 11 펼침면</span><span>가상 실험실 6종 →</span></div>
+        </a>
+        <a class="u-card u3" href="u03-plants/index.html">
+          <div class="u-top"><span class="u-num">03</span><span class="u-ico"><svg class="ico" aria-hidden="true"><use href="#ico-leaf"></use></svg></span></div>
+          <div class="u-name">식물의 구조와 기능</div>
+          <div class="u-desc">현미경 식물 세포, 뿌리·줄기 관다발, 광합성·증산 작용, 꽃·씨앗 퍼짐과 식물 도감</div>
+          <div class="u-meta"><span>8차시 · 13 펼침면</span><span>가상 실험실 7종 →</span></div>
+        </a>
+        <a class="u-card u4" href="u04-earth/index.html">
+          <div class="u-top"><span class="u-num">04</span><span class="u-ico"><svg class="ico" aria-hidden="true"><use href="#ico-globe"></use></svg></span></div>
+          <div class="u-name">지구의 운동</div>
+          <div class="u-desc">하루 태양·별 이동, 지구 자전과 낮·밤 시차, 지구 공전과 계절별 별자리 관측</div>
+          <div class="u-meta"><span>7차시 · 12 펼침면</span><span>가상 실험실 6종 →</span></div>
+        </a>
+      </div>
+      <div class="foot">
+        <div class="pill-row">
+          <span class="pill">11개국어 + 쉬운 한국어</span>
+          <span class="pill">색약 모드 (Okabe-Ito)</span>
+          <span class="pill">오프라인 26종 가상 실험실</span>
+        </div>
+        <span>총 30차시 · 49 펼침면 완결판</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

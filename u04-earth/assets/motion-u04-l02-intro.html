@@ -1,0 +1,296 @@
+﻿<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지구의 자전</title>
+<title>지구 자전 연동 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<style>
+:root{--p:#4F46E5;--p-deep:#3730A3;--p-soft:#E0E7FF;--paper:#EEF2FF;--space:#0B1033;--sun:#ffad21;--sea:#2869db;--trail:#81462c;--font:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif}
+:lang(th){--font:"Noto Sans Thai","Leelawadee UI",sans-serif}
+:lang(km){--font:"Noto Sans Khmer","Khmer UI",sans-serif}
+body.cvd-mode{--sun:#D55E00;--sea:#0072B2;--p:#0072B2;--trail:#CC79A7}
+.cvd{display:none}.cvd-mode .cvd{display:inline}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:clamp(9px,min(2.7vw,5.6vh),24px)}
+body,.player{width:100vw;height:100vh;overflow:hidden;font-family:var(--font);color:var(--p-deep)}
+.player,.poster{display:flex;flex-direction:column}
+.stage{position:relative;flex:1;min-height:0;background:var(--paper)}
+#svg,.poster{position:absolute;width:100%;height:100%;inset:0}
+text{text-anchor:middle;dominant-baseline:central;font-weight:800;fill:var(--ink,#1d2450)}
+:lang(ko) :is(.cap,strong){word-break:keep-all}
+.cap,.bar,button{display:flex;align-items:center;justify-content:center}
+.cap{background:var(--p-soft);padding:0 2%;height:2.65rem;text-align:center;font-size:1.05rem;line-height:1.32;font-weight:700;text-wrap:balance;overflow-wrap:anywhere}
+.bar{height:2.7rem;gap:.55rem;padding:0 .7rem}
+button{border:0;cursor:pointer;font:inherit;background:var(--p-soft);color:var(--p-deep);gap:.35em}
+.bar button{width:6.5rem;height:1.85rem;border-radius:.55rem;font-size:.92rem;font-weight:bold;white-space:nowrap}
+.bar svg{width:1.1em;height:1.1em}
+#play,.go{background:var(--p);color:white}
+#time{font:700 .9rem Outfit,var(--font);white-space:nowrap;min-width:4rem;text-align:center}
+.track{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+input{appearance:none;width:100%;height:.52rem;background:linear-gradient(90deg,var(--p) var(--v),#ced4f6 var(--v));border-radius:1rem;cursor:pointer}
+input::-webkit-slider-thumb{appearance:none;background:white;border:.21rem solid var(--p);width:1.12rem;height:1.12rem;border-radius:50%}
+i{position:absolute;height:100%;width:2px;background:white;pointer-events:none}
+.poster{background:linear-gradient(#111942ee,#292676dc);gap:min(2vh,1rem);color:white}
+[hidden]{display:none!important}
+strong{font:800 1.8rem/1.35 NanumSquareRound,var(--font);width:92%;text-wrap:balance;overflow-wrap:anywhere}
+#badge{font-weight:bold;background:#ffffff20;border:1px solid #ffffff66;border-radius:2em;padding:.3em 1em}
+.go{display:grid;place-items:center;width:3.8rem;height:3.8rem;border-radius:50%;box-shadow:0 0 0 .36rem #ffffff26}
+.go svg{width:1.9rem;height:1.9rem}
+button:hover{filter:brightness(1.12)}
+@media(max-aspect-ratio:1/1){html{font-size:min(3.45vw,22px)}.cap{height:5rem}.bar{height:3.6rem}.bar button{width:5.6rem;height:2.6rem}}
+</style></head>
+<body><main class="player"><div class="stage">
+<svg id="svg" viewBox="0 0 960 440" role="img">
+<defs>
+<symbol id="start" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3L21 12 6 21Z"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="5" d="M7 3V21M17 3V21"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" d="M3 3V10H10M4 9A9 9 0 1 1 4 16"/></symbol>
+<linearGradient id="sky" x2="0" y2="1"><stop id="zen"/><stop id="edge" offset="1"/></linearGradient>
+<linearGradient id="night"><stop stop-color="#050826" stop-opacity=".88"/><stop offset=".46" stop-color="#0b1033" stop-opacity=".72"/><stop offset=".54" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".23"/></linearGradient>
+<linearGradient id="room" x2="0" y2="1"><stop stop-color="#fff8e3"/><stop offset="1" stop-color="#ffdfb4"/></linearGradient>
+<clipPath id="round"><rect width="456" height="408" rx="26"/></clipPath>
+<clipPath id="sphere"><circle r="103"/></clipPath>
+<symbol id="sun" viewBox="-54 -54 108 108">
+<circle r="53" fill="#fff6b5" opacity=".35"/><circle r="43" stroke="var(--sun)" stroke-width="9" stroke-dasharray="5 17.51" fill="none"/>
+<circle r="33" fill="var(--sun)" stroke="#fff7cc" stroke-width="4"/><path d="M-21 -5Q-18 -19 -6 -21" stroke="#fff7bc" stroke-width="6" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="lamp" viewBox="-60 -90 120 180">
+<ellipse cy="79" rx="42" ry="8" fill="#392347" opacity=".18"/><path stroke="#494469" stroke-width="9" d="M0 -34V75"/><ellipse cy="74" rx="34" ry="8" fill="#494469"/>
+<circle cy="-26" r="17" fill="#fff" stroke="#ffcb50" stroke-width="4"/><path fill="var(--sun)" stroke="#ac5026" stroke-width="4" d="M-32 -80H32L54 -25H-54Z"/><path fill="#fff7b5" opacity=".5" d="M-25 -77H-8L-14 -29H-42Z"/>
+</symbol>
+<symbol id="tree" viewBox="0 0 40 70"><path stroke="#694535" stroke-width="7" d="M20 32V70"/><path fill="#206757" d="M20 0Q60 65 20 57Q-20 65 20 0"/></symbol>
+<symbol id="star" viewBox="-15 -15 30 30"><path fill="currentColor" d="M0 -15Q2 -2 15 0Q2 2 0 15Q-2 2 -15 0Q-2 -2 0 -15"/></symbol>
+<symbol id="land" viewBox="-103 -103 206 206">
+<circle r="103" fill="var(--sea)"/>
+<path fill="#77dfa6" d="M-100 -30L-76 -69 -52 -76 -45 -60 -20 -60 -5 -43 -17 -23 -41 -19 -30 0 -58 16 -60 41 -80 54 -98 28ZM12 -76L42 -92 74 -65 73 -44 98 -29 100 13 76 29 62 7 44 4 26 22 9 14 31 -16 16 -25 30 -46ZM-47 67L-14 38 15 46 28 64 56 62 44 93 -5 103 -35 92Z"/>
+<path fill="#edffff" d="M-21 -22L-4 -33 14 -11 5 16 -16 12 -7 -4Z"/>
+<g fill="none" stroke="white" opacity=".33" stroke-width="1.6"><circle r="38"/><circle r="74"/><path d="M-103 0H103M0 -103V103M-73 -73L73 73M73 -73L-73 73"/></g>
+</symbol>
+</defs>
+<g id="world"></g></svg>
+<button class="poster" id="poster"><span id="badge"></span><strong id="title"></strong><span class="go"><svg><use href="#start"/></svg></span></button>
+</div><div class="cap" id="cap"></div>
+<div class="bar"><button id="play"><svg><use id="mode" href="#start"/></svg><span id="action"></span></button>
+<button id="again"><svg><use href="#repeat"/></svg><span id="restart"></span></button>
+<div class="track"><input id="seek" type="range" min="0" max="32" step=".01" value="0"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
+<span id="time"></span></div></main>
+<script>
+'use strict';
+const END = 32, SCENES = [0, 8, 16, 24];
+const $=id=>document.getElementById(id);
+// title, badge, controls, unit, question, directions, views, times, summary, captions
+const I18N={
+
+ko:'왜 태양과 별이 동쪽에서 서쪽으로 움직여 보일까?|32초 개념 영상|재생|일시정지|다시보기|초|태양이 도는 걸까?|동|남|서|위에서 본 모습|아이의 눈앞 시야|고정|북극 위에서 본 지구|지구 위에서 본 남쪽 하늘|아침|정오|저녁|자전|실제 움직임|우리 눈에 보이는 움직임|지구의 자전|겉보기 운동|반시계 방향 · 하루 한 바퀴|반대 방향!|다음 단계: 가상 실험실에서 지구를 직접 돌려 보아요!|매일 태양이 동쪽에서 떠서 서쪽으로 지나가요. 정말 태양이 도는 걸까요?|회전의자에 앉아 천천히 돌아보면, 가만히 있는 전등이 반대 방향으로 움직여 보여요!|지구도 하루에 한 바퀴 서에서 동으로 돌아요. 그래서 태양이 동→남→서로 움직여 보이죠!|정리! 지구가 서에서 동으로 자전하기 때문에, 태양과 별은 동에서 서로 움직여 보여요.',
+'ko-easy':'해와 별은 왜 움직여 보일까?|32초 영상|시작|멈춤|다시 보기|초|해가 도는 걸까?|동|남|서|위에서 봐요|아이가 봐요|그대로|북극 위에서 봐요|남쪽 하늘을 봐요|아침|낮|저녁|자전|진짜 움직임|눈에 보이는 움직임|지구가 돌아요|움직여 보여요|시곗바늘과 반대로 하루 한 바퀴|반대쪽으로!|이제 실험실에서 지구를 돌려 봐요!|해는 동쪽에서 떠서 서쪽으로 져요. 해가 도는 걸까요?|의자를 돌려 봐요. 가만히 있는 전등이 반대로 움직여 보여요.|지구는 하루에 한 바퀴 돌아요. 지구가 서쪽에서 동쪽으로 돌면 해는 반대로 움직여 보여요.|지구가 돌아서 해와 별이 동쪽에서 서쪽으로 움직이는 것처럼 보여요.',
+en:'Why do the Sun and stars seem to move west?|32-second concept video|Play|Pause|Replay|s|Is the Sun circling us?|E|S|W|View from above|What the child sees|Fixed|Above the North Pole|Looking south from Earth|Morning|Noon|Evening|Spin|What really moves|What we see|Earth’s rotation|Apparent motion|Counterclockwise · Once a day|The opposite way!|Next, spin Earth in the virtual lab!|Each day the Sun rises in the east and sets in the west. Does it really circle us?|Turn slowly in a swivel chair. The stationary lamp seems to move the other way!|Earth spins west to east once a day. The Sun seems to move from east through south to west.|Because Earth spins eastward, the Sun and stars seem to move westward.',
+zh:'为什么太阳和星星看起来从东向西移动？|32秒概念视频|播放|暂停|重播|秒|是太阳在转吗？|东|南|西|俯视图|孩子的视野|固定|从北极上空看地球|在地球上看南方天空|早晨|正午|傍晚|自转|真实运动|我们看到的运动|地球自转|视运动|逆时针 · 每天一圈|方向相反！|下一步，去虚拟实验室转动地球吧！|太阳每天东升西落。真的是太阳在绕我们转吗？|坐在转椅上慢慢转，静止的灯看起来在向相反方向移动！|地球每天自西向东转一圈，所以太阳看起来从东方经过南方移向西方。|地球自西向东自转，所以太阳和星星看起来从东向西移动。',
+vi:'Vì sao Mặt Trời và các sao có vẻ di chuyển về phía tây?|Video 32 giây|Phát|Tạm dừng|Xem lại| giây|Mặt Trời quay quanh ta ư?|Đông|Nam|Tây|Nhìn từ trên xuống|Góc nhìn của bạn nhỏ|Cố định|Trái Đất nhìn từ trên Bắc Cực|Nhìn về bầu trời phía nam|Sáng|Trưa|Chiều|Tự quay|Chuyển động thật|Điều ta nhìn thấy|Trái Đất tự quay|Chuyển động biểu kiến|Ngược chiều kim đồng hồ · 1 vòng mỗi ngày|Ngược hướng!|Tiếp theo, hãy xoay Trái Đất trong phòng thí nghiệm ảo!|Mặt Trời mọc ở phía đông và lặn ở phía tây. Mặt Trời có thật sự quay quanh ta không?|Khi em xoay ghế chậm rãi, chiếc đèn đứng yên trông như di chuyển theo hướng ngược lại!|Trái Đất quay từ tây sang đông mỗi ngày một vòng. Mặt Trời như đi từ đông qua nam sang tây.|Do Trái Đất tự quay từ tây sang đông, Mặt Trời và các sao có vẻ di chuyển từ đông sang tây.',
+ja:'太陽や星が東から西へ動いて見えるのはなぜ？|32秒の解説動画|再生|一時停止|もう一度|秒|太陽が回っているの？|東|南|西|上から見た様子|子どもから見た様子|固定|北極の上から見た地球|地上から見た南の空|朝|正午|夕方|自転|実際の動き|私たちに見える動き|地球の自転|見かけの動き|反時計回りに1日1回転|反対方向！|次は仮想実験室で地球を回してみよう！|毎日、太陽は東から昇り、西に沈みます。本当に太陽が回っているのでしょうか？|回転いすでゆっくり回ると、止まっているランプが反対に動いて見えます！|地球は西から東へ1日に1回転します。だから太陽は東から南を通って西へ動いて見えます。|地球が西から東へ自転するため、太陽や星は東から西へ動いて見えます。',
+ru:'Почему Солнце и звёзды словно движутся на запад?|Видео · 32 секунды|Пуск|Пауза|Повтор| с|Солнце кружит вокруг нас?|В|Ю|З|Вид сверху|Глазами ребёнка|На месте|Вид с высоты над Северным полюсом|Вид с Земли на южное небо|Утро|Полдень|Вечер|Вращение|Что движется на самом деле|Что мы видим|Вращение Земли|Видимое движение|Против часовой стрелки · Оборот за сутки|В обратную сторону!|Теперь покрути Землю в виртуальной лаборатории!|Солнце восходит на востоке и заходит на западе. Оно и правда кружит вокруг нас?|Медленно повернись в кресле. Кажется, что неподвижная лампа движется в обратную сторону!|Земля делает оборот за сутки с запада на восток. Солнце словно идёт с востока через юг на запад.|Земля вращается с запада на восток, поэтому Солнце и звёзды словно движутся с востока на запад.',
+th:'ทำไมดวงอาทิตย์และดาวจึงดูเหมือนเคลื่อนไปทางตะวันตก?|วิดีโอ 32 วินาที|เล่น|หยุดชั่วคราว|เล่นซ้ำ| วิ|ดวงอาทิตย์หมุนรอบเราหรือ?|ตะวันออก|ใต้|ตะวันตก|มองจากด้านบน|ภาพที่เด็กเห็น|อยู่กับที่|มองโลกจากเหนือขั้วโลกเหนือ|มองท้องฟ้าทางทิศใต้จากโลก|เช้า|เที่ยง|เย็น|หมุน|การเคลื่อนที่จริง|สิ่งที่เราเห็น|การหมุนของโลก|การเคลื่อนที่ปรากฏ|ทวนเข็มนาฬิกา วันละหนึ่งรอบ|ทิศตรงข้าม!|ลองหมุนโลกในห้องทดลองเสมือนจริงกันเถอะ!|ดวงอาทิตย์ขึ้นทางตะวันออกและตกทางตะวันตก ดวงอาทิตย์หมุนรอบเราจริงหรือ?|เมื่อหมุนเก้าอี้ช้า ๆ โคมไฟที่อยู่กับที่ดูเหมือนเคลื่อนไปในทิศตรงข้าม!|โลกหมุนจากตะวันตกไปตะวันออกวันละรอบ ดวงอาทิตย์จึงดูเหมือนเคลื่อนจากตะวันออกผ่านทิศใต้ไปตะวันตก|เพราะโลกหมุนไปทางตะวันออก ดวงอาทิตย์และดาวจึงดูเหมือนเคลื่อนไปทางตะวันตก',
+tl:'Bakit tila pakanluran ang galaw ng Araw at mga bituin?|Video · 32 segundo|I-play|I-pause|Ulitin| s|Ang Araw ba ang umiikot?|Silangan|Timog|Kanluran|Tanaw mula sa itaas|Nakikita ng bata|Nakatigil|Tanaw mula sa itaas ng Hilagang Polo|Langit sa timog mula sa Daigdig|Umaga|Tanghali|Gabi|Ikot|Tunay na galaw|Ang nakikita natin|Pag-ikot ng Daigdig|Tila paggalaw|Pakaliwa · Isang ikot bawat araw|Baligtad ang direksiyon!|Paikutin ang Daigdig sa virtual na laboratoryo!|Sumisikat ang Araw sa silangan at lumulubog sa kanluran. Umiikot ba ito sa atin?|Dahan-dahang umikot sa upuan. Tila gumagalaw sa kabilang direksiyon ang nakatigil na ilaw!|Umiikot ang Daigdig mula kanluran pa-silangan isang beses bawat araw. Tila dumaraan ang Araw sa timog papuntang kanluran.|Dahil umiikot pa-silangan ang Daigdig, tila gumagalaw mula silangan pakanluran ang Araw at mga bituin.',
+km:'ហេតុអ្វីបានជាព្រះអាទិត្យនិងផ្កាយហាក់ដូចជាផ្លាស់ទីទៅលិច?|វីដេអូ ៣២ វិនាទី|ចាក់|ផ្អាក|ចាក់ឡើងវិញ| វិ|តើព្រះអាទិត្យវិលជុំវិញយើងឬ?|កើត|ត្បូង|លិច|មើលពីលើ|អ្វីដែលកុមារមើលឃើញ|នៅនឹងទី|មើលផែនដីពីលើប៉ូលខាងជើង|មើលមេឃខាងត្បូងពីផែនដី|ព្រឹក|ថ្ងៃត្រង់|ល្ងាច|វិល|ចលនាពិត|អ្វីដែលយើងឃើញ|រង្វិលផែនដី|ចលនាដែលមើលឃើញ|ច្រាសទ្រនិចនាឡិកា មួយជុំក្នុងមួយថ្ងៃ|ទិសផ្ទុយគ្នា!|សាកល្បងបង្វិលផែនដីក្នុងបន្ទប់ពិសោធន៍និម្មិត!|ព្រះអាទិត្យរះនៅទិសកើត ហើយលិចនៅទិសលិច។ តើវាវិលជុំវិញយើងមែនទេ?|ពេលបង្វិលកៅអីយឺតៗ ចង្កៀងនៅនឹងទីហាក់ដូចជាផ្លាស់ទីទៅទិសផ្ទុយ!|ផែនដីវិលពីលិចទៅកើតមួយជុំក្នុងមួយថ្ងៃ។ ព្រះអាទិត្យហាក់ដូចជាផ្លាស់ពីកើតកាត់ត្បូងទៅលិច។|ដោយសារផែនដីវិលទៅកើត ព្រះអាទិត្យនិងផ្កាយហាក់ដូចជាផ្លាស់ពីកើតទៅលិច។',
+mn:'Нар, одод яагаад баруун тийш хөдөлж харагддаг вэ?|32 секундийн видео|Тоглуулах|Зогсоох|Дахин| с|Нар биднийг тойрдог уу?|Зүүн|Өмнөд|Баруун|Дээрээс харвал|Хүүхдийн нүдээр|Хөдөлгөөнгүй|Хойд туйлын дээрээс харсан дэлхий|Дэлхийгээс өмнө зүг рүү харвал|Өглөө|Үд дунд|Орой|Эргэлт|Бодит хөдөлгөөн|Бидэнд харагдах хөдөлгөөн|Дэлхийн эргэлт|Харагдах хөдөлгөөн|Цагийн зүүний эсрэг · Хоногт нэг бүтэн эргэлт|Эсрэг зүгт!|Одоо виртуал лабораторид дэлхийг эргүүлээрэй!|Нар зүүнээс мандаж баруунд жаргадаг. Нар үнэхээр биднийг тойрдог уу?|Сандал дээрээ аажуухан эргэхэд хөдөлгөөнгүй гэрэл эсрэг зүгт хөдөлж харагдана!|Дэлхий хоногт баруунаас зүүн тийш нэг эргэдэг. Нар зүүнээс өмнөдийг дайран баруун тийш явж харагдана.|Дэлхий зүүн тийш эргэдэг учраас нар, одод баруун тийш хөдөлж харагддаг.',
+uz:'Nega Quyosh va yulduzlar g‘arbga siljigandek ko‘rinadi?|32 soniyali video|Boshlash|Pauza|Takrorlash| s|Quyosh atrofimizda aylanadimi?|Sharq|Janub|G‘arb|Yuqoridan ko‘rinish|Bola nimani ko‘radi?|Qo‘zg‘almas|Shimoliy qutb tepasidan ko‘rinish|Yerdan janubiy osmonga qarash|Ertalab|Tush|Kechqurun|Aylanish|Haqiqiy harakat|Biz ko‘radigan harakat|Yerning aylanishi|Ko‘rinma harakat|Soat miliga teskari · Sutkada bir marta|Qarama-qarshi tomonga!|Endi virtual laboratoriyada Yerni aylantirib ko‘ring!|Quyosh sharqdan chiqib, g‘arbga botadi. U haqiqatan ham atrofimizda aylanadimi?|Stulda sekin aylansangiz, joyida turgan chiroq qarama-qarshi tomonga siljigandek ko‘rinadi!|Yer sutkada bir marta g‘arbdan sharqqa aylanadi. Quyosh sharqdan janub orqali g‘arbga o‘tgandek ko‘rinadi.|Yer sharqqa aylangani uchun Quyosh va yulduzlar g‘arbga siljigandek ko‘rinadi.'
+};
+
+let T=I18N.ko.split('|'), t=0, playing=false, last=0, raf, scene=-1, tall=false;
+const clamp=x=>Math.max(0,Math.min(1,x)), smooth=x=>clamp(x)**2*(3-2*clamp(x));
+const deep='var(--p-deep)', p='var(--p)', white='#fff', navy='var(--space)';
+const use=(id,x,y,w,h=w)=>`<use href="#${id}" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}"/>`;
+const box=(x,y,w,h,c,r=20)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const label=(s,x,y,size,w,c=deep)=>`<text x="${x}" y="${y}" font-size="${size}" data-max="${w}" style="--ink:${c}">${s}</text>`;
+const chip=(s,x,y,w,h,b=white,c=deep,size=21)=>box(x-w/2,y-h/2,w,h,b,h/2)+label(s,x,y,size,w-14,c);
+const group=(x,y,body,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`;
+const arc=(x,y,w,h)=>`M${x} ${y}q${w/2} ${-2*h} ${w} 0`;
+function trail(d){
+ return `<g fill="none" stroke-linecap="round" stroke-dasharray="3 11"><path d="${d}" stroke="white" stroke-width="7"/><path d="${d}" stroke="var(--trail)" stroke-width="4"/></g>`;
+}
+function sky(small){
+ const w=small?456:960,y=small?319:344,a=small?54:98;
+ return box(0,0,w,440,'url(#sky)',0)+
+ `<g fill="white" opacity=".65"><path d="M18 158q0 -18 22 -16q16 -35 42 0q27 0 25 16Z"/><path transform="translate(${w-134} ${small?72:-37})" d="M18 158q0 -18 22 -16q16 -35 42 0q27 0 25 16Z"/></g>`+
+ trail(arc(a,y,w-2*a,small?146:250))+'<g id="solar">'+use('sun',0,0,small?78:126)+'<g class="cvd">'+chip('▲',0,0,32,30,white,'#913200',17)+'</g></g>'+
+ group(0,y,`<path fill="#669d89" d="M0 0Q100 -38 215 1T460 -4T710 0T960 -14V120H0Z"/>
+ <path fill="#36816a" d="M0 3Q100 -22 234 11T500 3T960 10V135H0Z"/>
+ <path fill="#245c54" d="M0 36Q120 8 300 42T680 38T960 26V140H0Z"/>`+
+ group(small?303:675,-12,`<rect x="-29" y="-23" width="58" height="47" rx="3" fill="#fff3c8"/><path d="M-40 -19L0 -52 40 -19Z" fill="#b74732"/><path d="M-19 24V-5H-3V24M7 -6H21V8H7Z" fill="#71463e"/>`+use('tree',49,-9,36,63)+use('tree',-54,2,27,47),small?.56:1.12)+use('tree',w*.33,-4,32,56)+use('tree',w*.37,3,22,39))+
+ [a,w/2,w-a].map((x,i)=>chip(T[7+i],x,y+43,small?86:115,small?36:46,white,deep,small?21:27)).join('');
+}
+const arrow=`<path d="M-84 83A118 118 0 0 1 -88 -79" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-104 -84L-74 -94 -80 -62Z" fill="currentColor"/>`;
+// On the left edge counterclockwise motion runs downward.
+const spin=`<g transform="scale(1 -1)" color="#76dbff">${arrow}</g>`;
+function chair(){
+ return box(0,0,456,408,'#fbfaff')+
+ `<g stroke="#e4e5fb" stroke-width="2">${Array.from({length:8},(_,i)=>`<path d="M0 ${i*55}H456M${i*58} 0V408"/>`).join('')}</g>`+
+ group(174,224,`<circle r="134" fill="#e9edff" stroke="#d5d9fd" stroke-width="4"/>
+ <g id="kid"><path d="M0 0L134 -151A202 202 0 0 1 134 151Z" fill="#ffcd55" opacity=".36"/>
+ <path d="M0 0H200" stroke="#a36115" stroke-width="3" stroke-dasharray="6 7"/>
+ <rect x="-68" y="-68" width="128" height="136" rx="42" fill="#3730a3"/><rect x="-53" y="-60" width="104" height="120" rx="36" fill="#736df2"/>
+ <path stroke="#23365d" stroke-width="23" stroke-linecap="round" d="M37 -21H79M37 21H79"/>
+ <rect x="-30" y="-53" width="63" height="106" rx="29" fill="#1badae"/>
+ <path stroke="#ffca94" stroke-width="16" stroke-linecap="round" d="M20 -45H53M20 45H53"/>
+ <circle cx="5" r="38" fill="#fec692"/><circle cx="43" r="7" fill="#fec692"/>
+ <path d="M26 -33Q-5 -55 -33 -31T-34 29Q-11 52 27 32L15 17 31 9 18 -4 28 -14 17 -20Z" fill="#392a44"/>
+ <path d="M-25 -19Q-9 -32 6 -28" fill="none" stroke="#785164" stroke-width="7" stroke-linecap="round"/></g>
+ <g color="var(--p)" transform="scale(1 -1)">${arrow}</g>`)+
+ use('lamp',373,224,89,134)+chip(T[12],373,131,124,35,deep,white,18);
+}
+function room(){
+ return box(0,0,456,408,'url(#room)')+
+ `<path fill="#d99e77" d="M0 287H456V408H0Z"/><path stroke="white" stroke-width="10" d="M0 284H456"/>
+ <path stroke="#c28463" stroke-width="2" d="M0 335H456M0 390H456M120 291L29 408M336 291L427 408"/>
+ <path d="M114 103H332M315 87L332 103 315 119" stroke="var(--p)" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+ <g id="movingLamp">${use('lamp',0,222,126,189)}</g>`+
+ [70,228,386].map((x,i)=>chip(T[7+i],x,362,100,38)).join('');
+}
+function globe(){
+ return `<g clip-path="url(#sphere)"><g id="planet">${use('land',0,0,206)}</g><circle r="103" fill="url(#night)"/></g>
+ <circle r="104" fill="none" stroke="#a5e6ff" stroke-width="3"/><circle r="5" fill="white" stroke="#121539" stroke-width="2"/>
+ <g class="cvd">${chip('●',0,0,32,30,white,'#0072B2')}</g>`;
+}
+function space(){
+ return box(0,0,456,408,navy)+
+ Array.from({length:44},(_,i)=>`<circle cx="${(i*73)%457}" cy="${(i*i*23)%401}" r="${1+i%3*.45}" fill="#c4d5ff"/>`).join('')+
+ [139,179,219,259,299].map(y=>`<path d="M456 ${y}h-131m10 -7l-10 7 10 7" stroke="#ffda72" stroke-width="3" fill="none"/>`).join('')+
+ group(183,215,globe()+spin+`<g id="observer"><g transform="translate(118 0)">
+ <path d="M-13 -5H0V5H-13M0 -19V19" stroke="white" stroke-width="7" stroke-linecap="round"/>
+ <rect x="-7" y="-9" width="16" height="18" rx="5" fill="#ee5c46"/>
+ <circle cx="13" r="10" fill="#ffd39a" stroke="#362744" stroke-width="4"/>
+ ${[-1,1].map(k=>`<g id="hand${k}" transform="translate(0 ${k*39})">${chip(T[k<0?7:9],0,0,52,26,white,deep,16)}</g>`).join('')}</g></g>`)+
+ chip(T[9]+' → '+T[7]+'  '+T[18],183,382,250,38,p,white);
+}
+function card(right){
+ const art=right?trail(arc(105,150,246,78))+use('sun',228,80,84)+`<g color="#ffb126">${use('star',131,101,29)+use('star',314,86,33)}</g>`:
+ group(228,104,globe()+spin,.56);
+ return box(0,0,422,324,right?'#fff8e8':white,28)+group(-17,0,art)+
+ label(T[right?20:19],211,29,19,370,'#575a80')+
+ label(T[right?22:21],211,189,30,382)+
+ label((right?[7,8,9]:[9,7]).map(i=>T[i]).join(' → '),211,241,40,365,right?'#a34312':p)+
+ label(T[right?24:23],211,291,21,370,'#414566')+
+ `<g class="cvd">${chip(right?'▲':'●',53,91,40,36,white,right?'#a34312':p)}</g>`;
+}
+
+function build(n){
+ const stack=tall&&n>0;
+ $('svg').setAttribute('viewBox',stack?'0 0 488 864':'0 0 960 440');
+ if(n===0) $('world').innerHTML=sky(false)+`<g id="question">${box(-200,-38,400,76,white,38)+chip('?',-158,0,52,52,p,white,34)+label(T[6],26,0,31,305)}</g>`;
+ else if(n===3){
+  $('world').innerHTML=group(stack?33:20,stack?8:20,card(false))+
+   group(stack?33:518,stack?399:20,card(true))+
+   group(stack?244:480,stack?366:182,`<circle r="30" fill="var(--p)"/><path d="M-14 0H14M2 -12L14 0 2 12" stroke="white" fill="none" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" transform="rotate(${stack?90:0})"/>`)+
+   `<g id="next">${chip(T[25],stack?244:480,stack?792:392,stack?466:756,58,p,white,25)}</g>`;
+ }else{
+  const earth=n===2;
+  $('world').innerHTML=[0,1].map(i=>group(stack?16:16+472*i,stack?16+i*424:16,
+  `<g clip-path="url(#round)">${earth?(i?sky(true):space()):(i?room():chair())}
+  ${chip(T[(earth?13:10)+i],228,34,355,44,earth&&!i?'#302e73':white,earth&&!i?white:deep,24)}
+  ${earth&&i?[0,1,2].map(j=>`<g id="state${j}">${chip(T[15+j]+' ('+T[7+j]+')',80+148*j,90,137,36,'currentColor','inherit',18)}</g>`).join(''):''}</g>`)).join('');
+ }
+ $('cap').textContent=T[26+n];
+ $('svg').setAttribute('aria-label',T[26+n]);
+ fit();
+}
+function fit(){
+ for(const el of document.querySelectorAll('text[data-max]')){
+  el.removeAttribute('textLength');
+  if(el.getComputedTextLength()>+el.dataset.max){
+   el.setAttribute('lengthAdjust','spacingAndGlyphs');
+   el.setAttribute('textLength',el.dataset.max);
+  }
+ }
+ for(const el of document.querySelectorAll('.cap,.bar button,strong,#badge,#time')){
+  el.style.fontSize='';
+  let size=parseFloat(getComputedStyle(el).fontSize);
+  while(size>5&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1||
+   (el.id==='title'&&el.offsetHeight>el.parentNode.clientHeight*.46))){
+   el.style.fontSize=(size-=.5)+'px';
+  }
+ }
+}
+const transform=(id,s)=>$(id).setAttribute('transform',s);
+function render(time){
+ const n=SCENES.findLastIndex(x=>x<=time),local=time-8*n;
+ if(scene!==n){scene=n;build(n)}
+ // Keep both panels registered as the room gives way to space.
+ const dissolve=smooth(Math.abs(time-16)/.32);
+ $('world').style.opacity=.28+.72*dissolve;
+ const u=clamp(local/8);
+ if(n===3){
+  const v=smooth((local-4)/.55);
+  $('next').style.opacity=v;transform('next','translate(0 '+(15*(1-v))+')');return;
+ }
+ if(n===1){
+  const angle=40*(1-2*smooth(u));
+  transform('kid','rotate('+angle+' 174 224)');
+  transform('movingLamp','translate('+(228-158*angle/40)+' 0)');return;
+ }
+ // The same half-turn drives the observer and the southern panorama.
+ const angle=90-180*u, phase=(90-angle)/180;
+ if(n===2){
+  for(const id of ['planet','observer']) transform(id,'rotate('+angle+')');
+  for(const k of [-1,1]) transform('hand'+k,`translate(0 ${39*k}) rotate(${-angle})`);
+  for(let i=0;i<3;i++){
+   const on=i===Math.round(2*phase),g=$('state'+i);
+   g.style.color=on?p:white;g.lastChild.style.fill=on?white:deep;
+  }
+ }else{
+  const v=smooth((local-5.5)/.55);
+  $('question').style.opacity=v;transform('question',`translate(480 224) scale(${.8+.2*v})`);
+ }
+ const x=n?54+348*phase:98+764*phase,y=(n?319:344)-(n?146:250)*4*phase*(1-phase);
+ transform('solar',`translate(${x} ${y})`);
+ const mix=(a,b,c)=>'rgb('+b.map((v,i)=>Math.round(v+((phase<.5?a:c)[i]-v)*Math.abs(phase*2-1)**1.6)).join(',')+')';
+ $('zen').setAttribute('stop-color',mix([147,173,232],[62,166,246],[49,50,116]));
+ $('edge').setAttribute('stop-color',mix([255,191,122],[223,249,255],[255,143,87]));
+}
+function ui(){
+ $('seek').value=t;$('seek').style.setProperty('--v',t/END*100+'%');
+ const stamp=Math.floor(t)+' / 32'+T[5];
+ $('time').textContent=stamp;$('seek').setAttribute('aria-valuetext',stamp);
+ const action=T[playing?3:2];
+ if($('action').textContent!==action){
+  $('action').textContent=action;$('mode').setAttribute('href',playing?'#stop':'#start');fit();
+ }
+}
+function show(){render($('poster').hidden?t:3);ui()}
+function frame(now){
+ t=Math.min(END,t+Math.max(0,now-last)/1000);last=now;
+ if(t>=END)playing=false;
+ show();if(playing)raf=requestAnimationFrame(frame);
+}
+function play(){
+ cancelAnimationFrame(raf);
+ if(t>=END)t=0;
+ $('poster').hidden=true;playing=true;last=performance.now();show();raf=requestAnimationFrame(frame);
+}
+function toggle(){if(playing){playing=false;cancelAnimationFrame(raf);ui()}else play()}
+$('poster').onclick=()=>{play();$('play').focus()};
+$('play').onclick=toggle;
+$('again').onclick=()=>{t=0;play()};
+$('seek').oninput=e=>{$('poster').hidden=true;t=+e.target.value;last=performance.now();show()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}});
+function applyLang(lang){
+ if(!Object.hasOwn(I18N,lang))return;
+ T=I18N[lang].split('|');document.documentElement.lang=lang==='ko-easy'?'ko':lang;
+ document.title=$('title').textContent=T[0];$('badge').textContent=T[1];$('restart').textContent=T[4];
+ $('poster').setAttribute('aria-label',T[0]+' · '+T[2]);$('seek').setAttribute('aria-label',T[1]);
+ scene=-1;show();fit();
+}
+window.addEventListener('message',({data})=>{
+ if(data?.type==='set-lang')applyLang(data.lang);
+ if(data?.type==='set-cvd'){document.body.classList.toggle('cvd-mode',!!data.enabled);fit()}
+});
+function resize(){
+ const stage=$('svg');tall=stage.clientHeight>stage.clientWidth*1.05;
+ scene=-1;show();fit();
+}
+new ResizeObserver(resize).observe($('svg'));
+document.fonts.addEventListener('loadingdone',fit);
+const q=new URLSearchParams(location.search);
+if(q.has('t')){t=END*clamp((+q.get('t')||0)/END);$('poster').hidden=true}
+applyLang('ko');
+if(!q.has('t')&&q.get('autoplay')==='1')play();
+if(parent!==window)parent.postMessage({type:'module-ready'},'*');
+</script></body></html>

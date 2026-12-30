@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>속력 비교와 그래프 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    --p: #0EA5E9; --p-deep: #0369A1; --p-soft: #E0F2FE; --paper: #F6FAFD; --ink: #16283a; --sub: #44586b; --line: #cfe0ec;
+    --a: #0284C7; --b: #E4632A; --c: #7B4FB3; --good: #11623a; --bad: #B4322B; --ico-fill: #BAE6FD; --disp: var(--font); }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  /* 색약 모드: Okabe-Ito 고대비 + 기호 */
+  .cvd-mode { --a: #0072B2; --b: #D55E00; --c: #CC79A7; --good: #005f46; --bad: #a84300; }
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  :is(:root[lang=zh], :root[lang=ja], html:lang(th), html:lang(km)) body { word-break: normal; } :root[lang=ja] body { word-break: auto-phrase; }
+  html:lang(th) :is(p, b, button, th, td, span, small, label) { line-height: 1.4; } html:lang(km) :is(p, b, button, th, td, span, small, label) { line-height: 1.55; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+  button:focus-visible, input:focus-visible { outline: .2rem solid #b45309; outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .lab > * > * { min-width: 0; min-height: 0; }
+  .view { grid-area: view; position: relative; border: .1rem solid #a9c6d8; border-radius: .9rem; overflow: hidden; background: #cfe8f6; box-shadow: inset 0 0 0 .1rem rgba(255,255,255,.5); }
+  .view > svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene text { font-family: Outfit, var(--font); font-weight: 700; } .scene .w { font-family: var(--font); }
+  .main { background: linear-gradient(#0a86c4, var(--p-deep)); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.2rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); box-shadow: 0 .15rem 0 #02486f; }
+  .main:active { transform: translateY(.1rem); } .main .ico { width: 1.6rem; height: 1.6rem; }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .98rem; line-height: 1.15; font-weight: 700; padding: 0 .5rem; } .sec:hover { background: #c9e8fb; }
+  .opt { background: #fff; border: .1rem solid var(--line); border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.15; padding: .2rem .4rem; } .opt:hover { border-color: var(--p); }
+  .opt[aria-pressed=true] { background: var(--p-soft); border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); color: var(--p-deep); }
+  .busy :is(.main, .opt) { opacity: .55; cursor: default; } .busy .opt[aria-pressed=true] { opacity: 1; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: #075483; font-size: 1.05rem; line-height: 1.22; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; } .msg.good { background: #DDF5E6; color: var(--good); --ico-fill: #b5e6c8; } .msg.bad { background: #FDEBDD; color: #8a3a10; --ico-fill: #ffd3b0; }
+  .cvd-mode .msg.good { background: #d9f0ea; } .card { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; }
+  .watch { position: absolute; width: 6.6rem; top: .5rem; right: .6rem; filter: drop-shadow(0 .2rem .25rem rgba(10,30,50,.35)); } .watch svg { display: block; width: 100%; } .watch text { font-family: Outfit, sans-serif; font-weight: 700; }
+  .fast { position: absolute; top: .6rem; left: .6rem; background: rgba(9,30,48,.78); color: #fff; border-radius: 1rem; padding: .15rem .6rem; font: 700 1rem/1.4 Outfit, sans-serif; --ico-fill: rgba(255,255,255,.25); } .fast[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+html { font-size: min(calc(100vw / 50), calc(100vh / 41), 22px); }
+  .lab { grid-template: "view view" 15.5rem "graph side" minmax(0, 1fr) "msg msg" 3.4rem / minmax(0, 1fr) 16rem; }
+  .graph { grid-area: graph; position: relative; background: #fffef8; } .graph svg { position: absolute; inset: 0; width: 100%; height: 100%; } .graph text { font-family: var(--font); font-weight: 700; }
+  .side { grid-area: side; display: grid; grid-template: 1.4rem repeat(5, minmax(0, 1fr)) 3.2rem 2.2rem / minmax(0, 1fr); gap: .3rem; } .side > small { font-size: 1rem; line-height: 1.4rem; font-weight: 800; color: var(--sub); text-align: center; }
+  .pick { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) auto; gap: .4rem; align-items: center; padding: 0 .5rem; } .pick i { width: 1.6rem; height: 1.6rem; border-radius: 50%; border: .12rem dashed #a9c0cf; font: 800 1rem/1.35rem Outfit, sans-serif; text-align: center; color: transparent; } .pick b { font-size: 1rem; text-align: left; line-height: 1.1; } .pick em { font: 700 1rem/1.2 Outfit, sans-serif; color: var(--sub); }
+  .pick[aria-pressed=true] { border-color: var(--col); box-shadow: inset 0 0 0 .08rem var(--col); background: #fff; color: var(--ink); } .pick[aria-pressed=true] i { background: var(--col); border: .12rem solid var(--col); color: #fff; }
+  .t { font-size: calc(var(--u) * .92px); } .note { position: absolute; left: 0; right: 0; bottom: .15rem; text-align: center; font-size: .85rem; font-weight: 600; color: #fff; text-shadow: 0 0 .25rem #12331a, 0 0 .25rem #12331a; padding: 0 .5rem; white-space: nowrap; }
+  .main[aria-disabled=true] { opacity: .55; }
+  .fast { left: auto; right: .6rem; }
+  @media (min-aspect-ratio: 3/2) { html { font-size: min(calc(100vw / 66), calc(100vh / 38), 22px); } .lab { grid-template: "view side" 15.5rem "graph side" minmax(0, 1fr) "msg msg" 3.4rem / minmax(0, 1fr) 19rem; } .side { gap: .5rem; } }
+  @media (max-aspect-ratio: 6/5) { html { font-size: min(calc(100vw / 42), calc(100vh / 45), 22px); } .note { font-size: .95rem; } }   /* 책 속 크기: 글자를 키운다 */
+  @media (max-aspect-ratio: 4/5) { html { font-size: min(calc(100vw / 34), calc(100vh / 58), 22px); } .lab { grid-template: "view" 13rem "graph" minmax(0, 1fr) "side" 14rem "msg" 6rem / minmax(0, 1fr); } .note { font-size: .85rem; line-height: 1.2 !important; bottom: .05rem; } .side { grid-template: 1.4rem repeat(3, minmax(0, 1fr)) 2.4rem / repeat(2, minmax(0, 1fr)); } .side > small, #reset { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g-shade" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".38" stop-color="#fff" stop-opacity=".08"/><stop offset=".56" stop-color="#001a30" stop-opacity="0"/><stop offset="1" stop-color="#001a30" stop-opacity=".42"/></linearGradient>
+<linearGradient id="g-win" x1=".1" x2=".7" y2="1"><stop offset="0" stop-color="#e9f8ff"/><stop offset=".45" stop-color="#8fbdd6"/><stop offset=".47" stop-color="#5f8fab"/><stop offset="1" stop-color="#36576d"/></linearGradient>
+<radialGradient id="g-tire"><stop offset=".6" stop-color="#1b232b"/><stop offset=".82" stop-color="#3a454f"/><stop offset="1" stop-color="#12181d"/></radialGradient>
+<linearGradient id="g-rim" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b9c6d0"/><stop offset="1" stop-color="#74838f"/></linearGradient>
+<radialGradient id="g-sh"><stop offset="0" stop-color="#0a1620" stop-opacity=".6"/><stop offset=".55" stop-color="#0a1620" stop-opacity=".32"/><stop offset="1" stop-color="#0a1620" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-metal" x2="0" y2="1"><stop offset="0" stop-color="#f7fafc"/><stop offset=".3" stop-color="#c4d0d9"/><stop offset=".55" stop-color="#8d9ca8"/><stop offset="1" stop-color="#5f6e7a"/></linearGradient>
+<linearGradient id="g-dark" x2="0" y2="1"><stop offset="0" stop-color="#4d5c69"/><stop offset=".2" stop-color="#26323c"/><stop offset="1" stop-color="#111a22"/></linearGradient>
+<linearGradient id="g-sky" x2="0" y2="1"><stop offset="0" stop-color="#4fa9de"/><stop offset=".6" stop-color="#a9dbf5"/><stop offset="1" stop-color="#eaf7fd"/></linearGradient>
+<linearGradient id="g-cat" x2="0" y2="1"><stop offset="0" stop-color="#e2a548"/><stop offset=".6" stop-color="#d08b32"/><stop offset="1" stop-color="#f5e3bd"/></linearGradient>
+<radialGradient id="g-leaf" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#a9d77a"/><stop offset=".55" stop-color="#5c9f4d"/><stop offset="1" stop-color="#2f6b3c"/></radialGradient>
+<radialGradient id="g-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#fff3c4" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-red"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="#ff5a48" stop-opacity=".85"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<main class="lab" id="lab">
+<section class="view">
+    <svg class="scene" id="sc" role="img" data-aria="viewA"></svg><p class="note" data-i="note"></p>
+    <div class="fast" id="fast" hidden><svg class="ico" aria-hidden="true"><use href="#ico-play-film"></use></svg> ×2</div>
+  </section>
+  <section class="graph card"><svg id="gr" role="img" data-aria="graphA"></svg></section>
+  <section class="side" id="side"><small data-i="pick"></small><button type="button" class="opt pick" data-o="walk"></button><button type="button" class="opt pick" data-o="bike"></button><button type="button" class="opt pick" data-o="car"></button><button type="button" class="opt pick" data-o="cheetah"></button><button type="button" class="opt pick" data-o="ktx"></button>
+    <button type="button" class="main" id="go"></button>
+    <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button></section>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+/* ---------- 11개 언어 + 쉬운 한국어 ---------- */
+const I18N = {
+  ko: {
+    title: "속력 비교와 그래프 실험실",
+    viewA: "세 물체가 함께 달리는 3레인 트랙",
+    graphA: "시간에 따른 이동 거리 그래프",
+    walk: "걷는 사람",
+    bike: "자전거",
+    car: "자동차",
+    cheetah: "치타",
+    ktx: "KTX",
+    pick: "물체 3개 고르기",
+    go: "동시 출발!",
+    run: "달리는 중…",
+    time: "시간(초)",
+    dist: "이동 거리(m)",
+    reset: "초기화",
+    first: "물체 3개를 고르고 [동시 출발!]을 눌러요. 달리는 동안 그래프가 함께 그려져요!",
+    res: "선이 가장 가파른 것은 {o}! 같은 10초 동안 가장 멀리 가서 가장 빨라요.",
+    note: "일정한 속력으로 움직인다고 본 모형이에요.",
+    swap: "{a} 대신 {b}! 3개까지 고를 수 있어서 가장 먼저 고른 물체와 바꿨어요. 고른 물체를 다시 누르면 빠져요.",
+    more: "물체를 {n}개 더 골라야 출발할 수 있어요."
+  },
+  "ko-easy": {
+    title: "속력 비교와 그래프 실험",
+    viewA: "세 물체가 나란히 달리는 길",
+    graphA: "시간이 지날 때 이동 거리를 보여 주는 그래프",
+    walk: "걷는 사람",
+    bike: "자전거",
+    car: "자동차",
+    cheetah: "치타",
+    ktx: "KTX",
+    pick: "물체 3개 고르기",
+    go: "함께 출발!",
+    run: "달리고 있어요…",
+    time: "시간(초)",
+    dist: "이동 거리(m)",
+    reset: "처음부터",
+    first: "물체 3개를 고르고 [함께 출발!]을 눌러요. 달리면 그래프도 함께 그려져요!",
+    res: "선이 가장 많이 기울어진 것은 {o}! 똑같이 10초 동안 가장 멀리 갔어요. 그래서 가장 빨라요.",
+    note: "빠르기가 바뀌지 않는다고 생각한 모형이에요.",
+    swap: "{a} 대신 {b}! 3개까지만 고를 수 있어요. 고른 것을 다시 누르면 빠져요.",
+    more: "{n}개를 더 골라 주세요. 그러면 출발할 수 있어요."
+  },
+  en: {
+    title: "Speed Comparison and Graph Lab",
+    viewA: "A three-lane track where three objects move together",
+    graphA: "Graph of distance against time",
+    walk: "Walker",
+    bike: "Bicycle",
+    car: "Car",
+    cheetah: "Cheetah",
+    ktx: "KTX train",
+    pick: "Choose 3 objects",
+    go: "Start together!",
+    run: "Moving…",
+    time: "Time (s)",
+    dist: "Distance (m)",
+    reset: "Reset",
+    first: "Choose 3 objects and press [Start together!]. The graph is drawn as they move!",
+    res: "Steepest line: {o}! It went farthest in the same 10 s, so it is the fastest.",
+    note: "In this model every object keeps a constant speed.",
+    swap: "{b} replaced {a}! You can pick up to 3, so the earliest pick was swapped. Tap a picked one again to remove it.",
+    more: "Pick {n} more to start."
+  },
+  zh: {
+    title: "速率比较与图表实验室",
+    viewA: "三个物体同时前进的三条跑道",
+    graphA: "移动距离随时间变化的图",
+    walk: "步行的人",
+    bike: "自行车",
+    car: "汽车",
+    cheetah: "猎豹",
+    ktx: "KTX列车",
+    pick: "选择3个物体",
+    go: "同时出发！",
+    run: "行进中…",
+    time: "时间（秒）",
+    dist: "移动距离（m）",
+    reset: "重置",
+    first: "选3个物体，按[同时出发！]。物体前进时图线会同步画出来！",
+    res: "图线最陡的是{o}！同样10秒里走得最远，所以最快。",
+    note: "这个模型假设物体以不变的速率移动。",
+    swap: "{b}换下了{a}！最多选3个，所以换掉了最早选的。再点一次已选的物体可取消。",
+    more: "再选{n}个物体才能出发。"
+  },
+  vi: {
+    title: "Thí nghiệm so sánh tốc độ và đồ thị",
+    viewA: "Đường chạy ba làn với ba vật cùng chuyển động",
+    graphA: "Đồ thị quãng đường theo thời gian",
+    walk: "Người đi bộ",
+    bike: "Xe đạp",
+    car: "Ô tô",
+    cheetah: "Báo săn",
+    ktx: "Tàu KTX",
+    pick: "Chọn 3 vật",
+    go: "Cùng xuất phát!",
+    run: "Đang chạy…",
+    time: "Thời gian (giây)",
+    dist: "Quãng đường (m)",
+    reset: "Làm lại",
+    first: "Chọn 3 vật rồi bấm [Cùng xuất phát!]. Đồ thị được vẽ ngay khi các vật chạy!",
+    res: "Đường dốc nhất: {o}! Trong cùng 10 giây đi xa nhất nên nhanh nhất.",
+    note: "Mô hình này coi mỗi vật chuyển động với tốc độ không đổi.",
+    swap: "{b} thay cho {a}! Chỉ chọn tối đa 3 vật nên vật chọn đầu tiên được thay. Bấm lại vật đã chọn để bỏ.",
+    more: "Hãy chọn thêm {n} vật để xuất phát."
+  },
+  ja: {
+    title: "速さ比べとグラフ実験室",
+    viewA: "3つの物体がいっしょに走る3レーンのトラック",
+    graphA: "時間と移動距離のグラフ",
+    walk: "歩く人",
+    bike: "自転車",
+    car: "自動車",
+    cheetah: "チーター",
+    ktx: "KTX",
+    pick: "物体を3つ選ぶ",
+    go: "同時にスタート！",
+    run: "走行中…",
+    time: "時間（秒）",
+    dist: "移動距離（m）",
+    reset: "リセット",
+    first: "物体を3つ選んで[同時にスタート！]を押しましょう。走るのに合わせてグラフがかかれます！",
+    res: "線がいちばん急なのは{o}！同じ10秒間にいちばん遠くまで進むので、いちばん速いです。",
+    note: "一定の速さで動くと考えたモデルです。",
+    swap: "{a}のかわりに{b}！選べるのは3つまでなので、最初に選んだものと入れかえたよ。もう一度押すと外せるよ。",
+    more: "あと{n}つ選ぶと出発できるよ。"
+  },
+  ru: {
+    title: "Лаборатория скоростей и графиков",
+    viewA: "Трёхполосная дорожка, по которой вместе движутся три тела",
+    graphA: "График пути от времени",
+    walk: "Пешеход",
+    bike: "Велосипед",
+    car: "Автомобиль",
+    cheetah: "Гепард",
+    ktx: "Поезд KTX",
+    pick: "Выбери 3 тела",
+    go: "Общий старт!",
+    run: "Движутся…",
+    time: "Время (с)",
+    dist: "Путь (м)",
+    reset: "Сброс",
+    first: "Выбери 3 тела и нажми [Общий старт!]. График рисуется прямо во время движения!",
+    res: "Самая крутая линия: {o}! За те же 10 с пройден самый большой путь, значит, скорость наибольшая.",
+    note: "В этой модели скорость каждого тела постоянна.",
+    swap: "Замена: {a} → {b}. Можно выбрать только 3, поэтому заменён самый первый. Нажми на выбранный ещё раз, чтобы убрать.",
+    more: "Чтобы начать, выбери ещё: {n}."
+  },
+  th: {
+    title: "ทดลองเปรียบเทียบอัตราเร็วและกราฟ",
+    viewA: "ลู่วิ่งสามช่องที่วัตถุสามอย่างเคลื่อนที่พร้อมกัน",
+    graphA: "กราฟระยะทางกับเวลา",
+    walk: "คนเดิน",
+    bike: "จักรยาน",
+    car: "รถยนต์",
+    cheetah: "เสือชีตาห์",
+    ktx: "รถไฟ KTX",
+    pick: "เลือกวัตถุ 3 อย่าง",
+    go: "ออกตัวพร้อมกัน!",
+    run: "กำลังเคลื่อนที่…",
+    time: "เวลา (วินาที)",
+    dist: "ระยะทาง (m)",
+    reset: "เริ่มใหม่",
+    first: "เลือกวัตถุ 3 อย่างแล้วกด [ออกตัวพร้อมกัน!] กราฟจะวาดไปพร้อมกับการเคลื่อนที่!",
+    res: "เส้นที่ชันที่สุดคือ{o}! ในเวลา 10 วินาทีเท่ากันไปได้ไกลที่สุด จึงเร็วที่สุด",
+    note: "แบบจำลองนี้ให้วัตถุเคลื่อนที่ด้วยอัตราเร็วคงที่",
+    swap: "เปลี่ยน {a} เป็น {b}! เลือกได้สูงสุด 3 อย่าง จึงแทนอันที่เลือกแรกสุด แตะอันที่เลือกอีกครั้งเพื่อเอาออก",
+    more: "เลือกอีก {n} อย่างจึงจะออกตัวได้"
+  },
+  tl: {
+    title: "Laboratoryo ng Bilis at Grap",
+    viewA: "Track na may tatlong lane kung saan sabay gumagalaw ang tatlong bagay",
+    graphA: "Grap ng distansiya at oras",
+    walk: "Naglalakad",
+    bike: "Bisikleta",
+    car: "Kotse",
+    cheetah: "Cheetah",
+    ktx: "Tren na KTX",
+    pick: "Pumili ng 3 bagay",
+    go: "Sabay-sabay na simula!",
+    run: "Gumagalaw…",
+    time: "Oras (s)",
+    dist: "Distansiya (m)",
+    reset: "Ulitin",
+    first: "Pumili ng 3 bagay at pindutin ang [Sabay-sabay na simula!]. Iginuguhit ang grap habang gumagalaw sila!",
+    res: "Pinakamatarik na linya: {o}! Ito ang pinakamalayo sa parehong 10 s kaya ito ang pinakamabilis.",
+    note: "Sa modelong ito, hindi nagbabago ang bilis ng bawat bagay.",
+    swap: "{b} kapalit ng {a}! Hanggang 3 lang, kaya pinalitan ang unang pinili. Pindutin muli ang napili para alisin.",
+    more: "Pumili pa ng {n} para makapagsimula."
+  },
+  km: {
+    title: "ពិសោធន៍ប្រៀបធៀបល្បឿន និងក្រាប",
+    viewA: "ផ្លូវបីគន្លងដែលវត្ថុបីធ្វើចលនាព្រមគ្នា",
+    graphA: "ក្រាបចម្ងាយតាមពេលវេលា",
+    walk: "អ្នកដើរ",
+    bike: "កង់",
+    car: "រថយន្ត",
+    cheetah: "ខ្លារខិនឈីតា",
+    ktx: "រថភ្លើង KTX",
+    pick: "ជ្រើសវត្ថុ 3",
+    go: "ចេញព្រមគ្នា!",
+    run: "កំពុងធ្វើចលនា…",
+    time: "ពេល (វិនាទី)",
+    dist: "ចម្ងាយ (m)",
+    reset: "សាជាថ្មី",
+    first: "ជ្រើសវត្ថុ 3 រួចចុច [ចេញព្រមគ្នា!]។ ក្រាបនឹងគូសព្រមជាមួយចលនា!",
+    res: "បន្ទាត់ចោតជាងគេ៖ {o}! ក្នុង 10 វិនាទីដូចគ្នា ទៅបានឆ្ងាយជាងគេ ដូច្នេះលឿនជាងគេ។",
+    note: "គំរូនេះសន្មតថាវត្ថុធ្វើចលនាដោយល្បឿនថេរ។",
+    swap: "{b} ជំនួស {a}! ជ្រើសបានត្រឹម 3 ដូច្នេះប្តូរវត្ថុដែលជ្រើសមុនគេ។ ចុចវត្ថុដែលបានជ្រើសម្ដងទៀតដើម្បីដកចេញ។",
+    more: "ជ្រើស {n} ទៀត ទើបអាចចេញដំណើរបាន។"
+  },
+  mn: {
+    title: "Хурд ба графикийн лаборатори",
+    viewA: "Гурван биет зэрэг хөдлөх гурван эгнээт зам",
+    graphA: "Хугацаа ба туулсан замын график",
+    walk: "Явган хүн",
+    bike: "Дугуй",
+    car: "Машин",
+    cheetah: "Ирвэс (гепард)",
+    ktx: "KTX галт тэрэг",
+    pick: "3 биет сонгох",
+    go: "Зэрэг гарах!",
+    run: "Хөдөлж байна…",
+    time: "Хугацаа (сек)",
+    dist: "Туулсан зам (м)",
+    reset: "Дахин эхлэх",
+    first: "3 биет сонгоод [Зэрэг гарах!]-ыг дар. Хөдлөх зуур график хамт зурагдана!",
+    res: "Хамгийн эгц шугам: {o}! Ижил 10 секундэд хамгийн хол явсан тул хамгийн хурдан.",
+    note: "Энэ загварт биет бүр тогтмол хурдтай хөдөлнө.",
+    swap: "{a} → {b} болж солигдлоо! 3 хүртэл сонгоно, тиймээс хамгийн түрүүнд сонгосныг сольсон. Сонгосноо дахин дарвал хасагдана.",
+    more: "Эхлэхийн тулд дахиад {n}-г сонго."
+  },
+  uz: {
+    title: "Tezlik va grafiklar laboratoriyasi",
+    viewA: "Uch jism birga harakatlanadigan uch yo‘lakli trek",
+    graphA: "Masofaning vaqtga bog‘liqlik grafigi",
+    walk: "Piyoda",
+    bike: "Velosiped",
+    car: "Avtomobil",
+    cheetah: "Gepard",
+    ktx: "KTX poyezdi",
+    pick: "3 ta jismni tanlang",
+    go: "Birga start!",
+    run: "Harakatda…",
+    time: "Vaqt (s)",
+    dist: "Masofa (m)",
+    reset: "Qaytadan",
+    first: "3 ta jismni tanlab, [Birga start!] tugmasini bosing. Harakat davomida grafik chiziladi!",
+    res: "Eng tik chiziq: {o}! Bir xil 10 soniyada eng uzoqqa borgani uchun eng tezi.",
+    note: "Bu modelda har bir jism o‘zgarmas tezlikda harakatlanadi.",
+    swap: "{a} o‘rniga {b}! Ko‘pi bilan 3 ta tanlanadi, shuning uchun birinchi tanlangani almashdi. Olib tashlash uchun yana bosing.",
+    more: "Boshlash uchun yana {n} ta tanlang."
+  }
+};
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { a: '●', b: '▲', c: '◆' }, sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e); const r = range.getBoundingClientRect(), box = e.closest('[data-box]') || e;
+      return r.width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1 || r.height - parseFloat(c.fontSize) * .5 > e.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+/* 장면 틀: 최소 W×H가 늘 보이고, 남는 자리에는 하늘·바닥이 더 보인다. --u는 1rem의 장면 길이 */
+function frame(svg, W, H, cx, base) {
+  const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return null;
+  const s = Math.min(w / W, h / H), v = { s, x: cx - w / s / 2, y: base - h / s, w: w / s, h: h / s };
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  svg.style.setProperty('--u', parseFloat(getComputedStyle(document.documentElement).fontSize) / s); return v;
+}
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) { busy = b; $('lab').classList.toggle('busy', b); document.querySelectorAll('.main, .opt').forEach(e => e.setAttribute('aria-disabled', b)); }
+
+/* ---------- 움직임과 그림 부품 ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const f1 = v => +v.toFixed(1), put = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+/* 씨앗이 같은 난수: 다시 그려도 같은 무늬 */
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const specks = (x0, x1, y0, y1, n, seed, len = 1.6) => { const r = rnd(seed); return many(n, () => `M${f1(x0 + (x1 - x0) * r())} ${f1(y0 + (y1 - y0) * r())}h${len}`); };
+/* 멈춤 단추를 누르면 gen이 바뀌어 진행 중이던 움직임이 모두 끝난다 */
+let gen = 0;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const g = gen; let t = 0, was = performance.now();
+  (function step() { if (g !== gen) return; const n = performance.now(); t += Math.min(60, n - was); was = n; const p = Math.min(1, t / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+/* 물리 계산용: f(dt)가 참을 돌려줄 때까지 반복한다 */
+const loop = f => new Promise(done => {
+  if (calm) { while (!f(1 / 60)); return done(); }
+  const g = gen; let was = performance.now();
+  (function step() { if (g !== gen) return; const n = performance.now(), dt = Math.min(.06, (n - was) / 1000); was = n; f(dt) ? done() : requestAnimationFrame(step); })();
+});
+const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="url(#g-tire)"/><g class="wh" data-r="${r}"><circle r="${f1(r * .68)}" fill="url(#g-rim)"/><path d="${many(5, i => { const a = i * 1.2566; return `M0 0L${f1(Math.sin(a) * r * .6)} ${f1(-Math.cos(a) * r * .6)}`; })}" stroke="#53626e" stroke-width="${f1(r * .16)}"/><circle r="${f1(r * .17)}" fill="#e9eff3" stroke="#53626e" stroke-width=".6"/></g><path d="M${f1(-r * .75)} ${f1(-r * .42)}A${r * .86} ${r * .86} 0 0 1 ${f1(-r * .1)} ${f1(-r * .85)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="${f1(r * .1)}"/></g>`;
+const roll = (el, d) => el.querySelectorAll('.wh').forEach(w => w.setAttribute('transform', `rotate(${f1(d / w.dataset.r * 57.3 % 360)})`));
+const shadow = (rx, ry = 5) => `<ellipse class="sh" rx="${rx}" ry="${ry}" cy="1" fill="url(#g-sh)"/>`;
+/* 자동차 옆모습: 원점은 바퀴 닿는 곳 가운데, 오른쪽을 향한다 */
+const CAR = 'M-60 -14C-62 -25 -58 -31 -49 -33L-39 -35C-31 -47 -20 -53 -4 -53H8C21 -53 29 -45 38 -35C51 -33 60 -29 62 -20V-12C62 -9 60 -8 56 -8H-55C-59 -8 -60 -10 -60 -14Z';
+const car = (col, extra = '') => `${shadow(72, 7)}<path d="${CAR}" fill="${col}"/><path d="${CAR}" fill="url(#g-shade)"/><path d="M-57 -13H60V-10C60 -8 58 -7 55 -7H-54C-57 -7 -57 -9 -57 -13Z" fill="#202b34"/>
+<path d="M-31 -36C-26 -45 -18 -48.500 -6 -48.500H-3V-35H-31Z M2 -48.500H8C17 -48.500 23 -43 31 -35H2Z" fill="url(#g-win)" stroke="#1c2b37" stroke-width="1.200"/><path d="M-22 -36L-14 -47.500H-10L-18 -36Z M10 -35.500L6 -48H9L15 -35.500Z" fill="#fff" opacity=".45"/>
+<path d="M-52 -29C-20 -33 20 -33 56 -27" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.300"/><path d="M-.500 -34V-14M-32 -34C-34 -26 -33 -20 -30 -15" fill="none" stroke="#001a30" stroke-opacity=".4" stroke-width="1"/><path d="M-13 -28.500H-6M13 -28.500H20" stroke="#fff" stroke-opacity=".85" stroke-width="1.800" stroke-linecap="round"/>
+<path d="M30 -38L35 -41V-36Z" fill="${col}" stroke="#001a30" stroke-opacity=".35" stroke-width=".7"/><path d="M50 -29C56 -28 60 -25 61 -21L52 -23Z" fill="#fffbe0" stroke="#7d8b95" stroke-width=".6"/><path d="M-60 -24C-60 -28 -57 -30 -53 -31L-52 -25Z" fill="#c9281e"/><ellipse class="brk" cx="-60" cy="-27" rx="18" ry="11" fill="url(#g-red)" opacity="0"/>
+<path d="M-50 -8A15 15 0 0 1 -20 -8Z M21 -8A15 15 0 0 1 51 -8Z" fill="#131a20"/>${wheel(-35, -11, 11)}${wheel(36, -11, 11)}${extra}`;
+const limb = (x, y, a, l, b, m) => { const kx = x + Math.sin(a) * l, ky = y + Math.cos(a) * l; return [kx, ky, kx + Math.sin(b) * m, ky + Math.cos(b) * m]; };
+const seg = (x, y, X, Y, w, c) => `<path d="M${f1(x)} ${f1(y)}L${f1(X)} ${f1(Y)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const lit = (x, y, X, Y) => `<path d="M${f1(x - 1.6)} ${f1(y)}L${f1(X - 1.6)} ${f1(Y)}" stroke="#fff" stroke-opacity=".28" stroke-width="1.8" stroke-linecap="round"/>`;
+/* 사람: ph 걸음 위상. 디딘 발이 늘 바닥에 닿게 엉덩이 높이를 정한다 */
+function human(ph, run, col) {
+  const A = run ? .85 : .42, K = run ? 1.45 : .7, B = run ? .2 : .04, lean = run ? .2 : .04;
+  const leg = q => { const t = B + A * Math.sin(q); return [...limb(0, 0, t, 18, t - (run ? .22 : .06) - K * Math.max(0, Math.cos(q)), 19), t - K * Math.max(0, Math.cos(q)) * .9]; };
+  const L = leg(ph), R = leg(ph + Math.PI), h = -Math.max(L[3], R[3]) - 3 - (run ? 3 * Math.abs(Math.cos(ph)) : 0), nx = Math.sin(lean) * 28, ny = h - 28;
+  const drawLeg = ([kx, ky, fx, fy, s], far) => { const c = run ? (far ? '#b87a52' : '#dc9d70') : (far ? '#263a4d' : '#3b5672'); return seg(0, h, kx, h + ky, 8.5, run ? (far ? '#16293b' : '#22405c') : c) + seg(kx, h + ky, fx, h + fy, run ? 6 : 7, c) + (far ? '' : lit(kx, h + ky, fx, h + fy)) + seg(fx - 1, h + fy, fx + 6.5 * Math.cos(s * .6), h + fy + 1 - 6 * Math.sin(s * .6), 5, far ? '#8f9aa3' : '#fdfdfd'); };
+  const arm = (q, far) => { const a = -A * .8 * Math.sin(q), [ex, ey, x, y] = limb(nx, ny + 4, a, 12, a + (run ? 1.55 : .35), 12), c = far ? '#b87a52' : '#dc9d70'; return seg(nx, ny + 4, ex, ey, 6, run ? c : far ? '#9a4a28' : col) + seg(ex, ey, x, y, 5, c); };
+  return `${shadow(26, 4)}<g fill="none">${arm(ph + Math.PI, 1)}${drawLeg(R, 1)}${drawLeg(L)}<path d="M0 ${f1(h)}L${f1(nx)} ${f1(ny + 3)}" stroke="${col}" stroke-width="15" stroke-linecap="round"/><path d="M-4 ${f1(h - 2)}L${f1(nx - 4)} ${f1(ny + 4)}" stroke="#fff" stroke-opacity=".3" stroke-width="3.500" stroke-linecap="round"/>${arm(ph)}</g><path d="M${f1(nx)} ${f1(ny)}l3 -5" stroke="#c98a5f" stroke-width="6"/><circle cx="${f1(nx + 4)}" cy="${f1(ny - 11)}" r="8" fill="#e3a77c"/><path d="M${f1(nx - 4.5)} ${f1(ny - 9)}C${f1(nx - 7)} ${f1(ny - 21)} ${f1(nx + 8)} ${f1(ny - 24)} ${f1(nx + 12)} ${f1(ny - 14)}C${f1(nx + 6)} ${f1(ny - 16)} ${f1(nx + 1)} ${f1(ny - 15)} ${f1(nx - 4.5)} ${f1(ny - 9)}Z" fill="#33241c"/><circle cx="${f1(nx + 9)}" cy="${f1(ny - 11)}" r="1.100" fill="#2a1a12"/>`;
+}
+function knee(hx, hy, px, py, a, b) { const dx = px - hx, dy = py - hy, d = Math.min(a + b - .1, Math.hypot(dx, dy)), t = Math.atan2(dy, dx) - Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1)); return [hx + a * Math.cos(t), hy + a * Math.sin(t)]; }
+function bike(d, col) {
+  const w = d / 18, c = d / 34, W = x => `<g transform="translate(${x} -18)"><circle r="16.500" stroke="#1d262e" stroke-width="3"/><circle r="14.500" stroke="#c6d2da" stroke-width="1.200"/><path d="${many(8, i => { const a = w + i * .785; return `M0 0L${f1(14 * Math.cos(a))} ${f1(14 * Math.sin(a))}`; })}" stroke="#8b99a4" stroke-width=".7"/><circle r="2" fill="#6b7a85"/></g>`;
+  const leg = (q, far) => { const px = -1 + 8 * Math.cos(q), py = -19 + 8 * Math.sin(q), [kx, ky] = knee(-10, -53, px, py - 3, 22, 22); return seg(-1, -19, px, py, 2.4, '#5b6975') + seg(-10, -53, kx, ky, 8, far ? '#16293b' : '#22405c') + seg(kx, ky, px, py - 3, 6, far ? '#b87a52' : '#dc9d70') + seg(px - 2, py - 1.5, px + 5, py - 1.5, 4, far ? '#8f9aa3' : '#fff'); };
+  return `${shadow(48, 5)}<g fill="none">${W(-27)}${W(27)}${leg(c + Math.PI, 1)}<path d="M-27 -18L-9 -44L-1 -19H-27M-1 -19L19 -46L-8 -42M27 -18L18 -50" stroke="#12202b" stroke-width="4.200" stroke-linejoin="round"/><path d="M-27 -18L-9 -44L-1 -19H-27M-1 -19L19 -46L-8 -42M27 -18L18 -50" stroke="#f0b429" stroke-width="2.800" stroke-linejoin="round"/><path d="M-15 -47H-4" stroke="#1d262e" stroke-width="4" stroke-linecap="round"/><path d="M18 -50L24 -53" stroke="#1d262e" stroke-width="3" stroke-linecap="round"/><circle cx="-1" cy="-19" r="4" fill="#8b99a4"/>${leg(c)}<path d="M-9 -55L7 -77" stroke="${col}" stroke-width="14" stroke-linecap="round"/><path d="M-13 -57L3 -79" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/><path d="M7 -76L13 -62L24 -54" stroke="#dc9d70" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="15" cy="-88" r="7.500" fill="#e3a77c"/><path d="M5 -89C5 -101 23 -102 24 -90Z" fill="${col}"/><path d="M5 -89C5 -101 23 -102 24 -90Z" fill="url(#g-shade)"/><circle cx="20" cy="-87" r="1" fill="#2a1a12"/>`;
+}
+const SPOT = (() => { const r = rnd(77); return many(34, () => { const x = -30 + 60 * r(), y = -46 + 12 * r() + (Math.abs(x) < 14 ? -1 : 2); return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="1.500" ry="1.200"/>`; }); })();
+function cheetah(ph) {
+  const s = Math.sin(ph), leg = (x, y, q, far, hind) => { const t = (hind ? -.05 : .12) + .95 * Math.sin(q), k = 1.25 * Math.max(0, Math.cos(q)), [kx, ky, fx, fy] = limb(x, y, t, 16, t - .12 - k, 17), c = far ? '#a9702a' : '#d99a42'; return seg(x, y, kx, ky, hind ? 9 : 7, c) + seg(kx, ky, fx, Math.min(-2, fy), 4.6, c) + seg(fx, Math.min(-2, fy), fx + 4, Math.min(-1.8, fy + .6), 4, far ? '#8a5a20' : '#c98a36'); }, b = f1(3 * Math.cos(ph));
+  return `${shadow(48, 5)}<g transform="translate(0 ${f1(-2 - 2 * s)}) rotate(${f1(-3 * s)})"><g fill="none">${leg(22, -36, ph + .6, 1)}${leg(-23, -38, ph + 3.2, 1, 1)}<path d="M-30 -42C-42 -46 -50 ${f1(-40 + 8 * s)} -64 ${f1(-46 + 6 * s)}" stroke="#d08b32" stroke-width="5" stroke-linecap="round"/><path d="M-57 ${f1(-43.5 + 7 * s)}L-64 ${f1(-46 + 6 * s)}" stroke="#3b2a1a" stroke-width="5" stroke-linecap="round"/></g>
+<path d="M-34 -37C-35 -48 -22 -51 -10 ${-47 + +b}C2 ${-44 + +b} 13 -50 24 -50C34 -51 38 -43 35 -36C31 -26 21 -25 12 -28C2 -33 -7 -35 -14 -30C-22 -24 -33 -27 -34 -37Z" fill="url(#g-cat)"/><g fill="#3b2a1a" opacity=".8">${SPOT}</g><g fill="none"><path d="M29 -44L42 -52" stroke="#d99a42" stroke-width="12" stroke-linecap="round"/>${leg(24, -36, ph)}${leg(-25, -37, ph + 2.6, 0, 1)}</g><path d="M36 -60C38 -66 43 -65 43 -61Z" fill="#a9702a"/><ellipse cx="45" cy="-54" rx="9" ry="7.500" fill="#dfa14a"/><ellipse cx="52" cy="-51.500" rx="4.500" ry="3.600" fill="#f8ecd2"/><circle cx="55.500" cy="-52.500" r="1.500" fill="#2a1a12"/><circle cx="47.500" cy="-56" r="1.300" fill="#2a1a12"/><path d="M48 -55C49 -52 49 -51 50.500 -49" fill="none" stroke="#2a1a12" stroke-width="1"/></g>`;
+}
+const TRAIN = 'M-150 -5V-46C-150 -49 -148 -50 -145 -50H48C84 -50 112 -32 124 -13C127 -8 124 -5 118 -5Z';
+const train = col => `${shadow(158, 7)}<path d="${TRAIN}" fill="#f4f8fb"/><path d="M-150 -22H116L124 -13C127 -8 124 -5 118 -5H-150Z" fill="${col}"/><path d="${TRAIN}" fill="url(#g-shade)"/><path d="M-150 -42H46C62 -42 74 -37 82 -31H-150Z" fill="#1d2c39"/>${many(8, i => `<rect x="${-142 + i * 23}" y="-40.500" width="16" height="8" rx="2" fill="url(#g-win)"/>`)}<path d="M52 -42C66 -41 76 -37 84 -31H52Z" fill="url(#g-win)"/><path d="M-48 -49V-6M-46 -49V-6" stroke="#001a30" stroke-opacity=".3" stroke-width=".8"/><path d="M104 -19L116 -14L104 -14Z" fill="#fffbe0"/><path d="M-146 -47H50C76 -46 96 -36 108 -25" fill="none" stroke="#fff" stroke-width="1.500" opacity=".9"/><path d="M-140 -5H-100M-30 -5H10M60 -5H96" stroke="#18222b" stroke-width="5"/>`;
+const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="6" rx="26" ry="5" fill="url(#g-sh)"/><path d="M-3 0L-2 -30H3L4 0Z" fill="#7a5638"/><circle cx="-11" cy="-36" r="15" fill="url(#g-leaf)"/><circle cx="12" cy="-38" r="16" fill="url(#g-leaf)"/><circle cx="0" cy="-54" r="18" fill="url(#g-leaf)"/></g>`;
+const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".85"><ellipse rx="46" ry="13"/><circle cx="-16" cy="-9" r="15"/><circle cx="9" cy="-14" r="20"/></g>`;
+/* 관람석 한 칸(폭 720): 지붕, 기둥, 좌석 줄, 관중 */
+const stand = x => { const r = rnd(9), C = ['#d9705c', '#e9c46a', '#5b8fb0', '#f3f1ea', '#4f7a68', '#8c6fa8']; return `<g transform="translate(${x} 0)"><path d="M40 0L66 -70H654L680 0Z" fill="#a9b9c6"/>${many(6, i => `<path d="M${44 + i * 4.3} ${-10 - i * 11}H${676 - i * 4.3}" stroke="${i % 2 ? '#7d93a5' : '#8ea4b5'}" stroke-width="7"/>`)}${many(150, i => { const row = i % 6, X = 56 + row * 4 + r() * (608 - row * 8); return `<circle cx="${f1(X)}" cy="${-15 - row * 11}" r="3" fill="${C[Math.floor(r() * 6)]}" opacity=".8"/>`; })}<path d="M58 -84H662L684 -96H36Z" fill="#eef4f8"/><path d="M36 -96H684V-93H36Z" fill="#c5d3dd"/>${[90, 270, 450, 630].map(v => `<path d="M${v} 0V-84" stroke="#dfe8ee" stroke-width="4"/>`).join('')}<path d="M20 0H700V-9H20Z" fill="#f4f8fa"/><path d="M20 -9H700" stroke="#0a5f92" stroke-width="3"/>${tree(8, 2, .8)}${tree(712, 2, .8)}</g>`; };
+
+/* ---------- 실험 ---------- */
+const GROUPS = ['.side > small', '.pick b', '.main', '.sec', '.msg', '.note'];
+const V = { walk: 1.5, bike: 5, car: 15, cheetah: 30, ktx: 80 }, K3 = ['a', 'b', 'c'], TMAX = 10, RATE = 2;
+/* s: 크기, f: 앞 끝까지의 길이(출발선에 앞 끝을 맞춘다) */
+const ART = { walk: [.62, 9, (d, t, c) => human(t * 5, false, c)], bike: [.52, 44, (d, t, c) => bike(t * 90, c)], car: [.5, 62, (d, t, c) => car(c)], cheetah: [.6, 56, (d, t, c) => cheetah(t * 13)], ktx: [.36, 126, (d, t, c) => train(c)] };
+const X = p => 118 + 520 * p, LY = [-2, 36, 74];
+let picks = ['car', 'bike', 'cheetah'], order = [...picks], t = 0, fin = false;
+const chosen = () => picks.filter(Boolean), maxD = () => Math.max(5, ...chosen().map(k => V[k])) * TMAX;   // picks의 빈자리는 null: 남은 물체의 A·B·C가 바뀌지 않는다
+
+$('sc').innerHTML = `<defs><linearGradient id="tar" x2="0" y2="1"><stop offset="0" stop-color="#7b8a97"/><stop offset="1" stop-color="#4b5a67"/></linearGradient><linearGradient id="grass" x2="0" y2="1"><stop offset="0" stop-color="#94cd7f"/><stop offset="1" stop-color="#4f9550"/></linearGradient></defs>
+  <rect x="-900" y="-900" width="2600" height="900" fill="url(#g-sky)"/>${cloud(120, -92, .7)}${cloud(480, -104, .9)}${cloud(-200, -100, 1)}${cloud(860, -96, 1)}
+  <path d="M-900 -30C-700 -80 -500 -40 -300 -64S20 -84 180 -52S420 -90 560 -60S820 -84 960 -56S1400 -80 1700 -40V0H-900Z" fill="#9cc9a0"/><path d="M-900 -26C-600 -52 -300 -30 -60 -44S300 -30 460 -44S900 -34 1100 -46S1500 -30 1700 -36V0H-900Z" fill="#79b57d"/>
+  <rect x="-900" y="-30" width="2600" height="900" fill="url(#grass)"/>${many(12, i => tree(-520 + i * 148, -24, .42 + i % 3 * .08))}
+  <path d="M-900 -22H1700V92H-900Z" fill="url(#tar)"/><path d="${specks(-400, 1150, -20, 90, 700, 12)}" stroke="#2a3640" stroke-width="1.200" stroke-opacity=".6"/><path d="${specks(-400, 1150, -20, 90, 380, 31)}" stroke="#dfe8ee" stroke-width="1.100" stroke-opacity=".4"/>
+  <path d="M-900 -22H1700M-900 92H1700" stroke="#fff" stroke-width="3"/><path d="M-900 16H1700M-900 54H1700" stroke="#fff" stroke-width="2" stroke-dasharray="16 12" opacity=".85"/><path d="M118 -22V92" stroke="#fff" stroke-width="4"/>${many(38, i => `<rect x="${638 + i % 2 * 5}" y="${-22 + Math.floor(i / 2) * 6}" width="5" height="6" fill="#fff"/>`)}
+  <g id="ticks"></g>${K3.map((k, i) => `<g id="trail${i}"></g>`).join('')}${K3.map((k, i) => `<g id="o${i}"></g>`).join('')}`;
+
+let G, LX = 24;
+function layout() { const v = frame($('sc'), 700, 240, 340, 144); if (v) LX = Math.max(v.x + 20, -60); const s = $('gr'), r = parseFloat(getComputedStyle(document.documentElement).fontSize); G = { w: s.clientWidth, h: s.clientHeight, r }; s.setAttribute('viewBox', `0 0 ${G.w || 1} ${G.h || 1}`); }
+const nice = d => [5, 10, 20, 50, 100, 200].find(s => d / s <= 5);
+function draw() {
+  const D = maxD();
+  picks.forEach((k, i) => {
+    if (!k) { $('o' + i).innerHTML = $('trail' + i).innerHTML = ''; return; }
+    const [s, f, art] = ART[k], d = V[k] * t, g = $('o' + i), c = `var(--${K3[i]})`, x = X(d / D) - f * s;
+    if (g.dataset.k !== k + i || !['car', 'ktx'].includes(k)) { g.innerHTML = art(d, t, c); g.dataset.k = k + i; }
+    if (k === 'car') roll(g, d / D * 520 / s);
+    g.setAttribute('transform', `translate(${f1(x)} ${LY[i] + 8}) scale(${s})`);
+    $('trail' + i).innerHTML = t ? `<path d="M118 ${LY[i] + 12}H${f1(X(d / D))}" stroke="${c}" stroke-width="3" opacity=".9"/>` : '';
+  });
+  if (!G || !G.w) return;
+  /* 모눈종이 그래프: 달린 만큼 선이 이어진다 */
+  const { w, h, r } = G, L = 4.2 * r, R = w - 7.2 * r, U = 1.9 * r, B = h - 2.7 * r, gx = s => L + (R - L) * s / TMAX, gy = d => B - (B - U) * d / D, st = nice(D), fs = .92 * r;
+  let o = `<path d="${many(51, i => `M${f1(L + (R - L) * i / 50)} ${f1(U)}V${f1(B)}`)}${many(Math.round(D / st) * 5 + 1, i => `M${f1(L)} ${f1(gy(i * st / 5))}H${f1(R)}`)}" stroke="#cfe6f3" stroke-width=".7"/><path d="${many(6, i => `M${f1(gx(i * 2))} ${f1(U)}V${f1(B)}`)}${many(Math.round(D / st) + 1, i => `M${f1(L)} ${f1(gy(i * st))}H${f1(R)}`)}" stroke="#9cc7de" stroke-width="1.100"/><path d="M${f1(L)} ${f1(U - .4 * r)}V${f1(B)}H${f1(R + .5 * r)}" fill="none" stroke="#22384a" stroke-width="2"/>`;
+  o += many(6, i => `<text x="${f1(gx(i * 2))}" y="${f1(B + 1.1 * r)}" font-size="${fs}" text-anchor="middle" fill="#22384a">${i * 2}</text>`) + many(Math.round(D / st) + 1, i => `<text x="${f1(L - .4 * r)}" y="${f1(gy(i * st) + .3 * r)}" font-size="${fs}" text-anchor="end" fill="#22384a">${i * st}</text>`);
+  o += `<text x="${f1((L + R) / 2)}" y="${f1(h - .45 * r)}" font-size="${fs}" text-anchor="middle" fill="#44586b">${T.time}</text><text x="${f1(.5 * r)}" y="${f1(1.05 * r)}" font-size="${fs}" fill="#44586b">${T.dist}</text>`;
+  const ends = picks.map((k, i) => ({ k, i })).filter(e => e.k).map(e => ({ ...e, y: gy(V[e.k] * t) })).sort((a, b) => b.y - a.y); ends.forEach((e, n) => { e.ly = n ? Math.min(e.y, ends[n - 1].ly - 1.25 * r) : Math.min(e.y, B - .3 * r); });
+  const best = Math.max(...chosen().map(k => V[k]));
+  if (t) ends.forEach(({ k, i, y, ly }) => { const c = `var(--${K3[i]})`, x = gx(t); o += (fin && V[k] === best ? `<path d="M${f1(L)} ${f1(B)}L${f1(x)} ${f1(y)}" stroke="${c}" stroke-width="9" opacity=".2" stroke-linecap="round"/>` : '') + `<path d="M${f1(L)} ${f1(B)}L${f1(x)} ${f1(y)}" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${cvd ? ['none', '9 6', '2 6'][i] : 'none'}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="4.500" fill="${c}" stroke="#fff" stroke-width="1.500"/><text x="${f1(x + .7 * r)}" y="${f1(ly + .3 * r)}" font-size="${f1(1.02 * r)}" fill="${c}" style="font-weight:800" stroke="#fffef8" stroke-width="3" paint-order="stroke">${cvd ? SYM[K3[i]] : ''}${'ABC'[i]} ${Math.round(V[k] * t)} m</text>`; });
+  $('gr').innerHTML = o;
+}
+function render() {
+  const D = maxD(), st = nice(D);
+  document.querySelectorAll('.pick').forEach(b => { const k = b.dataset.o, i = picks.indexOf(k); b.setAttribute('aria-pressed', i >= 0); b.style.setProperty('--col', i >= 0 ? `var(--${K3[i]})` : '#a9c0cf'); b.innerHTML = `<i>${'ABC'[i] || '-'}</i><b>${i >= 0 ? sym(K3[i]) : ''}${T[k]}</b><em>${V[k]} m/s</em>`; });
+  $('ticks').innerHTML = many(Math.round(D / st) + 1, i => `<path d="M${f1(X(i * st / D))} 92v7" stroke="#fff" stroke-width="2"/><text class="t" x="${f1(X(i * st / D))}" y="113" text-anchor="middle" fill="#fff" stroke="#33424e" stroke-width="3" paint-order="stroke">${i * st}</text>`) + many(3, i => `<circle cx="${LX}" cy="${LY[i] - 4}" r="12" fill="var(--${K3[i]})" stroke="#fff" stroke-width="2"/><text class="t" x="${LX}" y="${LY[i]}" text-anchor="middle" fill="#fff">${'ABC'[i]}</text>`);
+  document.querySelectorAll('[id^=o]').forEach(g => { delete g.dataset.k; });
+  $('go').innerHTML = ico('motion') + `<span>${busy ? T.run : T.go}</span>`; $('go').setAttribute('aria-disabled', busy || chosen().length < 3); $('fast').hidden = !busy; draw();
+}
+const best = () => chosen().reduce((a, b) => V[b] > V[a] ? b : a);
+async function go() {
+  const g = gen; fin = false; t = 0; setBusy(true); render(); refit();
+  await tween(TMAX * 1000 / RATE, p => { t = p * TMAX; draw(); });
+  if (g !== gen) return;
+  fin = true; setBusy(false); render(); refit(); const o = best(); say(() => put(T.res, { o: T[o] }), 'good', 'sparkle');
+}
+const lack = () => put(T.more, { n: 3 - chosen().length });
+function ready(text = () => T.first, icon = 'bulb') { gen++; t = 0; fin = false; setBusy(false); render(); refit(); say(text, '', icon); }
+function choose(k) {   // 다시 누르면 빠지고, 빈자리가 없으면 가장 먼저 고른 물체와 바꾼다
+  const at = picks.indexOf(k);
+  if (at >= 0) { picks[at] = null; order = order.filter(o => o !== k); return ready(lack, 'question'); }
+  const free = picks.indexOf(null), old = free < 0 ? order.shift() : null;
+  picks[old ? picks.indexOf(old) : free] = k; order.push(k);
+  old ? ready(() => put(T.swap, { a: T[old], b: T[k] }), 'refresh') : chosen().length < 3 ? ready(lack, 'question') : ready();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'reset') { picks = ['car', 'bike', 'cheetah']; order = [...picks]; ready(); }
+  else if (busy) return;
+  else if (b.dataset.o) choose(b.dataset.o);
+  else if (b.id === 'go') chosen().length < 3 ? say(lack, '', 'question') : go();
+});
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { layout(); render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 장면과 글자 크기를 다시 맞춘다
+new ResizeObserver(() => { layout(); render(); refit(); }).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+last = [() => T.first, '', 'bulb']; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

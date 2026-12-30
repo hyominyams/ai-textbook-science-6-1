@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>줄기 속 물 이동 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    --p: #10B981; --p-deep: #047857; --p-soft: #D1FAE5; --paper: #F3FAF6; --ink: #17302a; --sub: #41594f; --line: #c6dfd3;
+    --a: #0E7FB8; --b: #D9541E; --c: #7B4FB3; --dye: #D61F3C; --good: #11623a; --bad: #B4322B; --ico-fill: #A7F3D0; --disp: var(--font); }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  /* 색약 모드: Okabe-Ito 고대비 + 기호 */
+  .cvd-mode { --a: #0072B2; --b: #D55E00; --c: #A84F86; --dye: #D55E00; --good: #005f46; --bad: #a84300; }
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  :is(:root[lang=zh], :root[lang=ja], html:lang(th), html:lang(km)) body { word-break: normal; } :root[lang=ja] body { word-break: auto-phrase; }
+  html:lang(th) :is(p, b, button, th, td, span, small, label) { line-height: 1.4; } html:lang(km) :is(p, b, button, th, td, span, small, label) { line-height: 1.55; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+  button:focus-visible, input:focus-visible { outline: .2rem solid #b45309; outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .lab > * > * { min-width: 0; min-height: 0; }
+  .view { grid-area: view; position: relative; border: .1rem solid #a5ccba; border-radius: .9rem; overflow: hidden; background: #e6efe4; box-shadow: inset 0 0 0 .1rem rgba(255,255,255,.5); }
+  .view > svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene text { font-family: Outfit, var(--font); font-weight: 700; } .scene .w { font-family: var(--font); }
+  .main { background: linear-gradient(#07865f, #04694c); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.2rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); box-shadow: 0 .15rem 0 #024131; }
+  .main:active { transform: translateY(.1rem); } .main .ico { width: 1.6rem; height: 1.6rem; }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .98rem; line-height: 1.15; font-weight: 700; padding: 0 .5rem; } .sec:hover { background: #b6f2d6; }
+  .opt { background: #fff; border: .1rem solid var(--line); border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.15; padding: .2rem .4rem; } .opt:hover { border-color: var(--p); }
+  .opt[aria-pressed=true] { background: var(--p-soft); border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); color: var(--p-deep); }
+  .busy :is(.main, .opt) { opacity: .55; cursor: default; } .busy .opt[aria-pressed=true] { opacity: 1; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: #065f46; font-size: 1.05rem; line-height: 1.22; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; } .msg.good { background: #DDF5E6; color: var(--good); --ico-fill: #b5e6c8; } .msg.bad { background: #FDEBDD; color: #8a3a10; --ico-fill: #ffd3b0; }
+  .cvd-mode .msg.good { background: #d9f0ea; } .card { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; }
+  .ml { font-size: calc(var(--u) * .82px); } .t { font-size: calc(var(--u) * 1px); }
+  .chip { position: absolute; background: rgba(12,44,34,.82); color: #fff; border-radius: 1.2rem; padding: .15rem .8rem; font: 700 1.1rem/1.5 Outfit, var(--font); --ico-fill: rgba(255,255,255,.25); white-space: nowrap; }
+  /* 배치: 장면 + 조작판 + 안내. 조작판은 12칸이고 --n1/--n2/--n3은 보통·책 속·세로 화면에서 차지하는 칸 수 */
+  html { font-size: min(calc(100vw / 52), calc(100vh / 39), 22px); }
+  .lab { grid-template: "view side" minmax(0, 1fr) "msg msg" 3.6rem / minmax(0, 1fr) 19.5rem; }
+  .side { grid-area: side; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: var(--ra); gap: .5rem; } .side > * { grid-column: span var(--n1, 12); min-width: 0; min-height: 0; }
+  .side .sec { font-size: 1rem; } .side h2 { font: 800 1.05rem/1.9rem var(--disp); text-align: center; background: var(--p-deep); color: #fff; }
+  .tab { border-radius: .7rem .7rem 0 0; border-bottom: .2rem solid var(--line); color: var(--sub); font-family: var(--disp); font-size: 1.05rem; line-height: 1.15; font-weight: 800; padding: .1rem .3rem; } .tab[aria-selected=true] { color: var(--p-deep); border-color: var(--p-deep); background: var(--p-soft); }
+  .side [hidden] { display: none; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; } td, th { font-size: .98rem; line-height: 1.15; text-align: center; border-bottom: .08rem solid #d9e9e0; padding: 0 .2rem; } th { background: #ecf7f1; color: var(--sub); font-weight: 700; } td { font-weight: 700; } .num { font-family: Outfit, var(--font); font-weight: 700; }
+  @media (min-aspect-ratio: 3/2) { html { font-size: min(calc(100vw / 66), calc(100vh / 36), 22px); } .lab { grid-template-columns: minmax(0, 1fr) 22rem; } }
+  @media (max-aspect-ratio: 6/5) { html { font-size: min(calc(100vw / 42), calc(100vh / 43), 22px); } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--sb) "msg" 3.8rem / minmax(0, 1fr); } .side { grid-template-rows: var(--rb); } .side > * { grid-column: span var(--n2, 12); } }   /* 책 속 크기: 글자를 키운다 */
+  @media (max-aspect-ratio: 4/5) { html { font-size: min(calc(100vw / 34), calc(100vh / 58), 22px); } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--sc) "msg" 5rem / minmax(0, 1fr); } .side { grid-template-rows: var(--rc); } .side > * { grid-column: span var(--n3, 12); } }
+  .lab { --ra: 3.2rem 3.6rem 3.4rem minmax(0, 17rem) minmax(0, 1fr) 2.6rem; --sb: 14rem; --rb: 3rem 3.3rem minmax(0, 1fr); --sc: 23rem; --rc: 3rem 3.3rem 3.2rem minmax(0, 1fr) 2.6rem; }
+  .opt { display: flex; align-items: center; justify-content: center; gap: .3rem; }
+  .rec { display: grid; grid-template-rows: 1.9rem minmax(0, 1fr); } .grid4 { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: .3rem; padding: .3rem; } .grid4 div { display: grid; grid-template-rows: minmax(0, 1fr) 1.3rem; border-radius: .5rem; background: #f0faf4; } .grid4 svg { width: 100%; height: 100%; min-height: 0; } .grid4 small { font-size: .85rem; line-height: 1.3rem; text-align: center; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  .gap { visibility: hidden; }
+  @media (max-aspect-ratio: 6/5) { .gap { display: none; } .grid4 { grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr)); } }
+  @media (max-aspect-ratio: 6/5) and (min-aspect-ratio: 4/5) { #soak, .cut { order: 2; } .rec { order: 3; } .rec { grid-template-rows: minmax(0, 1fr); } .rec h2 { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g-wall" x2="0" y2="1"><stop offset="0" stop-color="#dfe9dd"/><stop offset=".55" stop-color="#eef2e4"/><stop offset="1" stop-color="#d5ddc9"/></linearGradient>
+<linearGradient id="g-wood" x2="0" y2="1"><stop offset="0" stop-color="#e3bd8a"/><stop offset=".5" stop-color="#cf9f66"/><stop offset="1" stop-color="#b47f48"/></linearGradient>
+<linearGradient id="g-edge" x2="0" y2="1"><stop offset="0" stop-color="#9c6a38"/><stop offset="1" stop-color="#6e4722"/></linearGradient>
+<linearGradient id="g-pane" x2=".4" y2="1"><stop offset="0" stop-color="#a9dcf6"/><stop offset=".6" stop-color="#e4f6f4"/><stop offset="1" stop-color="#cfeac0"/></linearGradient>
+<linearGradient id="g-beam" x2=".6" y2="1"><stop offset="0" stop-color="#fff8d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></linearGradient>
+<radialGradient id="g-sh"><stop offset="0" stop-color="#2a1705" stop-opacity=".6"/><stop offset=".55" stop-color="#2a1705" stop-opacity=".3"/><stop offset="1" stop-color="#2a1705" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-glass"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".1" stop-color="#d9eef2" stop-opacity=".25"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/><stop offset=".75" stop-color="#9fc0c8" stop-opacity=".08"/><stop offset=".94" stop-color="#7fa3ad" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
+<linearGradient id="g-round"><stop offset="0" stop-color="#001a14" stop-opacity=".35"/><stop offset=".22" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#001a14" stop-opacity=".42"/></linearGradient>
+<linearGradient id="g-metal" x2="0" y2="1"><stop offset="0" stop-color="#f7fafc"/><stop offset=".3" stop-color="#c4d0d9"/><stop offset=".55" stop-color="#8d9ca8"/><stop offset="1" stop-color="#5f6e7a"/></linearGradient>
+<linearGradient id="g-metalx"><stop offset="0" stop-color="#76858f"/><stop offset=".25" stop-color="#f7fafc"/><stop offset=".5" stop-color="#c4d0d9"/><stop offset="1" stop-color="#5f6e7a"/></linearGradient>
+<linearGradient id="g-darkx"><stop offset="0" stop-color="#11191d"/><stop offset=".28" stop-color="#5c6b73"/><stop offset=".55" stop-color="#29343a"/><stop offset="1" stop-color="#0d1417"/></linearGradient>
+<linearGradient id="g-stem"><stop offset="0" stop-color="#3f7a35"/><stop offset=".35" stop-color="#a5cf78"/><stop offset="1" stop-color="#3d7334"/></linearGradient>
+<linearGradient id="g-pot"><stop offset="0" stop-color="#8e4526"/><stop offset=".3" stop-color="#dd8a5e"/><stop offset="1" stop-color="#8a4022"/></linearGradient>
+<linearGradient id="g-soil" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#3f2917"/></linearGradient>
+<linearGradient id="g-leafsh" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".48" stop-color="#fff" stop-opacity=".05"/><stop offset=".52" stop-color="#00200f" stop-opacity=".22"/><stop offset="1" stop-color="#00200f" stop-opacity=".05"/></linearGradient>
+<radialGradient id="g-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#fff3c4" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".4" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#00130c" stop-opacity=".4"/></radialGradient>
+<linearGradient id="g-sky" x2="0" y2="1"><stop offset="0" stop-color="#5fb4e6"/><stop offset=".6" stop-color="#b7e2f5"/><stop offset="1" stop-color="#eefaf6"/></linearGradient>
+<linearGradient id="g-grass" x2="0" y2="1"><stop offset="0" stop-color="#a5d67d"/><stop offset="1" stop-color="#4c9147"/></linearGradient>
+</defs></svg>
+<main class="lab" id="lab">
+<section class="view"><svg class="scene" id="sc" role="img" data-aria="viewA"></svg><div class="chip" id="hr" style="left:.7rem;top:.6rem"></div></section>
+  <section class="side">
+    <button type="button" class="opt pl" data-p="balsam" style="--n1:6;--n2:4;--n3:6"></button><button type="button" class="opt pl" data-p="lily" style="--n1:6;--n2:4;--n3:6"></button>
+    <button type="button" class="main" id="soak" style="--n2:6"></button>
+    <button type="button" class="opt cut" data-c="x" style="--n1:6;--n2:3;--n3:6"></button><button type="button" class="opt cut" data-c="y" style="--n1:6;--n2:3;--n3:6"></button>
+    <div class="rec card"><h2 data-i="rec"></h2><div class="grid4" id="rec"></div></div>
+    <span class="gap"></span>
+    <button type="button" class="sec" id="reset" style="--n2:4"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button>
+  </section>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+/* ---------- 11개 언어 ---------- */
+const I18N = {
+  ko: {
+    title: "줄기 속 물 이동 실험실",
+    viewA: "붉은 색소 물에 꽂은 식물 줄기와 자른 단면",
+    balsam: "봉선화",
+    lily: "백합",
+    soak: "색소 물에 담그기",
+    run: "올라가는 중…",
+    cutx: "가로로 자르기",
+    cuty: "세로로 자르기",
+    rec: "단면 관찰 기록",
+    reset: "초기화",
+    first: "식물을 고르고 [색소 물에 담그기]를 눌러 색소가 어디까지 가는지 봐요!",
+    why: "붉은 물이 줄기 속 통로를 타고 올라가고 있어요.",
+    done: "줄기를 지나 꽃잎까지 물들었어요! 이제 줄기를 잘라 통로를 찾아봐요.",
+    need: "먼저 [색소 물에 담그기]를 해야 물이 지나간 길이 보여요.",
+    xB: "봉선화 가로 단면: 붉은 점이 둥글게 줄지어 있어요. 물이 지나는 통로예요.",
+    xL: "백합 가로 단면: 붉은 점이 여기저기 흩어져 있어요. 식물마다 통로의 모양이 달라요!",
+    yB: "봉선화 세로 단면: 붉은 줄이 위아래로 길게 이어져 있어요.",
+    yL: "백합 세로 단면: 여러 개의 붉은 줄이 위아래로 이어져 있어요.",
+    hour: "{n}시간",
+    all: "네 단면을 모두 관찰했어요! 물은 줄기의 통로(물관)를 따라 뿌리에서 잎과 꽃까지 가요.",
+    vessel: "물관"
+  },
+  en: {
+    title: "Water Moving Through a Stem Lab",
+    viewA: "Plant stem in red dye water and its cut sections",
+    balsam: "Balsam",
+    lily: "Lily",
+    soak: "Place in dye water",
+    run: "Rising…",
+    cutx: "Cut across",
+    cuty: "Cut lengthwise",
+    rec: "Section records",
+    reset: "Reset",
+    first: "Choose a plant, press [Place in dye water] and watch how far the dye goes!",
+    why: "The red water is climbing through tubes inside the stem.",
+    done: "The dye went up the stem and tinted the petals! Now cut the stem to find the tubes.",
+    need: "Do [Place in dye water] first, so the path of the water shows up.",
+    xB: "Balsam, cut across: red dots form a ring. These are the tubes that carry water.",
+    xL: "Lily, cut across: red dots are scattered all over. The pattern differs from plant to plant!",
+    yB: "Balsam, cut lengthwise: long red lines run up and down the stem.",
+    yL: "Lily, cut lengthwise: many red lines run up and down the stem.",
+    hour: "{n} h",
+    all: "You observed all four sections! Water travels through tubes (xylem vessels) from the roots to leaves and flowers.",
+    vessel: "Xylem vessel"
+  },
+  zh: {
+    title: "茎里的水分运输实验室",
+    viewA: "插在红色素水中的植物茎和切开的断面",
+    balsam: "凤仙花",
+    lily: "百合",
+    soak: "放入色素水",
+    run: "上升中…",
+    cutx: "横着切开",
+    cuty: "竖着切开",
+    rec: "断面观察记录",
+    reset: "重置",
+    first: "选择植物，按[放入色素水]，看看色素能到哪里！",
+    why: "红色的水正沿着茎里的通道往上走。",
+    done: "色素经过茎，把花瓣也染红了！现在切开茎找一找通道。",
+    need: "先按[放入色素水]，才能看到水走过的路。",
+    xB: "凤仙花横切面：红点排成一圈。那是水通过的通道。",
+    xL: "百合横切面：红点分散在各处。不同植物的通道排列不一样！",
+    yB: "凤仙花纵切面：红色的线上下连成长条。",
+    yL: "百合纵切面：许多红线上下相连。",
+    hour: "{n}小时",
+    all: "四个断面都观察了！水沿着茎里的通道（导管）从根运到叶和花。",
+    vessel: "导管"
+  },
+  vi: {
+    title: "Phòng thí nghiệm nước đi trong thân cây",
+    viewA: "Thân cây cắm trong nước màu đỏ và các lát cắt",
+    balsam: "Bóng nước",
+    lily: "Hoa loa kèn",
+    soak: "Cắm vào nước màu",
+    run: "Đang dâng lên…",
+    cutx: "Cắt ngang",
+    cuty: "Cắt dọc",
+    rec: "Ghi chép lát cắt",
+    reset: "Làm lại",
+    first: "Chọn cây, bấm [Cắm vào nước màu] và xem màu đi tới đâu!",
+    why: "Nước đỏ đang dâng lên theo các ống bên trong thân cây.",
+    done: "Màu đã đi qua thân và nhuộm cả cánh hoa! Giờ hãy cắt thân để tìm các ống dẫn.",
+    need: "Hãy [Cắm vào nước màu] trước để thấy đường đi của nước.",
+    xB: "Bóng nước, cắt ngang: các chấm đỏ xếp thành vòng tròn. Đó là ống dẫn nước.",
+    xL: "Loa kèn, cắt ngang: các chấm đỏ nằm rải rác. Mỗi loài cây có cách sắp xếp khác nhau!",
+    yB: "Bóng nước, cắt dọc: các đường đỏ dài chạy dọc thân.",
+    yL: "Loa kèn, cắt dọc: nhiều đường đỏ chạy dọc thân.",
+    hour: "{n} giờ",
+    all: "Đã quan sát cả bốn lát cắt! Nước đi theo các ống (mạch gỗ) từ rễ lên lá và hoa.",
+    vessel: "Mạch gỗ"
+  },
+  ja: {
+    title: "茎の中の水の通り道実験室",
+    viewA: "赤い色水にさした植物の茎と切った断面",
+    balsam: "ホウセンカ",
+    lily: "ユリ",
+    soak: "色水にさす",
+    run: "上がっています…",
+    cutx: "横に切る",
+    cuty: "縦に切る",
+    rec: "断面の観察記録",
+    reset: "リセット",
+    first: "植物を選び、[色水にさす]を押して、色がどこまで行くか見ましょう！",
+    why: "赤い水が茎の中の通り道を上がっています。",
+    done: "茎を通って花びらまで染まりました！茎を切って通り道をさがしましょう。",
+    need: "先に[色水にさす]をすると、水の通り道が見えます。",
+    xB: "ホウセンカの横断面：赤い点が輪のように並んでいます。水の通り道です。",
+    xL: "ユリの横断面：赤い点があちこちに散らばっています。植物によって並び方がちがいます！",
+    yB: "ホウセンカの縦断面：赤い線が上下に長く続いています。",
+    yL: "ユリの縦断面：たくさんの赤い線が上下に続いています。",
+    hour: "{n}時間",
+    all: "4つの断面を観察しました！水は茎の通り道（道管）を通って、根から葉や花まで運ばれます。",
+    vessel: "道管"
+  },
+  ru: {
+    title: "Лаборатория: путь воды в стебле",
+    viewA: "Стебель в красной воде и его срезы",
+    balsam: "Бальзамин",
+    lily: "Лилия",
+    soak: "Поставить в краску",
+    run: "Поднимается…",
+    cutx: "Поперечный срез",
+    cuty: "Продольный срез",
+    rec: "Записи срезов",
+    reset: "Сброс",
+    first: "Выбери растение, нажми [Поставить в краску] и смотри, куда дойдёт цвет!",
+    why: "Красная вода поднимается по трубочкам внутри стебля.",
+    done: "Краска прошла стебель и окрасила лепестки! Теперь разрежь стебель и найди трубочки.",
+    need: "Сначала нажми [Поставить в краску], чтобы увидеть путь воды.",
+    xB: "Бальзамин, поперёк: красные точки стоят кольцом. По ним идёт вода.",
+    xL: "Лилия, поперёк: красные точки разбросаны. У разных растений рисунок разный!",
+    yB: "Бальзамин, вдоль: длинные красные линии идут снизу вверх.",
+    yL: "Лилия, вдоль: много красных линий идёт снизу вверх.",
+    hour: "{n} ч",
+    all: "Все четыре среза изучены! Вода идёт по трубочкам (сосудам) от корней к листьям и цветам.",
+    vessel: "Сосуд"
+  },
+  th: {
+    title: "ห้องทดลองการลำเลียงน้ำในลำต้น",
+    viewA: "ลำต้นพืชในน้ำสีแดงและรอยตัด",
+    balsam: "ต้นเทียน",
+    lily: "ลิลลี่",
+    soak: "แช่ในน้ำสี",
+    run: "กำลังขึ้นไป…",
+    cutx: "ตัดตามขวาง",
+    cuty: "ตัดตามยาว",
+    rec: "บันทึกรอยตัด",
+    reset: "เริ่มใหม่",
+    first: "เลือกพืช แล้วกด [แช่ในน้ำสี] ดูว่าสีไปถึงไหน!",
+    why: "น้ำสีแดงกำลังขึ้นไปตามท่อภายในลำต้น",
+    done: "สีผ่านลำต้นไปถึงกลีบดอกแล้ว! ลองตัดลำต้นเพื่อหาท่อลำเลียง",
+    need: "กด [แช่ในน้ำสี] ก่อน จึงจะเห็นทางเดินของน้ำ",
+    xB: "ต้นเทียนตัดตามขวาง: จุดแดงเรียงเป็นวง คือท่อที่น้ำผ่าน",
+    xL: "ลิลลี่ตัดตามขวาง: จุดแดงกระจายทั่ว พืชแต่ละชนิดเรียงไม่เหมือนกัน!",
+    yB: "ต้นเทียนตัดตามยาว: เส้นแดงยาวต่อกันจากล่างขึ้นบน",
+    yL: "ลิลลี่ตัดตามยาว: เส้นแดงหลายเส้นยาวจากล่างขึ้นบน",
+    hour: "{n} ชั่วโมง",
+    all: "ดูครบทั้งสี่รอยตัดแล้ว! น้ำเดินทางผ่านท่อ (ไซเลม) จากรากไปยังใบและดอก",
+    vessel: "ท่อลำเลียงน้ำ"
+  },
+  tl: {
+    title: "Laboratoryo: Daloy ng Tubig sa Tangkay",
+    viewA: "Tangkay sa pulang tubig at mga hiwa nito",
+    balsam: "Kamantigue",
+    lily: "Liryo",
+    soak: "Ilagay sa tubig na may kulay",
+    run: "Umaakyat…",
+    cutx: "Hiwain nang pahalang",
+    cuty: "Hiwain nang pahaba",
+    rec: "Talaan ng mga hiwa",
+    reset: "Ulitin",
+    first: "Pumili ng halaman, pindutin ang [Ilagay sa tubig na may kulay] at tingnan kung saan aabot ang kulay!",
+    why: "Umaakyat ang pulang tubig sa mga tubo sa loob ng tangkay.",
+    done: "Umabot ang kulay hanggang talulot! Hiwain ang tangkay para makita ang mga tubo.",
+    need: "Gawin muna ang [Ilagay sa tubig na may kulay] para makita ang daan ng tubig.",
+    xB: "Kamantigue, pahalang: nakabilog ang mga pulang tuldok. Ito ang daanan ng tubig.",
+    xL: "Liryo, pahalang: kalat-kalat ang pulang tuldok. Iba-iba ang ayos sa bawat halaman!",
+    yB: "Kamantigue, pahaba: mahahabang pulang linya mula baba hanggang taas.",
+    yL: "Liryo, pahaba: maraming pulang linya mula baba hanggang taas.",
+    hour: "{n} oras",
+    all: "Nakita mo ang apat na hiwa! Dumadaan ang tubig sa mga tubo (xylem) mula ugat hanggang dahon at bulaklak.",
+    vessel: "Xylem"
+  },
+  km: {
+    title: "មន្ទីរពិសោធន៍ចរន្តទឹកក្នុងដើម",
+    viewA: "ដើមរុក្ខជាតិក្នុងទឹកពណ៌ក្រហម និងមុខកាត់",
+    balsam: "ផ្កាទៀន",
+    lily: "លីលី",
+    soak: "ដាក់ក្នុងទឹកពណ៌",
+    run: "កំពុងឡើង…",
+    cutx: "កាត់ទទឹង",
+    cuty: "កាត់បណ្ដោយ",
+    rec: "កំណត់ត្រាមុខកាត់",
+    reset: "សាជាថ្មី",
+    first: "ជ្រើសរុក្ខជាតិ ចុច [ដាក់ក្នុងទឹកពណ៌] មើលថាពណ៌ទៅដល់ណា!",
+    why: "ទឹកក្រហមកំពុងឡើងតាមបំពង់ក្នុងដើម។",
+    done: "ពណ៌ឡើងតាមដើមដល់ត្របកផ្កា! ឥឡូវកាត់ដើមរកបំពង់។",
+    need: "ចុច [ដាក់ក្នុងទឹកពណ៌] សិន ទើបឃើញផ្លូវទឹក។",
+    xB: "ផ្កាទៀនកាត់ទទឹង៖ ចំណុចក្រហមរៀបជារង្វង់ ជាបំពង់ដឹកទឹក។",
+    xL: "លីលីកាត់ទទឹង៖ ចំណុចក្រហមរាយប៉ាយ។ រុក្ខជាតិនីមួយៗរៀបខុសគ្នា!",
+    yB: "ផ្កាទៀនកាត់បណ្ដោយ៖ បន្ទាត់ក្រហមវែងពីក្រោមទៅលើ។",
+    yL: "លីលីកាត់បណ្ដោយ៖ បន្ទាត់ក្រហមច្រើនពីក្រោមទៅលើ។",
+    hour: "{n} ម៉ោង",
+    all: "បានមើលមុខកាត់ទាំងបួន! ទឹកធ្វើដំណើរតាមបំពង់ (សរសៃឈើ) ពីឫសទៅស្លឹក និងផ្កា។",
+    vessel: "បំពង់ដឹកទឹក"
+  },
+  mn: {
+    title: "Ишин доторх усны хөдөлгөөний лаборатори",
+    viewA: "Улаан будагтай усанд хийсэн иш ба зүсэлт",
+    balsam: "Хумсан цэцэг",
+    lily: "Сараана",
+    soak: "Будагтай усанд хийх",
+    run: "Өгсөж байна…",
+    cutx: "Хөндлөн зүсэх",
+    cuty: "Дагуу зүсэх",
+    rec: "Зүсэлтийн тэмдэглэл",
+    reset: "Дахин эхлэх",
+    first: "Ургамлаа сонгоод [Будагтай усанд хийх]-ийг дарж, өнгө хаана хүрэхийг хар!",
+    why: "Улаан ус ишин доторх гуурсаар өгсөж байна.",
+    done: "Өнгө ишээр дамжин дэлбээнд хүрлээ! Одоо ишийг зүсэж гуурсыг ол.",
+    need: "Эхлээд [Будагтай усанд хийх]-ийг дарвал усны зам харагдана.",
+    xB: "Хумсан цэцгийн хөндлөн зүсэлт: улаан цэгүүд цагираг үүсгэнэ. Ус дамжих гуурс юм.",
+    xL: "Сараанын хөндлөн зүсэлт: улаан цэгүүд тархсан байна. Ургамал бүрд өөр байдаг!",
+    yB: "Хумсан цэцгийн дагуу зүсэлт: урт улаан зураас доороос дээш үргэлжилнэ.",
+    yL: "Сараанын дагуу зүсэлт: олон улаан зураас доороос дээш үргэлжилнэ.",
+    hour: "{n} цаг",
+    all: "Дөрвөн зүсэлтийг ажиглалаа! Ус гуурсаар (модлог) үндэснээс навч, цэцэгт хүрдэг.",
+    vessel: "Ус дамжих гуурс"
+  },
+  uz: {
+    title: "Poyada suv harakati laboratoriyasi",
+    viewA: "Qizil bo‘yoqli suvdagi poya va uning kesimlari",
+    balsam: "Xina guli",
+    lily: "Liliya",
+    soak: "Bo‘yoqli suvga solish",
+    run: "Ko‘tarilmoqda…",
+    cutx: "Ko‘ndalang kesish",
+    cuty: "Bo‘ylama kesish",
+    rec: "Kesim yozuvlari",
+    reset: "Qaytadan",
+    first: "O‘simlikni tanlab, [Bo‘yoqli suvga solish]ni bosing va rang qayergacha borishini ko‘ring!",
+    why: "Qizil suv poya ichidagi naychalar bo‘ylab ko‘tarilmoqda.",
+    done: "Rang poyadan o‘tib gulbarglarni ham bo‘yadi! Endi poyani kesib naychalarni toping.",
+    need: "Avval [Bo‘yoqli suvga solish]ni bosing, shunda suv yo‘li ko‘rinadi.",
+    xB: "Xina guli, ko‘ndalang: qizil nuqtalar halqa bo‘lib turadi. Ulardan suv o‘tadi.",
+    xL: "Liliya, ko‘ndalang: qizil nuqtalar sochilgan. Har o‘simlikda joylashuv boshqacha!",
+    yB: "Xina guli, bo‘ylama: uzun qizil chiziqlar pastdan yuqoriga boradi.",
+    yL: "Liliya, bo‘ylama: ko‘p qizil chiziqlar pastdan yuqoriga boradi.",
+    hour: "{n} soat",
+    all: "To‘rtala kesim ko‘rildi! Suv naychalar (ksilema) orqali ildizdan barg va gulga boradi.",
+    vessel: "Suv naychasi"
+  }
+};
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { a: '●', b: '▲', c: '◆' }, sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e); const r = range.getBoundingClientRect(), box = e.closest('[data-box]') || e;
+      return r.width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1 || r.height - parseFloat(c.fontSize) * .5 > e.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+/* 장면 틀: 최소 W×H가 늘 보이고, 남는 자리에는 하늘·바닥이 더 보인다. --u는 1rem의 장면 길이 */
+function frame(svg, W, H, cx, base) {
+  const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return null;
+  const s = Math.min(w / W, h / H), v = { s, x: cx - w / s / 2, y: base - h / s, w: w / s, h: h / s };
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  svg.style.setProperty('--u', parseFloat(getComputedStyle(document.documentElement).fontSize) / s); return v;
+}
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) { busy = b; $('lab').classList.toggle('busy', b); document.querySelectorAll('.main, .opt').forEach(e => e.setAttribute('aria-disabled', b)); }
+
+/* ---------- 움직임과 그림 부품 ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const seg01 = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+const f1 = v => +v.toFixed(1), put = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+/* 씨앗이 같은 난수: 다시 그려도 같은 무늬 */
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const mix = (a, b, p) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+/* 초기화를 누르면 gen이 바뀌어 진행 중이던 움직임이 모두 끝난다 */
+let gen = 0;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const g = gen; let t = 0, was = performance.now();
+  (function step() { if (g !== gen) return; const n = performance.now(); t += Math.min(60, n - was); was = n; const p = Math.min(1, t / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+/* 늘 도는 작은 움직임(잎 흔들림, 김): 화면에 보일 때만 돈다 */
+const idle = f => { if (calm) return f(0); let seen = true; new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe($('sc')); (function step(n) { if (seen) f(n / 1000); requestAnimationFrame(step); })(performance.now()); };
+const shadow = (x, y, rx, ry = 6) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#g-sh)"/>`;
+const at = (x, y, s, r, g) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r)}) scale(${s})">${g}</g>`;
+const tag = (x, y, text, col = 'var(--ink)', anchor = 'middle') => `<text class="t w" x="${x}" y="${y}" text-anchor="${anchor}" fill="${col}" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${text}</text>`;
+/* 창가 과학실: 실험대 뒤 모서리가 y=0, 기구는 y=40~70에 선다 */
+const bottle = (x, col, h = 34) => `<g transform="translate(${x} 0)"><path d="M-9 0V-${h - 10}Q-9 -${h - 5} -4 -${h - 4}V-${h}H4V-${h - 4}Q9 -${h - 5} 9 -${h - 10}V0Z" fill="${col}"/><path d="M-9 0V-${h - 10}Q-9 -${h - 5} -4 -${h - 4}V-${h}H4V-${h - 4}Q9 -${h - 5} 9 -${h - 10}V0Z" fill="url(#g-round)"/><rect x="-5" y="-${h + 5}" width="10" height="6" rx="1.500" fill="#3c4a44"/><rect x="-7" y="-${h - 14}" width="14" height="10" fill="#fff" opacity=".8"/></g>`;
+const sprig = (x, s = 1) => `<g transform="translate(${x} 0) scale(${s})"><path d="M-11 0L-14 -20H14L11 0Z" fill="url(#g-pot)"/><rect x="-16" y="-24" width="32" height="6" rx="2" fill="url(#g-pot)"/>${[-62, -34, -8, 20, 48, 70].map((r, i) => `<g transform="translate(0 -23) rotate(${r - 90})"><path d="M0 0C10 -9 24 -8 ${34 - i % 2 * 6} 0C24 8 10 9 0 0Z" fill="${i % 2 ? '#5f9f54' : '#7fb867'}"/></g>`).join('')}</g>`;
+function room(win = 60) {
+  const r = rnd(11), grain = (n, y0, y1) => many(n, () => { const x = -900 + r() * 2300, y = y0 + (y1 - y0) * r() ** 1.3, l = 60 + r() * 220; return `M${f1(x)} ${f1(y)}q${f1(l / 2)} ${f1(r() * 5 - 2.5)} ${f1(l)} 0`; });
+  return `<rect x="-900" y="-1100" width="2300" height="1101" fill="url(#g-wall)"/>
+  <g transform="translate(${win} 0)"><rect x="-8" y="-262" width="176" height="204" rx="4" fill="#fff"/><rect x="0" y="-254" width="160" height="188" fill="url(#g-pane)"/><g opacity=".75"><circle cx="22" cy="-78" r="26" fill="#8fc98a"/><circle cx="62" cy="-70" r="20" fill="#a9d88f"/><circle cx="118" cy="-84" r="34" fill="#83bd84"/><circle cx="150" cy="-66" r="22" fill="#9ed08c"/></g><rect x="0" y="-66" width="160" height="12" fill="#cfe5bd"/><path d="M80 -254V-60M0 -160H160" stroke="#fff" stroke-width="7"/><path d="M80 -254V-60M0 -160H160" stroke="#b8c8ba" stroke-width="1.200" transform="translate(4 3)"/><path d="M12 -160L58 -254H82L32 -160Z" fill="#fff" opacity=".35"/><rect x="-16" y="-62" width="192" height="11" rx="3" fill="#f7f7ee"/><rect x="-16" y="-52" width="192" height="4" fill="#94a48f" opacity=".4"/></g>
+  ${[-1, 1].map(k => `<g transform="translate(${win + 80 + k * 210} -100)" opacity=".72"><rect x="-92" y="0" width="184" height="8" rx="2" fill="#b98a56"/><rect x="-92" y="8" width="184" height="6" fill="#4d3a22" opacity=".18"/>${bottle(-70, '#b0743a')}${bottle(-44, '#6fa7a0', 28)}${sprig(-8, .8)}${bottle(30, '#8a5a2c', 40)}<rect x="48" y="-36" width="9" height="36" fill="#4f8f79"/><rect x="58" y="-32" width="8" height="32" fill="#d9b25a"/><rect x="67" y="-38" width="10" height="38" fill="#7c93b5"/></g>`).join('')}
+  <path d="M${win} -254H${win + 160}L${win + 330} 150H${win + 70}Z" fill="url(#g-beam)" opacity=".55" id="beam"/>
+  <rect x="-900" y="0" width="2300" height="150" fill="url(#g-wood)"/><path d="${grain(150, 3, 148)}" fill="none" stroke="#8a5a2a" stroke-opacity=".28" stroke-width="1.100"/><path d="${grain(60, 3, 148)}" fill="none" stroke="#fff0d0" stroke-opacity=".35" stroke-width="1"/>
+  <path d="M${win + 95} 0H${win + 262}L${win + 330} 150H${win + 70}Z" fill="#fff3cf" opacity=".28"/><rect x="-900" y="-3" width="2300" height="7" fill="#5b3a17" opacity=".16"/>
+  <rect x="-900" y="150" width="2300" height="14" fill="url(#g-edge)"/><rect x="-900" y="164" width="2300" height="900" fill="#dfe5da"/><path d="${many(12, i => `M${-880 + i * 190} 176h176v150h-176z`)}" fill="#eef2ea" stroke="#b9c4b6" stroke-width="2"/>`;
+}
+/* 유리 기구: 원점은 바닥 가운데. 뒤(glassB) → 액체·내용물 → 앞(glassF) 순서로 겹친다 */
+const E = .16;   // 입구 타원의 납작한 정도
+const tube = (w, h, y = 0) => `M${-w} ${-h}V${-y}A${w} ${f1(w * E)} 0 0 0 ${w} ${-y}V${-h}`;
+const glassB = (w, h) => `<path d="${tube(w, h)}A${w} ${f1(w * E)} 0 0 0 ${-w} ${-h}Z" fill="#eaf6f5" opacity=".38"/><path d="M${-w} ${-h}A${w} ${f1(w * E)} 0 0 1 ${w} ${-h}" fill="none" stroke="#86a5a8" stroke-width="1.400"/>`;
+const liquid = (w, lv, col, op = .8, bottom = 3) => { const a = w - 2, e = f1(a * E); return lv <= bottom ? '' : `<path d="M${-a} ${-lv}V${-bottom}A${a} ${e} 0 0 0 ${a} ${-bottom}V${-lv}Z" fill="${col}" opacity="${op}"/><path d="M${-a} ${-lv}V${-bottom}A${a} ${e} 0 0 0 ${a} ${-bottom}V${-lv}Z" fill="url(#g-round)" opacity=".4"/><ellipse cy="${-lv}" rx="${a}" ry="${e}" fill="${col}"/><ellipse cy="${-lv}" rx="${a}" ry="${e}" fill="#fff" opacity=".38"/><path d="M${-a} ${-lv}A${a} ${e} 0 0 0 ${a} ${-lv}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.100"/>`; };
+const glassF = (w, h, lip = 1) => `<path d="${tube(w, h)}A${w} ${f1(w * E)} 0 0 1 ${-w} ${-h}Z" fill="url(#g-glass)"/><path d="${tube(w, h)}" fill="none" stroke="#7c9ca0" stroke-width="1.500"/><path d="M${-w} -1A${w} ${f1(w * E)} 0 0 0 ${w} -1" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" transform="translate(0 -2)"/>
+  <path d="M${-w} ${-h}A${w} ${f1(w * E)} 0 0 0 ${w} ${-h}${lip ? `L${w + 7} ${-h - 3}L${w} ${f1(-h - w * .06)}` : ''}" fill="none" stroke="#a9c5c8" stroke-width="2.600" stroke-linejoin="round"/><path d="M${-w} ${-h}A${w} ${f1(w * E)} 0 0 0 ${w} ${-h}" fill="none" stroke="#fff" stroke-width="1"/><path d="M${f1(-w * .72)} ${f1(-h + w * .3)}V${f1(-w * .3)}" stroke="#fff" stroke-opacity=".75" stroke-width="${f1(w * .1)}" stroke-linecap="round"/><path d="M${f1(w * .8)} ${f1(-h * .8)}V${f1(-h * .35)}" stroke="#fff" stroke-opacity=".5" stroke-width="${f1(w * .06)}" stroke-linecap="round"/>`;
+/* 눈금실린더: 100 mL. mlY(v)는 눈금의 높이 */
+const CW = 25, CH = 152, mlY = v => 8 + v * 1.18;
+const cylB = () => `${shadow(6, 4, 54, 11)}<path d="M-40 0L-36 -7H36L40 0Q0 13 -40 0Z" fill="#bcd6d8" opacity=".9"/><path d="M-40 0Q0 13 40 0" fill="none" stroke="#6f9094" stroke-width="1.300"/><path d="M-34 -5Q0 4 34 -5" fill="none" stroke="#fff" stroke-width="1.500"/>${glassB(CW, CH)}`;
+const cylF = () => `${glassF(CW, CH)}${many(11, i => `<path d="M${CW - (i % 2 ? 9 : 15)} ${f1(-mlY(i * 10))}H${CW - 1}" stroke="#24453d" stroke-width="1.200"/>`)}${many(5, i => `<text class="ml" x="${CW + 4}" y="${f1(-mlY(i * 20 + 20) + 4)}" fill="#17302a" stroke="#fff" stroke-width="3" paint-order="stroke">${i * 20 + 20}</text>`)}`;
+/* 물 위에 식용유 막을 띄운다: 물이 저절로 날아가지 않게 한다 */
+const cylWater = v => liquid(CW, mlY(v) + 6, '#e9b93a', .85, mlY(v)) + liquid(CW, mlY(v), '#7cc7e6', .42);
+const steam = (id, w) => many(5, i => `<path class="steam" d="M${f1(-w + i * w / 2)} 0q7 -10 0 -20t0 -20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0"/>`);
+const steamUp = (el, t, on) => el.querySelectorAll('.steam').forEach((s, i) => { const p = (t * .45 + i * .23) % 1; s.setAttribute('transform', `translate(${f1(Math.sin(t + i) * 4)} ${f1(-p * 34)})`); s.setAttribute('opacity', f1(on * Math.sin(p * Math.PI) * .55 * 10) / 10); });
+/* 스포이트: 원점은 끝. sq 0~1은 고무 꼭지를 누른 정도, fill은 남은 액체 */
+const dropper = (col, sq = 0, fill = 1) => `<path d="M-1.500 0L-4 -18V-62H4V-18L1.500 0Z" fill="#eef8f8" opacity=".75"/><path d="M-1.200 -1L-3 -18V${f1(-18 - 34 * fill)}H3V-18L1.200 -1Z" fill="${col}"/><path d="M-1.500 0L-4 -18V-62H4V-18L1.500 0Z" fill="none" stroke="#7c9ca0" stroke-width="1"/><path d="M-2 -20V-58" stroke="#fff" stroke-width="1.300"/><rect x="-6" y="-66" width="12" height="6" rx="2" fill="#26352f"/><path d="M-6 -66C${f1(-9 + sq * 5)} -78 ${f1(-7 + sq * 4)} -88 0 -90C${f1(7 - sq * 4)} -88 ${f1(9 - sq * 5)} -78 6 -66Z" fill="#c8443a"/><path d="M-3 -70C-5 -78 -3 -85 0 -86" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.600"/>`;
+const DROP = 'M0 -6C3 -1 4 1 4 3.500A4 4 0 0 1 -4 3.500C-4 1 -3 -1 0 -6Z';
+/* 잎: 원점은 잎자루 끝, +x로 뻗는다 */
+const LEAF = { oval: 'M0 0C12 -20 44 -24 72 0C44 24 12 20 0 0Z', long: 'M0 0C16 -11 52 -13 84 0C52 13 16 11 0 0Z' };
+const veins = (L, W, n) => `M0 0H${L * .96}${many(n, i => { const x = L * (.1 + .72 * i / n), h = W * Math.sin(Math.PI * (x / L * .8 + .16)); return `M${f1(x)} 0q${f1(L * .06)} ${f1(-h * .7)} ${f1(L * .13)} ${f1(-h)}M${f1(x)} 0q${f1(L * .06)} ${f1(h * .7)} ${f1(L * .13)} ${f1(h)}`; })}`;
+const leaf = (kind = 'oval', col = '#5da04a', vein = '#d6ebaf') => { const [L, W] = kind === 'oval' ? [72, 14] : [84, 8]; return `<path d="${LEAF[kind]}" fill="${col}"/><path d="${LEAF[kind]}" fill="url(#g-leafsh)"/><path d="${veins(L, W, 7)}" fill="none" stroke="${vein}" stroke-width="1" stroke-opacity=".75"/><path d="${LEAF[kind]}" fill="none" stroke="#173f1c" stroke-opacity=".35" stroke-width="1"/>`; };
+/* 뿌리: 가운데에서 점점 가늘어지며 가지를 친다 */
+function rootPath(seed, n, len, wide, hairs) {
+  const r = rnd(seed); let thin = '', hair = '';
+  for (let i = 0; i < n; i++) {
+    const a = (n === 1 ? 0 : (i / (n - 1) - .5) * 2) * wide + (r() - .5) * .15; let x = 0, y = 0; const L = len * (.75 + r() * .25), k = 14; thin += `M0 0`;
+    for (let j = 1; j <= k; j++) { const b = a * (1 - j / k * .75) + Math.sin(j * 1.3 + i * 2) * .22, nx = x + Math.sin(b) * L / k, ny = y + Math.cos(b) * L / k; thin += `L${f1(nx)} ${f1(ny)}`;
+      if (hairs && j > 2) for (let h = 0; h < 5; h++) { const t = h / 5, px = x + (nx - x) * t, py = y + (ny - y) * t, s = h % 2 ? 1 : -1, l = 3 + r() * 3.5; hair += `M${f1(px)} ${f1(py)}l${f1(s * l)} ${f1(l * .45 - 1)}`; }
+      x = nx; y = ny; }
+  }
+  return [thin, hair];
+}
+
+/* ---------- 실험 ---------- */
+const GROUPS = ['.pl', '.main', '.cut span', '.rec h2', '.grid4 small', '.sec', '.chip', '.msg'];
+const X0 = 108, Y0 = 60, HOURS = 6, DYE = 'var(--dye)';
+let plant = 'balsam', rise = 0, wet = 0, seen = {}, view = null, tilt = 0;
+
+/* ---------- 꽃: tint 무리는 색소가 닿으면 물든다 ---------- */
+const PET = 'M0 0C-9 -6 -17 -18 -12 -27C-8 -32 -3 -30 0 -26C3 -30 8 -32 12 -27C17 -18 9 -6 0 0Z', LPET = 'M0 0C-12 -12 -15 -34 0 -58C15 -34 12 -12 0 0Z';
+const tint = (d, v, w = 1) => `<g class="tint" opacity="0"><path d="${d}" fill="${DYE}" opacity=".4"/><path d="${v}" stroke="${DYE}" stroke-width="${w}" fill="none"/></g>`;
+const balsamF = (x, y, s, r) => at(x, y, s, r, `<path d="M0 4C10 10 14 20 6 26" stroke="#e7e3cf" stroke-width="4" fill="none" stroke-linecap="round"/>${[-150, 150, -76, 76, 0].map((a, i) => `<g transform="rotate(${a}) scale(${i > 1 ? 1 : .85})"><path d="${PET}" fill="#fffdf8" stroke="#cfc7b4" stroke-width=".9"/>${tint(PET, 'M0 -3V-24M0 -6Q-6 -13 -8 -25M0 -6Q6 -13 8 -25M0 -9Q-3 -16 -4 -26M0 -9Q3 -16 4 -26')}</g>`).join('')}<circle r="4.500" fill="#e9d37a"/><circle cx="-1" cy="-1.500" r="2.200" fill="#fff6c9"/>`);
+const lilyF = (x, y, s, r) => at(x, y, s, r, `<path d="M-6 30C-5 14 -10 4 -14 -2H14C10 4 5 14 6 30Z" fill="#e9efd6" stroke="#b7c29a" stroke-width=".8"/>${[-122, 122, -64, 64, 180, 0].map((a, i) => `<g transform="rotate(${a}) scale(${i === 4 ? .62 : i < 2 ? .8 : 1})"><path d="${LPET}" fill="#fffefa" stroke="#c9c3b1" stroke-width=".9"/><path d="M0 -3V-50" stroke="#d7e2b8" stroke-width="3" opacity=".8"/>${tint(LPET, 'M0 -3V-52M-2 -5Q-9 -22 -3 -46M2 -5Q9 -22 3 -46', 1.2)}</g>`).join('')}${[-70, -35, 0, 35, 70].map(a => `<g transform="rotate(${a})"><path d="M0 0V-22" stroke="#cfe0a4" stroke-width="1.600"/><ellipse cy="-24" rx="4.500" ry="2" fill="#c96a1c"/></g>`).join('')}<path d="M0 0V-27" stroke="#a9c97a" stroke-width="2.500"/><circle cy="-28" r="3" fill="#7da54e"/>`);
+const lf = (y, r, s, kind, c) => `<g class="lf" data-y="${-y}"><g transform="translate(0 ${y}) rotate(${r}) scale(${s})">${leaf(kind, c)}<g class="tint" opacity="0"><path d="${kind === 'long' ? veins(84, 8, 7) : veins(72, 14, 7)}" stroke="${DYE}" stroke-width="1.300" fill="none"/></g></g></g>`;
+const TOPY = { balsam: 178, lily: 172 };   // 줄기 길이
+const PLANT = {
+  balsam: () => `<path d="M-7 0C-8 -60 -6 -130 -3 -178H3C6 -130 8 -60 7 0Z" fill="#b9d98a" opacity=".95"/><path d="M-7 0C-8 -60 -6 -130 -3 -178H3C6 -130 8 -60 7 0Z" fill="url(#g-round)" opacity=".75"/><g clip-path="url(#up)"><path d="M-3.600 0C-4 -60 -3 -130 -1.500 -178M0 0V-178M3.600 0C4 -60 3 -130 1.500 -178" stroke="${DYE}" stroke-width="1.800" fill="none"/></g>${lf(-92, 20, .62, 'long', '#5b9f4b')}${lf(-104, 160, .64, 'long', '#6aad54')}${lf(-128, -4, .66, 'long', '#68aa53')}${lf(-138, 186, .64, 'long', '#5b9f4b')}${lf(-160, -28, .6, 'long', '#77b85e')}${lf(-168, 212, .58, 'long', '#68aa53')}${lf(-178, -62, .5, 'long', '#82c067')}${lf(-178, 240, .46, 'long', '#77b85e')}
+    ${balsamF(20, -118, .72, 20)}${balsamF(-22, -148, .76, -22)}${balsamF(19, -170, .7, 14)}${balsamF(-6, -192, .74, -4)}`,
+  lily: () => `<path d="M-6 0C-7 -60 -6 -130 -4 -172H4C6 -130 7 -60 6 0Z" fill="#a9cf85" opacity=".95"/><path d="M-6 0C-7 -60 -6 -130 -4 -172H4C6 -130 7 -60 6 0Z" fill="url(#g-round)" opacity=".75"/><path d="M0 -140Q18 -150 30 -160M0 -132Q-20 -146 -32 -150" stroke="#a9cf85" stroke-width="5" fill="none"/><g clip-path="url(#up)"><path d="M-3.500 0C-4 -60 -3 -130 -2 -172M-1.200 0V-172M1.200 0V-172M3.500 0C4 -60 3 -130 2 -172M0 -140Q18 -150 30 -160M0 -132Q-20 -146 -32 -150" stroke="${DYE}" stroke-width="1.300" fill="none"/></g>${[[-84, 26, .6], [-90, 158, .62], [-102, 2, .62], [-110, 180, .62], [-122, -18, .55], [-126, 200, .52]].map(([y, r, s], i) => lf(y, r, s, 'long', i % 2 ? '#4f9446' : '#62a551')).join('')}
+    ${lilyF(-36, -152, .58, -64)}${lilyF(36, -164, .62, 48)}${lilyF(0, -196, .76, -6)}` };
+/* ---------- 단면: 원점은 가운데, 반지름 66 ---------- */
+const cellsIn = (n, R, s) => { const r = rnd(s); return many(n, () => { const a = r() * 6.283, d = Math.sqrt(r()) * R; return `<circle cx="${f1(Math.cos(a) * d)}" cy="${f1(Math.sin(a) * d)}" r="${f1(2.2 + r() * 2.6)}"/>`; }); };
+const bundle = (x, y, s, dyed) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(Math.atan2(y, x) * 57.3 + 90)}) scale(${s})"><ellipse rx="6" ry="9" fill="#dcecbf" stroke="#8fb268" stroke-width="1"/><ellipse cy="-4.500" rx="4.500" ry="3" fill="#a9cc80"/><g fill="${dyed ? DYE : '#f7fbe9'}" stroke="${dyed ? '#7d0f20' : '#8fb268'}" stroke-width=".7"><circle cy="1.500" cx="-2" r="2.300"/><circle cy="1.500" cx="2.400" r="2.100"/><circle cy="5.200" r="2"/></g></g>`;
+function section(p, c, dyed) {
+  if (c === 'x') { const B = []; if (p === 'balsam') for (let i = 0; i < 15; i++) B.push([Math.cos(i * .4189) * 48, Math.sin(i * .4189) * 48, 1.05]); else for (let i = 0; i < 46; i++) { const d = 57 * Math.pow((i + .8) / 46, .42), a = i * 2.4; B.push([Math.cos(a) * d, Math.sin(a) * d, .62]); }
+    return `<circle r="67" fill="#5d9147"/><circle r="64" fill="#cfe5ac"/><circle r="${p === 'balsam' ? 38 : 60}" fill="#e6f1cd"/><g fill="none" stroke="#a9c882" stroke-width=".7" opacity=".85">${cellsIn(230, 61, 31)}</g>${B.map(b => bundle(...b, dyed)).join('')}<circle r="67" fill="url(#g-ball)" opacity=".35"/>`; }
+  const L = p === 'balsam' ? [-34, -30.5, -27, 27, 30.5, 34] : [-38, -31, -25, -17, -10, -3, 5, 12, 20, 27, 33, 39];
+  return `<g transform="rotate(8)"><path d="M-46 -62Q0 -72 46 -62V62Q0 72 -46 62Z" fill="#5d9147"/><path d="M-42 -61Q0 -70 42 -61V61Q0 70 -42 61Z" fill="#dcecbf"/><g stroke="#a9c882" stroke-width=".7" fill="none" opacity=".8">${many(12, i => `<path d="M${-40 + i * 7} -62V62"/>`)}${many(13, j => many(12, i => `<path d="M${-40 + i * 7} ${-58 + j * 9.5 + (i % 2) * 4}h7"/>`))}</g>${L.map(x => `<path d="M${x} -65V65" stroke="#8fb268" stroke-width="${p === 'balsam' ? 3.6 : 3.4}"/><path d="M${x} -65V65" stroke="${dyed ? DYE : '#f7fbe9'}" stroke-width="${p === 'balsam' ? 2.6 : 2.2}"/><path d="M${x} -64V64" stroke="#fff" stroke-opacity=".5" stroke-width="2.600" stroke-dasharray=".8 4"/>`).join('')}<path d="M-46 -62Q0 -72 46 -62V62Q0 72 -46 62Z" fill="url(#g-round)" opacity=".45"/></g>`;
+}
+const dish = `${shadow(252, 66, 62, 12)}<ellipse cx="250" cy="62" rx="52" ry="13" fill="#e9f6f5" opacity=".85" stroke="#86a5a8" stroke-width="1.200"/><ellipse cx="250" cy="58" rx="52" ry="13" fill="#fff" opacity=".45" stroke="#86a5a8" stroke-width="1.300"/><path d="M204 60A48 11 0 0 0 238 70" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>`;
+const knife = `<path d="M0 0L-26 5Q-32 0 -26 -3L-2 -4Z" fill="url(#g-metal)" stroke="#5f6e7a" stroke-width=".7"/><rect x="-2" y="-5" width="56" height="8" rx="3" fill="url(#g-metal)" stroke="#5f6e7a" stroke-width=".7"/><path d="M14 -5V3M18 -5V3M22 -5V3M26 -5V3" stroke="#5f6e7a" stroke-width="1"/>`;
+
+$('sc').innerHTML = `<defs><clipPath id="up"><rect id="upr" x="-60" y="0" width="120" height="0"/></clipPath><clipPath id="lz"><circle r="78"/></clipPath></defs>${room(60)}<g transform="translate(${X0} ${Y0})">${shadow(8, 3, 66, 12)}${glassB(40, 80)}</g><g id="pl" transform="translate(${X0} ${Y0 - 8})"></g><g transform="translate(${X0} ${Y0})">${liquid(40, 52, 'var(--dye)', .5)}${glassF(40, 80)}${many(4, i => `<path d="M24 ${-14 - i * 13}h13" stroke="#24453d" stroke-width="1.100"/>`)}</g>
+  ${dish}<g id="piece"></g><g id="lens"></g><g id="knife" transform="translate(300 78) rotate(-8)">${knife}</g>`;
+const layout = () => frame($('sc'), 384, 306, 194, 84);
+const tints = () => document.querySelectorAll('#pl .tint');
+function draw() {
+  const H = TOPY[plant], y = rise * (H + 60);
+  $('upr').setAttribute('y', f1(-Math.min(y, H + 2))); $('upr').setAttribute('height', f1(Math.min(y, H + 2)));
+  tints().forEach(e => { const l = e.closest('.lf'), o = l ? seg01(y, +l.dataset.y, +l.dataset.y + 26) : seg01(y, H - 22, H + 58); e.setAttribute('opacity', f1(o * 100) / 100); });
+  $('hr').innerHTML = ico('droplet') + ' ' + put(T.hour, { n: Math.round(rise * HOURS) });
+}
+function lens(k = 1) {
+  if (!view) { $('lens').innerHTML = ''; return; }
+  const [p, c] = view, col = 'var(--dye)', [vx, vy] = c === 'x' ? (p === 'balsam' ? [48, 0] : [55, -8]) : p === 'balsam' ? [31, -8] : [33, -8];
+  $('lens').innerHTML = `<path d="M250 52L${236 - 40 * k} ${-20 * k}L${344 * k + 250 * (1 - k)} ${-20 * k}Z" fill="#fff" opacity=".28"/><g transform="translate(276 -82) scale(${f1(k * 100) / 100})"><circle r="86" cy="5" fill="#2a1705" opacity=".25"/><circle r="84" fill="#f7faf0"/><g clip-path="url(#lz)">${section(p, c, true)}</g><circle r="81" fill="none" stroke="url(#g-metal)" stroke-width="7"/><path d="M-62 -36A72 72 0 0 1 -18 -70" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>${k === 1 ? `<path d="M${vx} ${vy}L20 86" stroke="${col}" stroke-width="2"/><circle cx="${vx}" cy="${vy}" r="9" fill="none" stroke="${col}" stroke-width="2.600"/>${tag(10, 102, (cvd ? '▲ ' : '') + T.vessel, col)}` : ''}</g>`;
+}
+function render() {
+  if ($('pl').dataset.k !== plant) { $('pl').dataset.k = plant; $('pl').innerHTML = PLANT[plant](); }
+  document.querySelectorAll('.pl').forEach(b => { b.textContent = T[b.dataset.p]; b.setAttribute('aria-pressed', b.dataset.p === plant); });
+  $('soak').innerHTML = ico('droplet') + `<span>${busy && !rise ? T.run : T.soak}</span>`;
+  document.querySelectorAll('.cut').forEach(b => { const on = view && view[1] === b.dataset.c; b.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="20" rx="2" fill="#a9cf85" stroke="#2f6b3c" stroke-width="1.500"/><path d="${b.dataset.c === 'x' ? 'M3 12H21' : 'M12 1V23'}" stroke="var(--b)" stroke-width="2.200" stroke-dasharray="3 2"/></svg><span>${T['cut' + b.dataset.c]}</span>`; b.setAttribute('aria-pressed', Boolean(on)); });
+  $('rec').innerHTML = [['balsam', 'x'], ['balsam', 'y'], ['lily', 'x'], ['lily', 'y']].map(([p, c]) => `<div><svg viewBox="-74 -74 148 148" aria-hidden="true">${seen[p + c] ? section(p, c, true) : `<circle r="62" fill="#fff" stroke="#b5d3c3" stroke-width="3" stroke-dasharray="8 7"/><text y="20" text-anchor="middle" font-size="58" font-weight="800" fill="#b5d3c3" font-family="Outfit">?</text>`}</svg><small>${T[p]}</small></div>`).join('');
+  lens(); draw();
+}
+async function soak() {
+  view = null; rise = 0; setBusy(true); render(); $('piece').innerHTML = ''; $('soak').lastChild.textContent = T.run; refit(); say(() => T.why, '', 'droplet');
+  await tween(6500, p => { rise = p; draw(); }); rise = 1; setBusy(false); render(); refit(); say(() => T.done, 'good', 'check-circle');
+}
+async function cut(c) {
+  if (rise < 1) return say(() => T.need, 'bad', 'droplet');
+  setBusy(true); view = null; lens(); $('piece').innerHTML = ''; const x = X0 + 4, y = Y0 - 78, k = $('knife'), pc = (X, Y, s) => { $('piece').innerHTML = at(X, Y, s, c === 'x' ? 0 : 82, c === 'x' ? `<ellipse cy="3" rx="13" ry="5" fill="#5d9147"/><ellipse rx="13" ry="5" fill="#dcecbf" stroke="#5d9147" stroke-width="1.200"/>${many(9, i => `<circle cx="${f1(Math.cos(i * .7) * 9)}" cy="${f1(Math.sin(i * .7) * 3.2)}" r="1.100" fill="${DYE}"/>`)}` : `<rect x="-6" y="-20" width="12" height="40" rx="2" fill="#dcecbf" stroke="#5d9147" stroke-width="1.400"/><path d="M-2.500 -19V19M2.500 -19V19" stroke="${DYE}" stroke-width="1.500"/>`); };
+  await tween(700, p => { const q = io(p); k.setAttribute('transform', `translate(${f1(300 + (x + 34 - 300) * q)} ${f1(78 + (y - 78) * q)}) rotate(${f1(-8 + (c === 'x' ? 8 : -62) * q)})`); });
+  await tween(650, p => { const d = Math.sin(p * Math.PI * 3) * 5 - p * 26; k.setAttribute('transform', c === 'x' ? `translate(${f1(x + 34 + d)} ${y})` : `translate(${f1(x + 34 - p * 26)} ${f1(y - 14 + p * 30)}) rotate(-70)`); });
+  await tween(800, p => { const q = io(p); pc(x + (250 - x) * q, y + (56 - y) * q - Math.sin(p * Math.PI) * 40, .8 + .2 * q); k.setAttribute('transform', `translate(${f1(x + 8 + (300 - x - 8) * q)} ${f1(y + (78 - y) * q)}) rotate(${f1((c === 'x' ? 0 : -70) * (1 - q) - 8 * q)})`); });
+  view = [plant, c]; await tween(600, p => lens(Math.max(.02, Math.min(.99, io(p)))));
+  seen[plant + c] = 1; setBusy(false); render(); refit(); const all = Object.keys(seen).length === 4, key = c + (plant === 'balsam' ? 'B' : 'L');
+  say(() => T[key], 'good', 'check-circle'); if (all) { await tween(2600, () => {}); if (!busy && view) say(() => T.all, 'good', 'sparkle'); }
+}
+function fresh() { gen++; rise = 0; view = null; $('piece').innerHTML = ''; $('knife').setAttribute('transform', 'translate(300 78) rotate(-8)'); setBusy(false); render(); refit(); say(() => T.first, '', 'bulb'); }
+idle(t => { $('pl').setAttribute('transform', `translate(${X0} ${Y0 - 8}) rotate(${f1(Math.sin(t * .9) * .6 * 10) / 10})`); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'reset') { seen = {}; fresh(); }
+  else if (busy) return;
+  else if (b.dataset.p) { if (b.dataset.p !== plant) { plant = b.dataset.p; fresh(); } }
+  else if (b.id === 'soak') soak(); else if (b.dataset.c) cut(b.dataset.c);
+});
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { layout(); render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = l; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 장면과 글자 크기를 다시 맞춘다
+new ResizeObserver(() => { layout(); render(); refit(); }).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+last = [() => T.first, '', 'bulb']; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

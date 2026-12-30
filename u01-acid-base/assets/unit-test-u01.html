@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1단원 실전 단원평가 · 산과 염기 (초등 과학 6-1)</title>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Gowun+Dodum&display=swap">
+  <script src="icons.js"></script>
+  <style>
+    :root {
+      --green: #7C5DFA; --green-deep: #4C2DB8; --green-soft: #F5F2FF; --green-pastel: #ece6ff;
+      --ink: #1e293b; --muted: #52637a; --line: #dcd8eb; --paper: #ffffff;
+      --red: #dc2626; --red-soft: #fef2f2; --good: #059669;
+      --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+      --disp: "NanumSquareRound", var(--font);
+      --num: "Outfit", sans-serif;
+      --hand: "Gowun Dodum", var(--font);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: #e9f1f8;
+      color: var(--ink);
+      padding: 20px 16px 40px;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .ico { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+
+    /* 상단 액션 바 */
+    .toolbar {
+      max-width: 1020px; margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; color: var(--green-deep); }
+    .tag { background: var(--green-deep); color: #fff; font-family: var(--num); font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+    .toolbar-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      font: 700 13px var(--font); padding: 7px 13px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--line); background: #fff; color: var(--green-deep);
+      display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+    }
+    .btn:hover { background: var(--green-soft); border-color: var(--green); }
+    .btn.primary { background: var(--green-deep); color: #fff; border-color: var(--green-deep); --ico-fill: rgba(255,255,255,.3); }
+    .btn.primary:hover { background: #372192; }
+    .btn[hidden] { display: none; }
+
+    /* A4 출판 시험지 시트 */
+    .sheet {
+      position: relative;
+      max-width: 1020px; margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid #dcd8eb;
+      border-radius: 4px;
+      box-shadow: 0 14px 36px rgba(18, 43, 72, 0.12);
+      padding: 28px 34px 30px;
+    }
+
+    /* 시험지 머리글 */
+    .exam-header {
+      display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end;
+      border-bottom: 2.5px solid var(--green-deep); padding-bottom: 14px; margin-bottom: 20px;
+    }
+    .exam-kicker { font-size: 12px; font-weight: 800; color: var(--green-deep); letter-spacing: .04em; margin-bottom: 4px; }
+    .exam-title { font-family: var(--disp); font-size: 27px; font-weight: 800; color: #0f2942; display: flex; align-items: center; gap: 10px; }
+    .exam-title .u-badge {
+      font-family: var(--num); font-size: 15px; font-weight: 900;
+      color: var(--green-deep); background: var(--green-pastel); border: 1.5px solid var(--green);
+      padding: 2px 10px; border-radius: 6px;
+    }
+    .student-meta {
+      display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted);
+    }
+    .meta-box {
+      border: 1px solid #beaff6; border-radius: 6px; padding: 5px 10px; background: var(--green-soft);
+      display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--green-deep);
+    }
+    .meta-box input {
+      width: 82px; border: none; border-bottom: 1.5px solid var(--green-deep); background: transparent;
+      font: 700 13.5px var(--font); color: var(--ink); text-align: center; outline: none;
+    }
+    .score-box {
+      min-width: 112px; border: 1.5px solid var(--green-deep); border-radius: 8px;
+      text-align: center; padding: 4px 12px; background: #fff;
+    }
+    .score-box small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .score-box strong { font-family: var(--num); font-size: 24px; font-weight: 900; color: var(--green-deep); }
+    .score-box.graded strong { color: var(--red); }
+
+    /* 선생님 빨간 도장 */
+    .stamp {
+      position: absolute; top: 22px; right: 162px;
+      width: 96px; height: 96px; border-radius: 50%;
+      border: 3.5px solid var(--red); color: var(--red);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transform: rotate(-14deg) scale(1.6); opacity: 0; pointer-events: none;
+      background: rgba(254, 242, 242, 0.88);
+      box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px var(--red);
+      transition: transform .35s cubic-bezier(.2, 1.5, .4, 1), opacity .25s;
+    }
+    .stamp.show { opacity: .94; transform: rotate(-12deg) scale(1); }
+    .stamp b { font-family: var(--num); font-size: 24px; font-weight: 900; line-height: 1; }
+    .stamp span { font-family: var(--hand); font-size: 12px; font-weight: 700; margin-top: 3px; }
+
+    /* 2단 시험지 본문 */
+    .exam-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; position: relative;
+    }
+    .exam-grid::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 1px; background: #dcd8eb;
+    }
+    .col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+
+    /* 개별 문항 */
+    .q-block { position: relative; padding-bottom: 16px; border-bottom: 1px dashed #dcd8eb; }
+    .q-block:last-child { border-bottom: 0; padding-bottom: 0; }
+    .q-block.hide-correct { opacity: .38; pointer-events: none; }
+    .q-head {
+      display: flex; align-items: baseline; gap: 7px; margin-bottom: 8px;
+      font-size: 14.5px; font-weight: 700; line-height: 1.5; color: #13283d;
+    }
+    .q-num {
+      font-family: var(--num); font-size: 17px; font-weight: 900; color: var(--green-deep);
+      flex: none; position: relative; display: inline-block; min-width: 24px;
+    }
+    .q-pts {
+      flex: none; margin-left: auto; font-size: 11px; font-weight: 700;
+      color: var(--muted); background: #f1f6fb; padding: 1px 6px; border-radius: 4px;
+    }
+    .q-type {
+      display: inline-block; font-size: 11px; font-weight: 800; color: var(--green-deep);
+      background: var(--green-pastel); padding: 1px 7px; border-radius: 4px; margin-right: 4px;
+      vertical-align: 1px;
+    }
+
+    /* 빨간 색연필 채점 마크 (○ / /) */
+    .grade-mark {
+      position: absolute; left: -12px; top: -10px; width: 46px; height: 46px;
+      pointer-events: none; opacity: 0; transform: scale(.7); transition: all .25s ease;
+    }
+    .q-block.is-right .grade-mark.mark-o,
+    .q-block.is-wrong .grade-mark.mark-x { opacity: .92; transform: scale(1); }
+
+    /* 자료 박스 */
+    .data-box {
+      border: 1px solid #dcd8eb; border-radius: 8px; background: #faf9ff;
+      padding: 10px 12px; margin: 8px 0 10px;
+    }
+    .data-box svg { display: block; width: 100%; height: auto; }
+
+    /* 유형 1: 4지선다 원형 번호 */
+    .mc-list { list-style: none; display: grid; gap: 6px; }
+    .mc-opt {
+      display: flex; align-items: baseline; gap: 8px; padding: 6px 9px;
+      border: 1px solid #e3def4; border-radius: 7px; cursor: pointer;
+      font-size: 13.5px; line-height: 1.45; background: #fff; transition: all .12s;
+    }
+    .mc-opt:hover { border-color: var(--green); background: var(--green-soft); }
+    .mc-opt.selected { border-color: var(--green-deep); background: var(--green-pastel); font-weight: 700; color: #342076; }
+    .mc-opt.ans-good { border-color: var(--good); background: #ecfdf5; color: #065f46; font-weight: 700; }
+    .mc-opt.ans-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+    .mc-circ {
+      flex: none; width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid #6b859e; display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--num); font-size: 11.5px; font-weight: 800; color: #36506b;
+    }
+    .mc-opt.selected .mc-circ { background: var(--green-deep); border-color: var(--green-deep); color: #fff; }
+
+    /* 유형 2: 빈칸 단어 칩 채우기 */
+    .blank-sentence {
+      background: var(--green-soft); border: 1px solid #dbd1ff; border-radius: 8px;
+      padding: 12px 14px; font-size: 14.5px; font-weight: 700; line-height: 2; text-align: center;
+      margin-bottom: 10px;
+    }
+    .slot {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 78px; height: 28px;
+      padding: 0 10px; margin: 0 3px; border: 1.5px dashed var(--green-deep); border-radius: 6px;
+      background: #fff; color: var(--green-deep); font-weight: 800; cursor: pointer; vertical-align: middle;
+    }
+    .slot.filled { border-style: solid; background: var(--green-pastel); }
+    .slot.slot-good { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+    .slot.slot-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+    .chip-bank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .word-chip {
+      font: 700 12.5px var(--font); padding: 5px 11px; border-radius: 99px;
+      border: 1px solid #b9abe8; background: #fff; color: var(--green-deep); cursor: pointer;
+    }
+    .word-chip:hover { background: var(--green-pastel); }
+    .word-chip.used { opacity: .35; cursor: default; }
+
+    /* 유형 3: 단답·숫자 입력 */
+    .calc-box {
+      background: #faf9ff; border: 1px solid #d9d3f4; border-radius: 8px;
+      padding: 12px 14px; font-size: 14px; line-height: 1.7;
+    }
+    .num-input {
+      width: 68px; padding: 4px 8px; margin: 0 4px; text-align: center;
+      font: 800 16px var(--num); color: var(--green-deep);
+      border: 1.5px solid var(--green-deep); border-radius: 6px; background: #fff;
+    }
+    .num-input.inp-good { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+    .num-input.inp-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+
+    /* 유형 4: SVG 선 긋기 짝짓기 */
+    .match-wrap { position: relative; display: grid; grid-template-columns: 1fr 56px 1fr; align-items: stretch; gap: 0; margin-top: 6px; }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-node {
+      font: 700 12.5px var(--font); padding: 8px 10px; border-radius: 8px;
+      border: 1.5px solid #dcd8eb; background: #fff; color: var(--ink); cursor: pointer;
+      text-align: center; min-height: 40px; display: flex; align-items: center; justify-content: center;
+      transition: all .12s;
+    }
+    .match-node:hover { border-color: var(--green); background: var(--green-soft); }
+    .match-node.active { border-color: var(--green-deep); background: var(--green-pastel); color: var(--green-deep); box-shadow: 0 0 0 2px rgba(14,165,233,.25); }
+    .match-node.paired { border-color: var(--green-deep); background: #ecfdf5; }
+    .match-svg { position: relative; width: 56px; height: 100%; overflow: visible; }
+
+    /* 유형 5: 서술형 + 핵심어 체크 */
+    .essay-area {
+      width: 100%; min-height: 78px; padding: 10px 12px; border: 1.5px solid #c1b7e5; border-radius: 8px;
+      font: 500 13.5px/1.55 var(--font); color: var(--ink); resize: vertical; background: #fff;
+    }
+    .essay-area:focus { outline: none; border-color: var(--green-deep); background: #fcfeff; }
+    .kw-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; align-items: center; font-size: 11.5px; color: var(--muted); }
+    .kw-pill { padding: 2px 8px; border-radius: 99px; border: 1px solid #cbd9e6; background: #f8fafc; font-weight: 700; color: #64748b; }
+    .kw-pill.hit { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+
+    /* 해설 박스 */
+    .explain {
+      display: none; margin-top: 9px; padding: 8px 11px; border-radius: 7px;
+      background: #f5f2ff; border: 1px solid #dfd8f7; font-size: 12.5px; line-height: 1.5; color: #26415c;
+    }
+    .explain.show { display: block; }
+    .explain strong { color: var(--green-deep); }
+    .explain .hand-tip { font-family: var(--hand); color: #8a3a10; margin-top: 3px; display: block; }
+
+    /* A4 인쇄 모드 */
+
+    body {padding:12px 14px 28px;background:#eeebf9;line-height:1.45}
+    .toolbar,.sheet {max-width:1120px}
+    .toolbar {position:sticky;top:0;z-index:5;box-shadow:0 4px 15px #1d123b10}
+    .sheet {padding:22px 30px 26px;border-top:4px solid var(--green-deep)}
+    .exam-header {align-items:center}
+    .exam-title {color:#251949;font-size:26px}
+    .q-head {font-family:var(--disp);font-weight:800;font-size:15.5px}
+    .q-block {scroll-margin-top:78px}
+    .match-wrap {isolation:isolate}
+    .match-node {z-index:1}
+    .match-node.paired {position:relative}
+    .match-node.paired::after {content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:var(--green-deep);top:calc(50% - 3.5px)}
+    #leftCol .paired::after{right:-4px}
+    #rightCol .paired::after{left:-4px}
+    .is-wrong .match-node.paired::after{background:currentColor}
+    @media print {.match-node.paired::after{display:none}}
+    @media screen and (min-width:821px) and (max-width:1020px){.exam-title{font-size:21px}}
+    .data-box {padding:7px 10px}
+    .data-box p,.guide {color:#58506d;line-height:1.45;font-size:12px;text-align:center;margin:5px auto}
+    .data-box svg {max-height:166px}
+    .cells svg {max-height:142px}
+    .data-box p {margin-bottom:0}
+    .mc-opt {font-family:inherit;text-align:left;color:inherit;width:100%;align-items:center}
+    button:not(:disabled) {cursor:pointer}
+    button:disabled {cursor:default}
+    button:disabled,input:disabled,textarea:disabled {opacity:1;-webkit-text-fill-color:currentColor}
+    .btn:disabled,.word-chip.used {opacity:.55}
+    .mc-opt.ans-good:after,.kw-pill.hit:before {content:'✓';margin-left:auto;font-weight:900}
+    .mc-opt.ans-bad:after {content:'×';margin-left:auto;font-weight:900}
+    .q-block.hide-correct {opacity:.55}
+    .q-block.hide-correct .explain {display:none}
+    .explain .earned {margin-right:7px;color:var(--red)}
+    .stamp {top:12px;right:322px;width:78px;height:78px;z-index:1}
+    .stamp b {font-size:20px}
+    .stamp span {font-size:11px}
+    .slot,.num-input {font-family:var(--font);font-size:14px}
+    .slot {min-width:87px;padding-inline:6px}
+    #inp-q4b {width:94px}
+    .calc-box label {display:block}
+    .calc-box label+label {border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+    .result {color:var(--green-deep)}
+    .match-wrap {grid-template-columns:minmax(0,1fr) 18% minmax(0,1.75fr)}
+    #leftCol {grid-column:1;grid-row:1}
+    #rightCol {grid-column:3;grid-row:1}
+    .match-col {display:grid;grid-template-rows:repeat(3,1fr)}
+    .match-svg {position:absolute;inset:0;width:100%;height:100%;grid-column:2 / 3;grid-row:1 / 2;pointer-events:none}
+    .match-svg path {stroke:var(--green-deep);stroke-width:2.8;fill:none}
+    .is-wrong .pair-miss {stroke:var(--red);stroke-dasharray:5 3}
+    .match-node {height:100%}
+    .match-node.active {box-shadow:0 0 0 2px var(--green)}
+    .essay-area {display:block;min-height:98px}
+    .kw-pill.hit:before {margin-right:3px}
+    .kw-row output {font-weight:800;color:var(--green-deep)}
+    .sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    :focus-visible,.meta-box input:focus,.essay-area:focus {outline:3px solid #d08700;outline-offset:2px}
+    .cvd-mode {--green:#0072b2;--green-deep:#005587;--green-soft:#f2f8fd;--green-pastel:#d8efff;--good:#005587;--red:#ab4300;--red-soft:#fff1df;background:#ecf5fb}
+    .cvd-mode :is(.ans-good,.inp-good,.slot-good,.hit){background:#e3f4ff;color:#00466f;border:2px solid #005587}
+    .cvd-mode :is(.ans-bad,.inp-bad,.slot-bad){background:#fff1df;color:#853300;border:2px dashed #ab4300}
+    .cvd-mode .data-box,.cvd-mode .calc-box {background:#fff}
+    @media screen and (max-width:950px) {
+      .stamp{position:static;display:none;flex:none;width:72px;height:72px}
+      .stamp.show{display:flex;margin:0 auto 8px}
+      .sheet {padding:18px}
+      .exam-title {font-size:22px}
+      .exam-header {gap:10px}
+      .q-block {scroll-margin-top:125px}
+    }
+    @media screen and (max-width:820px) {
+      .exam-grid,.exam-header {grid-template-columns:minmax(0,1fr)}
+      .exam-grid::before {display:none}
+      .col+.col {margin-top:22px}
+      .student-meta,.toolbar-btns {width:100%;justify-content:space-between}
+      .toolbar {gap:6px;padding:8px}
+      .btn {padding:7px;font-size:12px}
+      .sheet {padding:16px}
+      body {padding:5px}
+      .toolbar-btns {justify-content:flex-start;gap:5px}
+      .q-head {font-size:14px}
+      .blank-sentence {font-size:13px;padding:8px}
+      .match-node {padding:6px 3px}
+      .meta-box input {width:72px}
+      .exam-title {font-size:20px}
+      .toolbar-left {font-size:12px}
+      .score-box {min-width:96px}
+      .u-badge {flex:none}
+      .q-block {scroll-margin-top:150px}
+    }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+    @page {size:A4 portrait;margin:10mm}
+    @media print {
+      *{print-color-adjust:exact;-webkit-print-color-adjust:exact;transition:none!important}
+      body,body.cvd-mode {background:white;padding:0;--green-deep:#342076}
+      .sheet {max-width:none;padding:0;border:0;box-shadow:none}
+      .toolbar,.stamp,.grade-mark,.kw-row,.explain,.screen,.match-svg,.mc-opt:after,.sr {display:none!important}
+      .exam-title {font-size:17pt}.exam-header {margin-bottom:4mm;padding-bottom:3mm;gap:2mm}
+      .exam-grid {grid-template-columns:1fr 1fr;gap:7mm}
+      .col{gap:3.5mm}
+      .q-block {break-inside:avoid;padding-bottom:3mm;opacity:1!important}
+      .q-head {font-size:10pt;margin-bottom:1.4mm;gap:1mm}
+      .q-pts,.q-type {font-size:7pt}
+      .data-box {padding:1mm;margin:1.5mm 0}
+      .data-box svg {max-height:34mm}.cells svg {max-height:29mm}
+      .data-box p,.guide {font-size:7.5pt;margin:1mm}
+      .mc-list {gap:1mm}
+      .sheet .q-block :is(.mc-opt,.match-node,.word-chip,.slot,.num-input,.essay-area,.mc-circ) {background:white!important;border:1px solid #85968d!important;color:#221b39!important;opacity:1!important;box-shadow:none;font-weight:500}
+      .mc-opt {font-size:8.7pt;padding:1mm;gap:1.5mm;line-height:1.35}
+      .mc-circ {width:4.5mm;height:4.5mm;font-size:8pt}
+      .blank-sentence,.calc-box {padding:2mm;font-size:9pt}
+      .slot {min-width:19mm;padding:0 1mm;height:6mm}
+      .chip-bank {gap:1mm}.word-chip {font-size:8pt;padding:1mm 1.6mm}
+      .match-node {min-height:8mm;font-size:8pt;padding:1mm}
+      .match-col {gap:1.4mm}
+      .essay-area {height:30mm;resize:none}
+      .sheet .q-block :is(.slot,.num-input,.essay-area),.score-box strong,.meta-box input {color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+      input::placeholder,textarea::placeholder{color:transparent!important}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <span class="tag">UNIT 01 TEST</span>
+      <span id="state" aria-live="polite">6문항 · 100점</span>
+    </div>
+    <div class="toolbar-btns">
+      <button type="button" class="btn primary" id="gradeBtn"><svg class="ico"><use href="#ico-check-circle"></use></svg> 채점하기</button>
+      <button type="button" class="btn" id="retryWrongBtn" hidden><svg class="ico"><use href="#ico-refresh"></use></svg> 오답만 다시 풀기</button>
+      <button type="button" class="btn" id="resetBtn"><svg class="ico"><use href="#ico-refresh"></use></svg> 초기화</button>
+      <button type="button" class="btn" onclick="window.print()"><svg class="ico"><use href="#ico-book"></use></svg> A4 시험지 인쇄</button>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <!-- 빨간 선생님 도장 -->
+    <div class="stamp" id="stamp" aria-hidden="true">
+      <b id="stampScore">100</b>
+      <span id="stampText">참 잘했어요!</span>
+    </div>
+
+    <header class="exam-header">
+      <div>
+        <div class="exam-kicker">초등학교 6학년 1학기 과학 · 2022 개정 교육과정</div>
+        <h1 class="exam-title"><span class="u-badge">1단원</span> 산과 염기 단원평가</h1>
+      </div>
+      <div class="student-meta">
+        <div class="meta-box">이름 <input type="text" maxlength="25" aria-label="학생 이름"></div>
+        <div class="score-box" id="scoreBox" aria-live="polite">
+          <small>내 점수 / 100점</small>
+          <strong id="scoreVal">—</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="exam-grid">
+      <!-- 왼쪽 컬럼 (01 ~ 03) -->
+      <div class="col">
+<article class="q-block" id="q1" data-pts="15" aria-labelledby="head1">
+<svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg>
+<h2 class="q-head" id="head1"><span class="q-num">01</span><span><span class="q-type">자료 해석</span> 여섯 용액을 관찰한 표입니다. 표에 나온 기준으로 바르게 분류한 것을 고르세요.</span><span class="q-pts">15점</span></h2>
+<div class="data-box cells"><svg viewBox="0 0 450 110" role="img" aria-label="용액별 색과 투명도. 식초 무색 투명. 레몬즙 연노랑 반투명. 탄산수 무색 투명. 베이킹소다수 무색 투명. 비눗물 흰색 불투명. 유리 세정제 연파랑 투명"><g text-anchor="middle" fill="#251949" font-size="14"><g transform="translate(0 1)"><rect width="221" height="108" fill="white" stroke="#c1b7e5" rx="6"/><rect width="221" height="27" rx="5" fill="#ece6ff"/><path d="M96 0V108M155 0V108M0 54H221M0 81H221" fill="none" stroke="#dcd8eb"/><text x="48" y="18" font-weight="800">용액</text><text x="125" y="18" font-weight="800">색</text><text x="188" y="18" font-weight="800">투명도</text><text x="48" y="45" font-weight="800">식초</text><text x="125" y="45" font-weight="500">무색</text><text x="188" y="45" font-weight="500">투명</text><text x="48" y="72" font-weight="800">레몬즙</text><text x="125" y="72" font-weight="500">연노랑</text><text x="188" y="72" font-weight="500">반투명</text><text x="48" y="99" font-weight="800">탄산수</text><text x="125" y="99" font-weight="500">무색</text><text x="188" y="99" font-weight="500">투명</text></g><g transform="translate(228 1)"><rect width="221" height="108" fill="white" stroke="#c1b7e5" rx="6"/><rect width="221" height="27" rx="5" fill="#ece6ff"/><path d="M96 0V108M155 0V108M0 54H221M0 81H221" fill="none" stroke="#dcd8eb"/><text x="48" y="18" font-weight="800">용액</text><text x="125" y="18" font-weight="800">색</text><text x="188" y="18" font-weight="800">투명도</text><text x="48" y="45" font-weight="800">베이킹소다수</text><text x="125" y="45" font-weight="500">무색</text><text x="188" y="45" font-weight="500">투명</text><text x="48" y="72" font-weight="800">비눗물</text><text x="125" y="72" font-weight="500">흰색</text><text x="188" y="72" font-weight="500">불투명</text><text x="48" y="99" font-weight="800">유리 세정제</text><text x="125" y="99" font-weight="500">연파랑</text><text x="188" y="99" font-weight="500">투명</text></g></g></svg></div><div class="mc-list" data-q="q1" data-ans="2" role="group" aria-labelledby="head1"><button class="mc-opt" data-v="0" aria-pressed="false"><span class="mc-circ">1</span><span>투명한 용액은 모두 무색이다.</span></button>
+<button class="mc-opt" data-v="1" aria-pressed="false"><span class="mc-circ">2</span><span>색이 있는 용액은 모두 불투명하다.</span></button>
+<button class="mc-opt" data-v="2" aria-pressed="false"><span class="mc-circ">3</span><span>무색인 용액은 식초, 탄산수, 베이킹소다수이다.</span></button>
+<button class="mc-opt" data-v="3" aria-pressed="false"><span class="mc-circ">4</span><span>반투명한 용액은 레몬즙과 비눗물이다.</span></button></div>
+<div class="explain" id="exp-q1"><b class="earned"></b><strong>정답 ③</strong> 색을 기준으로 나누면 무색인 용액은 세 가지입니다. 유리 세정제는 연파랑이면서 투명합니다.</div>
+</article>
+<article class="q-block" id="q2" data-pts="15" aria-labelledby="head2">
+<svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg>
+<h2 class="q-head" id="head2"><span class="q-num">02</span><span><span class="q-type">빈칸 채우기</span> 지시약이 변한 색을 보기에서 하나씩 골라 넣으세요. 분홍빛은 괄호가 있는 낱말로 표시하세요.</span><span class="q-pts">15점</span></h2>
+<div class="blank-sentence">산성 용액에 담근 푸른 리트머스 종이 → <button class="slot" data-slot="0" data-ans="붉은색" aria-label="빈칸 1">?</button><br>염기성 용액에 담근 붉은 리트머스 종이 → <button class="slot" data-slot="1" data-ans="푸른색" aria-label="빈칸 2">?</button><br>염기성 용액에 넣은 페놀프탈레인 용액 → <button class="slot" data-slot="2" data-ans="붉은색(분홍)" aria-label="빈칸 3">?</button></div><div class="chip-bank" id="chipBank"><button class="word-chip" data-word="무색">무색</button><button class="word-chip" data-word="푸른색">푸른색</button><button class="word-chip" data-word="붉은색(분홍)">붉은색(분홍)</button><button class="word-chip" data-word="노란색">노란색</button><button class="word-chip" data-word="붉은색">붉은색</button></div><p class="guide screen">보기 단어를 누르면 첫 빈칸에 들어갑니다. 채운 칸을 누르면 취소됩니다.</p>
+<div class="explain" id="exp-q2"><b class="earned"></b><strong>붉은색 · 푸른색 · 붉은색(분홍)</strong> 산성 용액은 푸른 리트머스 종이를 붉게, 염기성 용액은 붉은 리트머스 종이를 푸르게 바꿉니다. 페놀프탈레인은 염기성 용액에서 분홍빛을 띱니다.</div>
+</article>
+<article class="q-block" id="q3" data-pts="20" aria-labelledby="head3">
+<svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg>
+<h2 class="q-head" id="head3"><span class="q-num">03</span><span><span class="q-type">실험 해석</span> 같은 양의 용액에 붉은 양배추 지시약을 같은 양씩 넣었습니다. 이 실험 결과에 맞는 설명을 고르세요.</span><span class="q-pts">20점</span></h2>
+<div class="data-box compare"><svg viewBox="0 0 450 132" role="img" aria-label="24홈판 각 줄의 첫 홈. 식초 삼각형 붉은색, 물 마름모 보라색, 탄산수소나트륨 수용액 사각형 청록색, 비눗물 두 줄 노란색"><rect x="1" y="1" width="194" height="130" rx="13" fill="#eeebf9" stroke="#998dbd"/><g transform="translate(0 18)"><circle cx="50" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="82" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="114" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="146" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="178" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><g transform="translate(18 0)"><circle r="12" fill="#c93356" stroke="#57506a"/><path fill="white" d="M0 -6L6 5H-6Z"/></g><g transform="translate(219 0)"><circle r="12" fill="#c93356" stroke="#57506a"/><path fill="white" d="M0 -6L6 5H-6Z"/></g><text x="239" y="5" font-size="14" fill="#251949">식초</text><text x="446" text-anchor="end" y="5" font-size="14" font-weight="800" fill="#251949">붉은색</text></g><g transform="translate(0 50)"><circle cx="50" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="82" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="114" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="146" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="178" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><g transform="translate(18 0)"><circle r="12" fill="#7846ac" stroke="#57506a"/><path fill="white" d="M0 -6L6 0L0 6L-6 0Z"/></g><g transform="translate(219 0)"><circle r="12" fill="#7846ac" stroke="#57506a"/><path fill="white" d="M0 -6L6 0L0 6L-6 0Z"/></g><text x="239" y="5" font-size="14" fill="#251949">물</text><text x="446" text-anchor="end" y="5" font-size="14" font-weight="800" fill="#251949">보라색</text></g><g transform="translate(0 82)"><circle cx="50" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="82" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="114" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="146" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="178" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><g transform="translate(18 0)"><circle r="12" fill="#007f78" stroke="#57506a"/><path fill="white" d="M-5 -5H5V5H-5Z"/></g><g transform="translate(219 0)"><circle r="12" fill="#007f78" stroke="#57506a"/><path fill="white" d="M-5 -5H5V5H-5Z"/></g><text x="239" y="5" font-size="14" fill="#251949">탄산수소나트륨 수용액</text><text x="446" text-anchor="end" y="5" font-size="14" font-weight="800" fill="#251949">청록색</text></g><g transform="translate(0 114)"><circle cx="50" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="82" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="114" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="146" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><circle cx="178" r="12" fill="white" stroke="#b8b0ca" stroke-width="2"/><g transform="translate(18 0)"><circle r="12" fill="#ffda55" stroke="#57506a"/><path fill="#30244a" d="M-6 -4H6V-1H-6ZM-6 1H6V4H-6Z"/></g><g transform="translate(219 0)"><circle r="12" fill="#ffda55" stroke="#57506a"/><path fill="#30244a" d="M-6 -4H6V-1H-6ZM-6 1H6V4H-6Z"/></g><text x="239" y="5" font-size="14" fill="#251949">비눗물</text><text x="446" text-anchor="end" y="5" font-size="14" font-weight="800" fill="#251949">노란색</text></g></svg><p>산성이 강한 쪽 ← 붉은색 · 보라색(중성) · 청록색 · 노란색 → 염기성이 강한 쪽</p></div><div class="mc-list" data-q="q3" data-ans="3" role="group" aria-labelledby="head3"><button class="mc-opt" data-v="0" aria-pressed="false"><span class="mc-circ">1</span><span>식초는 물보다 염기성이 강하다.</span></button>
+<button class="mc-opt" data-v="1" aria-pressed="false"><span class="mc-circ">2</span><span>물이 보라색이므로 산성이다.</span></button>
+<button class="mc-opt" data-v="2" aria-pressed="false"><span class="mc-circ">3</span><span>청록색이 된 용액은 식초보다 산성이 강하다.</span></button>
+<button class="mc-opt" data-v="3" aria-pressed="false"><span class="mc-circ">4</span><span>비눗물은 탄산수소나트륨 수용액보다 염기성이 강하다.</span></button></div>
+<div class="explain" id="exp-q3"><b class="earned"></b><strong>정답 ④</strong> 이 실험에서 청록색과 노란색은 모두 염기성을 나타냅니다. 색 기준표에서 노란색이 청록색보다 염기성이 강한 쪽에 있습니다.</div>
+</article>
+</div><div class="col">
+<article class="q-block" id="q4" data-pts="15" aria-labelledby="head4">
+<svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg>
+<h2 class="q-head" id="head4"><span class="q-num">04</span><span><span class="q-type">단답형</span> 관찰한 현상과 용액의 성질을 각각 한 낱말로 쓰세요.</span><span class="q-pts">15점</span></h2>
+<div class="calc-box"><label>달걀 껍데기나 대리암에 식초를 부었습니다. 표면에 생겨서 위로 떠오르는 작은 공 모양의 것은 무엇인가요?<br>관찰한 것　<input class="num-input" id="inp-q4a" aria-label="표면에 생기는 것" maxlength="12"></label><label>두부나 삶은 달걀흰자를 넣고 시간이 지나자 표면이 물러지고 일부가 녹았습니다. 이 실험에 쓴 진한 수산화 나트륨 용액은 어떤 성질을 띠나요?<br>용액의 성질　<input class="num-input" id="inp-q4b" aria-label="용액의 성질" maxlength="12"></label></div>
+<div class="explain" id="exp-q4"><b class="earned"></b><strong>기포(거품) · 염기성</strong> 식초가 달걀 껍데기나 대리암의 탄산 칼슘과 반응하면 이산화 탄소 기포가 생깁니다. 강한 염기성 용액은 단백질을 변화시킵니다.</div>
+</article>
+<article class="q-block" id="q5" data-pts="15" aria-labelledby="head5">
+<svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg>
+<h2 class="q-head" id="head5"><span class="q-num">05</span><span><span class="q-type">선 긋기</span> 각 상황에 알맞은 용액을 하나씩 연결하세요. 생선에는 음식에 쓰는 과일즙을 고르세요.</span><span class="q-pts">15점</span></h2>
+
+<p class="guide screen">왼쪽과 오른쪽을 하나씩 누르세요. 같은 짝을 다시 고르면 선이 지워집니다.</p>
+<div class="match-wrap" id="matchWrap"><div class="match-col" id="leftCol"><button class="match-node" data-side="L" data-id="0" aria-pressed="false">생선 비린내 줄이기</button><button class="match-node" data-side="L" data-id="1" aria-pressed="false">화장실 물때 청소</button><button class="match-node" data-side="L" data-id="2" aria-pressed="false">기름때·주방 찌든 때 제거</button></div><svg class="match-svg" id="matchSvg" aria-hidden="true" preserveAspectRatio="none"></svg><div class="match-col" id="rightCol"><button class="match-node" data-side="R" data-id="1" aria-pressed="false">식초/구연산(산성)</button><button class="match-node" data-side="R" data-id="2" aria-pressed="false">베이킹소다/세제(염기성)</button><button class="match-node" data-side="R" data-id="0" aria-pressed="false">레몬즙(산성)</button></div></div><div class="sr" id="matchStatus" aria-live="polite"></div>
+
+<div class="explain" id="exp-q5"><b class="earned"></b><strong>생선 → 레몬즙, 물때 → 식초/구연산, 기름때 → 베이킹소다/염기성 세제</strong> 산성인 레몬즙은 염기성 비린내 성분을 줄여 줍니다. 석회질 물때는 산성 용액으로, 기름때는 염기성 세제로 닦을 수 있습니다.</div>
+</article>
+<article class="q-block" id="q6" data-pts="20" aria-labelledby="head6">
+<svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg>
+<h2 class="q-head" id="head6"><span class="q-num">06</span><span><span class="q-type">서술형</span> 붉은 양배추 지시약을 넣은 산성 용액에 염기성 용액을 조금씩 섞었습니다. 중성에 가까워질 때까지 용액의 성질과 지시약의 색이 어떻게 달라지는지 쓰세요.</span><span class="q-pts">20점</span></h2>
+<textarea class="essay-area" id="essayInput" aria-label="용액의 성질과 지시약 색의 변화" placeholder="처음과 비교해 무엇이 어떻게 달라지는지 써 보세요."></textarea><div class="kw-row" id="kwRow"><b>핵심어 확인</b><span class="kw-pill" data-kw="약해">약해짐</span><span class="kw-pill" data-kw="중성|보라">중성·보라</span><span class="kw-pill" data-kw="지시약|색">지시약·색</span><span class="kw-pill" data-kw="섞">섞기</span><output id="hits">0 / 4</output></div>
+<div class="explain" id="exp-q6"><b class="earned"></b><strong>모범 답안</strong> 염기성 용액을 조금씩 섞으면 산성이 점점 약해지고 중성에 가까워집니다. 양배추 지시약의 색은 붉은색에서 보라색에 가까워집니다.<span class="hand-tip">핵심어 네 묶음 중 세 묶음 이상은 20점, 두 묶음은 10점입니다. 내용이 맞는지는 모범 답안과 비교해 보세요.</span></div>
+</article>
+</div></div></main>
+<script>
+
+'use strict';
+const $=id=>document.getElementById(id);
+const all=(s,root=document)=>[...root.querySelectorAll(s)];
+const cards=all('.q-block'), slots=all('.slot'), chips=all('.word-chip');
+const pairs=new Map(), nodes=all('.match-node'), essay=$('essayInput');
+let selected=null;
+const left=id=>nodes.find(n=>n.dataset.side==='L'&&n.dataset.id===id);
+const right=id=>nodes.find(n=>n.dataset.side==='R'&&n.dataset.id===id);
+const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on));
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+function jump(target){
+  target.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+}
+function setSlot(slot,word=''){
+  slot.dataset.val=word;
+  slot.classList.toggle('filled',!!word);
+  slot.textContent=word||'?';
+  slot.setAttribute('aria-label','빈칸 '+(+slot.dataset.slot+1)+(word?' '+word+' 취소':''));
+}
+function syncChips(){
+  for(const chip of chips){
+    const used=slots.some(s=>s.dataset.val===chip.dataset.word);
+    chip.disabled=used;
+    chip.classList.toggle('used',used);
+  }
+}
+for(const list of all('.mc-list')){
+  list.onclick=e=>{
+    const opt=e.target.closest('.mc-opt');
+    if(!opt)return;
+    for(const btn of list.children){
+      btn.classList.toggle('selected',btn===opt);
+      pressed(btn,btn===opt);
+    }
+  };
+}
+for(const chip of chips)chip.onclick=()=>{
+  const slot=slots.find(s=>!s.dataset.val);
+  if(!slot)return;
+  setSlot(slot,chip.dataset.word);syncChips();
+};
+for(const slot of slots)slot.onclick=()=>{setSlot(slot);syncChips()};
+function drawLines(){
+  const svg=$('matchSvg'),rect=svg.getBoundingClientRect();
+  if(!rect.width)return;
+  svg.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);
+  svg.replaceChildren();
+  const center=button=>{const box=button.getBoundingClientRect();return box.top+box.height/2-rect.top};
+  for(const [l,r] of pairs){
+    const y=center(left(l)),z=center(right(r)),w=rect.width;
+    const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+    line.setAttribute('d','M0 '+y+' C'+w*.42+' '+y+' '+w*.58+' '+z+' '+w+' '+z);
+    line.setAttribute('class',l===r?'pair-ok':'pair-miss');
+    svg.append(line);
+  }
+}
+function syncPairs(){
+  const names=[];
+  for(const node of nodes){
+    const {id,side}=node.dataset;
+    const match=side==='L'?right(pairs.get(id)):left([...pairs].find(([,r])=>r===id)?.[0]);
+    node.classList.toggle('paired',!!match);
+    node.classList.toggle('active',node===selected);pressed(node,node===selected);
+    node.setAttribute('aria-label',node.textContent+(match?' 연결됨, '+match.textContent:''));
+    if(side==='L'&&match)names.push(node.textContent+' → '+match.textContent);
+  }
+  $('matchStatus').textContent=names.join(', ')||'연결한 선이 없습니다.';
+  drawLines();
+}
+for(const node of nodes)node.onclick=()=>{
+  if(!selected||selected.dataset.side===node.dataset.side){
+    selected=selected===node?null:node;
+  }else{
+    const [a,b]=selected.dataset.side==='L'?[selected,node]:[node,selected];
+    const l=a.dataset.id,r=b.dataset.id;
+    const remove=pairs.get(l)===r;
+    for(const [k,v] of pairs)if(v===r||k===l)pairs.delete(k);
+    if(!remove)pairs.set(l,r);
+    selected=null;
+  }
+  syncPairs();
+};
+const matchObserver=new ResizeObserver(drawLines);
+matchObserver.observe($('matchWrap'));
+nodes.forEach(node=>matchObserver.observe(node));
+function checkKeywords(){
+  const text=essay.value.normalize('NFC').replace(/\s/g,'');
+  let count=0;
+  for(const p of all('.kw-pill')){
+    const hit=p.dataset.kw.split('|').some(k=>text.includes(k));
+    p.classList.toggle('hit',hit);if(hit)count++;
+  }
+  $('hits').textContent=count+' / 4';
+  return count;
+}
+essay.addEventListener('input',checkKeywords);
+function result(el,ok,prefix){
+  el.classList.add(prefix+(ok?'-good':'-bad'));
+  el.setAttribute('aria-invalid',String(!ok));
+}
+function scoreCard(card){
+  const list=card.querySelector('.mc-list');
+  if(list){
+    const answer=list.children[list.dataset.ans];
+    answer.classList.add('ans-good');
+    const choice=list.querySelector('.selected');
+    if(choice&&choice!==answer)choice.classList.add('ans-bad');
+    return choice===answer?+card.dataset.pts:0;
+  }
+  if(card.id==='q2'){
+    for(const s of slots)result(s,s.dataset.val===s.dataset.ans,'slot');
+    return slots.every(s=>s.dataset.val===s.dataset.ans)?15:0;
+  }
+  if(card.id==='q4'){
+    const a=$('inp-q4a'),b=$('inp-q4b');
+    const clean=input=>input.value.normalize('NFC').replace(/\s/g,'');
+    const bubbles=/^(기포|거품)$/.test(clean(a));
+    const base=clean(b)==='염기성';
+    result(a,bubbles,'inp');result(b,base,'inp');
+    return bubbles&&base?15:bubbles||base?7:0;
+  }
+  if(card.id==='q5'){
+    selected=null;syncPairs();
+    return ['0','1','2'].every(k=>pairs.get(k)===k)?15:0;
+  }
+  const hits=checkKeywords();
+  return hits>=3?20:hits===2?10:0;
+}
+function lock(card,value){
+  for(const el of all('input,button,textarea',card))el.disabled=value;
+}
+function clearCard(card){
+  lock(card,false);
+  card.classList.remove('is-right','is-wrong','hide-correct');
+  card.querySelector('.explain').classList.remove('show');
+  for(const el of all('input,textarea,button',card)){
+    el.classList.remove('ans-good','ans-bad','slot-good','slot-bad','inp-good','inp-bad','selected');
+    el.removeAttribute('aria-invalid');
+    if(el.matches('input,textarea'))el.value='';
+    if(el.hasAttribute('aria-pressed'))pressed(el,false);
+  }
+  if(card.id==='q2'){slots.forEach(s=>setSlot(s));syncChips()}
+  if(card.id==='q5'){selected=null;pairs.clear();syncPairs()}
+  if(card.id==='q6')checkKeywords();
+}
+function clearScore(){
+  $('scoreBox').classList.remove('graded');$('scoreVal').textContent='—';
+  $('stamp').classList.remove('show');$('retryWrongBtn').hidden=true;
+  $('gradeBtn').disabled=false;
+}
+$('gradeBtn').onclick=()=>{
+  let total=0;
+  for(const card of cards){
+    card.classList.remove('hide-correct');
+    const points=scoreCard(card);
+    total+=points;
+    card.classList.add(points===+card.dataset.pts?'is-right':'is-wrong');
+    card.querySelector('.earned').textContent=points+' / '+card.dataset.pts+'점';
+    card.querySelector('.explain').classList.add('show');
+    lock(card,true);
+  }
+  $('scoreVal').textContent=total;
+  $('scoreBox').classList.add('graded');
+  $('stampScore').textContent=total+'점';
+  $('stampText').textContent=total>=85?'참 잘했어요!':total>=60?'조금만 더!':'다시 도전!';
+  $('stamp').classList.add('show');
+  $('retryWrongBtn').hidden=total===100;
+  $('gradeBtn').disabled=true;
+  $('state').textContent=total+'점 · '+all('.is-right').length+'문항 정답';
+  window.scrollTo(0,0);
+};
+$('retryWrongBtn').onclick=()=>{
+  for(const card of cards){
+    if(card.classList.contains('is-right'))card.classList.add('hide-correct');
+    else clearCard(card);
+  }
+  clearScore();
+  $('state').textContent='다시 풀기 · 정답 점수 유지';
+  const first=document.querySelector('.q-block:not(.hide-correct)');
+  first.querySelector('button,input,textarea').focus({preventScroll:true});jump(first);
+};
+$('resetBtn').onclick=()=>{
+  cards.forEach(clearCard);clearScore();
+  document.querySelector('.meta-box input').value='';
+  $('state').textContent='6문항 · 100점';
+  window.scrollTo(0,0);
+};
+window.addEventListener('message',event=>{
+  if(event.source===parent&&event.data?.type==='set-cvd')document.body.classList.toggle('cvd-mode',!!event.data.enabled);
+});
+if(window!==parent)parent.postMessage({type:'module-ready'},'*');
+
+</script>
+</body>
+</html>

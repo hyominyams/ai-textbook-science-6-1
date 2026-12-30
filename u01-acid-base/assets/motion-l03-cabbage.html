@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>붉은 양배추 지시약 실험실 [6과09-02]</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  :root[lang=zh] body, :root[lang=ja] body { word-break: normal; }
+  :root[lang=ja] body { word-break: auto-phrase; }
+  :root[lang=ja] :is(th, dt, button, b) { word-break: keep-all; }   /* 낱말 안의 끊을 자리는 폭 없는 공백으로 표시 */
+  /* 태국어·크메르어: 전용 글꼴, 위아래 부호가 잘리지 않는 줄간격 */
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) body, html:lang(km) body { word-break: normal; }
+  html:lang(th) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.45; }
+  html:lang(km) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.6; }
+  /* 색약 모드에서만 보이는 기호 */
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  :root {
+    --p: #7C5DFA; --p-soft: #ECE6FF; --p-deep: #4C2DB8; --paper: #FAFAF9;
+    --ink: #1e2433; --sub: #475066; --line: #dcd8eb; --acid: #C2334A; --base: #2B62B4; --neu: #6B3FB5; --ico-fill: #d8ccff;
+    --disp: var(--font);
+  }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  .cvd-mode { --acid: #b84a00; --base: #005587; --neu: #8f2d63; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* 화면 비율별 최소 설계 크기(rem)를 항상 담는다, 스크롤 없음 */
+  html { font-size: min(calc(100vw / 43), calc(100vh / 39), 22px); }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  button:focus-visible { outline: .18rem solid var(--p-deep); outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .view > *, .side > * { min-width: 0; min-height: 0; }
+  .tabs { grid-area: tabs; display: grid; grid-auto-rows: minmax(0, 1fr); gap: .4rem; }
+  .tabs button { background: #fff; border: .1rem solid var(--line); border-radius: .65rem; font-size: .98rem; font-weight: 700; line-height: 1.1; padding: 0 .25rem; transition: background .2s, color .2s; min-width: 0; }
+  .tabs button:hover { border-color: var(--p); }
+  .tabs button[aria-pressed=true] { background: var(--p); border-color: var(--p); color: #fff; }
+  .busy button { opacity: .5; } .busy .tabs button[aria-pressed=true] { opacity: 1; }
+  .view { position: relative; border: .1rem solid var(--line); border-radius: .9rem; overflow: hidden; background: linear-gradient(#fff, #F6F2FF); }
+  .view svg.scene { width: 100%; height: 100%; display: block; }
+  .main { background: var(--p); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.1rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); transition: background .2s; min-width: 0; min-height: 0; }
+  .main .ico { width: 1.8rem; height: 1.8rem; } .main:hover:enabled { background: var(--p-deep); }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .95rem; line-height: 1.15; font-weight: 700; padding: 0 .4rem; min-width: 0; min-height: 0; }
+  .sec:hover:enabled { background: #ddd3ff; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: 1rem; line-height: 1.2; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; }
+  .msg.good { background: #DDF5E6; color: #11623a; --ico-fill: #b5e6c8; }
+  .log { grid-area: log; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; background: #fff; }
+  .t-acid { color: var(--acid); } .t-base { color: var(--base); } .t-neutral { color: var(--neu); }
+  .bub { animation: rise 1.9s linear infinite; }
+  @keyframes rise { from { transform: translateY(0); opacity: 0; } 15%, 85% { opacity: 1; } to { transform: translateY(-88px); opacity: 0; } }
+  @keyframes pop { from { transform: scale(.6); } }
+
+  .lab { gap: .55rem; grid-template: "tabs tabs" 2.7rem "panel panel" minmax(0, 1fr) "msg reset" 2.7rem / minmax(0, 1fr) 8.6rem; }
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tabs button { font-family: var(--disp); font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: .4rem; color: var(--p-deep); }
+  .tabs button[aria-selected=true] { background: var(--p); border-color: var(--p); color: #fff; --ico-fill: rgba(255,255,255,.3); }
+  .panel { grid-area: panel; min-width: 0; min-height: 0; } .panel[hidden] { display: none !important; } #reset { grid-area: reset; }
+  /* 탭 1: 지시약 만들기 */
+  #p1 { display: grid; grid-template-columns: minmax(0, 1fr) 14.5rem; gap: .7rem; }
+  #p1 .view { display: grid; grid-template-rows: minmax(0, 1fr) 1.7rem; min-width: 0; min-height: 0; } #p1 svg.scene { min-height: 0; overflow: visible; }
+  .safe { position: relative; background: #E7E0FB; text-align: center; font-size: .84rem; font-weight: 600; line-height: 1.7rem; color: #7a3410; --ico-fill: #ffe0c7; padding: 0 .4rem; min-width: 0; }
+  .steps { display: grid; grid-template-rows: repeat(3, minmax(3.1rem, 4rem)) minmax(3.3rem, 4.2rem); align-content: center; gap: .6rem; min-height: 0; min-width: 0; }
+  .step { min-width: 0; min-height: 0; background: #fff; border: .13rem solid var(--p); border-radius: .9rem; display: grid; grid-template-columns: 2.3rem minmax(0, 1fr) 1.5rem; align-items: center; gap: .5rem; padding: .2rem .6rem; text-align: left; font-size: 1.05rem; font-weight: 700; line-height: 1.15; color: var(--p-deep); }
+  .step i { width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--p); color: #fff; font: 800 1.2rem/2.3rem Outfit, var(--disp); text-align: center; } .step span { min-width: 0; } .step .ico { width: 1.5rem; height: 1.5rem; visibility: hidden; }
+  .step:hover { background: var(--p-soft); } .step.wait { border-color: var(--line); color: #7d8194; background: #fbfafd; } .step.wait i { background: #c9c2e2; }
+  .step.ok { background: #EFFAF3; border-color: #8fd0ab; color: #11623a; --ico-fill: #b5e6c8; } .step.ok i { background: #1f8a53; } .step.ok .ico { visibility: visible; }
+  #go.ready { animation: call 1.4s ease-in-out infinite; } @keyframes call { 50% { box-shadow: 0 0 0 .35rem rgba(124,93,250,.25); } }
+  .steam { animation: steam 2.4s ease-in-out infinite; } @keyframes steam { from { transform: translateY(6px); opacity: 0; } 50% { opacity: .8; } to { transform: translateY(-12px); opacity: 0; } }
+  /* 탭 2: 투명 24홈판 */
+  .plate { --w: 4.2rem; --head: 10.2rem; position: relative; height: 100%; padding: .4rem .5rem .3rem; border-radius: 1.1rem; border: .16rem solid #bfcbe2; overflow: hidden;
+    background: linear-gradient(115deg, transparent 0 32%, rgba(255,255,255,.75) 32% 38%, transparent 38% 42%, rgba(255,255,255,.55) 42% 44%, transparent 44%), linear-gradient(#EDF3FC, #E4ECF9);
+    display: grid; grid-template: 3.2rem repeat(4, minmax(0, 1fr)) / var(--head) repeat(6, minmax(0, 1fr)); gap: 0 .15rem; }
+  .plate > * { min-width: 0; min-height: 0; }
+  .col { display: grid; grid-template-rows: minmax(0, 1fr) 1.2rem; text-align: center; } .col b { font-size: .88rem; line-height: 1.08; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+  .col span.k { font-size: .8rem; line-height: 1.2rem; font-weight: 800; white-space: nowrap; min-width: 0; animation: pop .4s cubic-bezier(.2,1.6,.4,1); }
+  .rh { display: grid; grid-template-rows: minmax(0, .8fr) minmax(0, 1fr); gap: .15rem; padding: .3rem .4rem .4rem 0; border-top: .08rem solid #cfd9ec; } .rh > b { font-size: .95rem; line-height: 1.1; display: flex; align-items: center; min-width: 0; min-height: 0; }
+  .rowb { min-width: 0; min-height: 0; border-radius: .7rem; background: var(--p); color: #fff; font-size: .84rem; font-weight: 700; line-height: 1.12; padding: 0 .4rem; display: flex; align-items: center; justify-content: center; gap: .3rem; --ico-fill: rgba(255,255,255,.3); }
+  .rowb .ico { width: 1.3rem; height: 1.3rem; } .rowb:hover { background: var(--p-deep); } .rowb.ok { background: #DDF5E6; color: #11623a; --ico-fill: #b5e6c8; }
+  .cell { display: grid; grid-template-rows: minmax(0, 1fr) 1.75rem; justify-items: center; border-top: .08rem solid #cfd9ec; padding: .2rem 0 0; }
+  .well { position: relative; align-self: center; width: var(--w); height: var(--w); border-radius: 50%; border: .16rem solid #a9b7d2; background: #fff; box-shadow: inset 0 .25rem .45rem rgba(70,90,130,.28), 0 .1rem 0 #fff; overflow: hidden; display: grid; place-items: center; }
+  .cell:hover .well { border-color: var(--p); } .cell:focus-visible { outline-offset: -.15rem; }
+  .well i { position: absolute; inset: 0; border-radius: 50%; transition: background .55s, opacity .4s; box-shadow: inset 0 .25rem .45rem rgba(70,90,130,.25); } .well i.pp { inset: 23% 14%; border-radius: .25rem; transform: rotate(-14deg); box-shadow: 0 .06rem .15rem rgba(30,36,51,.3); }
+  .well::after { content: ""; position: absolute; left: 20%; top: 12%; width: 30%; height: 16%; border-radius: 50%; background: rgba(255,255,255,.65); transform: rotate(-28deg); }
+  .well:has(.pp)::after { display: none; }
+  .well .cvd { position: relative; z-index: 1; background: #fff; color: #1e2433; border-radius: 1rem; min-width: 1.6rem; font-size: .95rem; font-weight: 800; line-height: 1.5rem; text-align: center; } .well .cvd:empty { display: none; }
+  .cell.hit .well { animation: hit .45s; } @keyframes hit { 30% { transform: scale(1.12); } }
+  .lab2 { font-size: .8rem; line-height: 1.02; font-weight: 700; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; min-width: 0; } .lab2.none { color: #5b6479; font-weight: 500; }
+  html:lang(th) .lab2, html:lang(km) .lab2 { line-height: 1.3; }
+  #pip { position: absolute; left: 0; top: 0; width: 2.2rem; height: 5.6rem; pointer-events: none; opacity: 0; z-index: 3; overflow: visible; transition: opacity .2s; }
+  @media (min-aspect-ratio: 3/2) {
+    html { font-size: min(calc(100vw / 60), calc(100vh / 36), 22px); } .plate { --w: 3.9rem; --head: 15rem; } .rh > b { font-size: 1.05rem; } .col b { font-size: .98rem; } .rowb { font-size: .92rem; } .lab2 { font-size: .86rem; }
+    #p1 { grid-template-columns: minmax(0, 1fr) 20rem; } .lab { grid-template-columns: minmax(0, 1fr) 11rem; } .step { font-size: 1.15rem; }
+  }
+  @media (max-aspect-ratio: 4/5) {
+    html { font-size: min(calc(100vw / 34), calc(100vh / 57), 22px); } .lab { grid-template: "tabs tabs" 3.4rem "panel panel" minmax(0, 1fr) "msg reset" 5rem / minmax(0, 1fr) 6.8rem; }
+    .plate { --w: 3.7rem; --head: 6.7rem; grid-template-rows: 5rem repeat(4, minmax(0, 1fr)); padding: .4rem .3rem; } .col { grid-template-rows: minmax(0, 1fr) 2rem; } .col span.k { line-height: 1rem; } .cvd-mode .col .cvd { display: block; } .cell { grid-template-rows: minmax(0, 1fr) 2.7rem; } .rh { padding-right: .3rem; } .rowb { flex-direction: column; font-size: .8rem; gap: .1rem; padding: 0 .2rem; } .col b { font-size: .8rem; } .col span.k { font-size: .72rem; } .lab2 { font-size: .74rem; }
+    #p1 { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); } #p1 .view { grid-template-rows: minmax(0, 1fr) 2.6rem; } .safe { line-height: 1.2rem; padding-top: .1rem; }
+  }
+
+  /* 실험실 공간: 벽 타일 + 창가 조명 + 원목 실험대 */
+  .view { --hz: 46%; background: #DCD4EC; }
+  .view::before, .view::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; }
+  .view::before { top: 0; bottom: var(--hz); background:
+    linear-gradient(112deg, transparent 18%, rgba(255,255,255,.38) 18.4% 30%, transparent 30.4% 33%, rgba(255,255,255,.3) 33.4% 45%, transparent 45.4%),
+    radial-gradient(90% 120% at 26% 0, rgba(255,253,245,.85), transparent 70%), linear-gradient(transparent 62%, rgba(74,52,120,.2)),
+    linear-gradient(90deg, rgba(255,255,255,.62) .09rem, rgba(108,88,150,.13) .09rem .16rem, transparent .16rem) 0 0 / 5.2rem 100%,
+    linear-gradient(rgba(255,255,255,.62) .09rem, rgba(108,88,150,.13) .09rem .16rem, transparent .16rem) 0 0 / 100% 3.4rem, linear-gradient(#E9E3F5, #D3C9E7); }
+  .view::after { bottom: 0; height: var(--hz); border-top: .12rem solid #FBEBCF; box-shadow: 0 -.35rem .7rem rgba(70,44,90,.2); background:
+    radial-gradient(70% 90% at 32% 18%, rgba(255,250,235,.62), transparent 70%), linear-gradient(rgba(122,74,30,.24), transparent 22% 58%, rgba(112,64,24,.3)), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22700%22%20height%3D%22300%22%3E%3Cfilter%20id%3D%22a%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.005%20.095%22%20numOctaves%3D%224%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.55%200%200%200%200%20.34%200%200%200%200%20.16%201.9%200%200%200%20-.74%22%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%22b%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.02%20.6%22%20numOctaves%3D%222%22%20seed%3D%224%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.4%200%200%200%200%20.24%200%200%200%200%20.1%20.9%200%200%200%20-.42%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20fill%3D%22%23EBCFA3%22%2F%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20filter%3D%22url(%23a)%22%2F%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20filter%3D%22url(%23b)%22%2F%3E%3C%2Fsvg%3E") 0 0 / 46rem 20rem; }
+  .view > * { position: relative; z-index: 1; }
+  .gm { font: 600 9.5px Outfit, sans-serif; fill: #3f5c78; paint-order: stroke; stroke: rgba(255,255,255,.6); stroke-width: 2px; }
+  #p1 .view { display: block; } #p1 svg.scene { position: absolute; inset: 0 0 1.7rem; height: calc(100% - 1.7rem); } .safe { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,251,244,.94); }
+  .steam { animation: steam 3.6s ease-in-out infinite; } @keyframes steam { 0% { transform: translateY(16px) scaleY(.7); opacity: 0; } 35% { opacity: .85; } 70% { opacity: .5; } 100% { transform: translateY(-20px) scaleY(1.15); opacity: 0; } }
+  /* 24홈판: 실험대 위의 투명 아크릴 판 */
+  #p2 { padding: .35rem .4rem .55rem; border-radius: .9rem; background: radial-gradient(70% 80% at 30% 10%, rgba(255,250,235,.55), transparent 70%), linear-gradient(transparent 60%, rgba(112,64,24,.28)), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22700%22%20height%3D%22300%22%3E%3Cfilter%20id%3D%22a%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.005%20.095%22%20numOctaves%3D%224%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.55%200%200%200%200%20.34%200%200%200%200%20.16%201.9%200%200%200%20-.74%22%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%22b%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.02%20.6%22%20numOctaves%3D%222%22%20seed%3D%224%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.4%200%200%200%200%20.24%200%200%200%200%20.1%20.9%200%200%200%20-.42%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20fill%3D%22%23EBCFA3%22%2F%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20filter%3D%22url(%23a)%22%2F%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20filter%3D%22url(%23b)%22%2F%3E%3C%2Fsvg%3E") 0 0 / 46rem 20rem; }
+  .plate { padding: .3rem .4rem .25rem; border: .12rem solid rgba(255,255,255,.95); border-radius: 1rem;
+    background: linear-gradient(115deg, transparent 0 30%, rgba(255,255,255,.5) 30.4% 37%, transparent 37.4% 41%, rgba(255,255,255,.38) 41.4% 43.5%, transparent 44%), linear-gradient(rgba(247,250,255,.86), rgba(226,236,249,.8));
+    box-shadow: inset 0 0 0 .1rem rgba(124,152,179,.45), inset .18rem .18rem .3rem rgba(255,255,255,.95), inset -.2rem -.26rem .4rem rgba(96,122,160,.4), 0 .1rem 0 #b9cbe0, 0 .22rem 0 #93abc6, 0 .5rem .8rem rgba(58,36,18,.45); }
+  .well { border: 0; background: radial-gradient(circle at 50% 62%, rgba(255,255,255,.95), rgba(222,232,245,.85) 62%, rgba(150,172,202,.85)); box-shadow: 0 0 0 .13rem rgba(255,255,255,.95), 0 0 0 .2rem rgba(124,152,179,.75), .06rem .22rem .3rem .14rem rgba(60,84,120,.32); }
+  .cell:hover .well { box-shadow: 0 0 0 .13rem #fff, 0 0 0 .26rem var(--p), .06rem .22rem .3rem .14rem rgba(60,84,120,.32); }
+  .well i { transition: none; } .well i.lq { inset: 5%; box-shadow: none; transform: scale(.3); opacity: 0; transition: transform .5s cubic-bezier(.2,1.3,.4,1), opacity .25s; } .has .well i.lq { transform: none; opacity: 1; }
+  .well i.dye { inset: 5%; background: currentColor; box-shadow: 0 0 .5rem .2rem currentColor; transform: scale(0); opacity: 0; } .well i.dye.on { transform: scale(1.02); opacity: 1; transition: transform .95s cubic-bezier(.2,.6,.3,1), opacity .2s; }
+  .well i.pp { overflow: hidden; border-radius: .16rem; box-shadow: 0 .1rem .2rem rgba(30,36,51,.45); } .well i.pp .dye { inset: -45% -12%; }
+  /* 오목한 벽 그늘, 액체 가장자리의 볼록한 띠, 바닥에 모인 빛 */
+  .well::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%; background: radial-gradient(60% 40% at 58% 84%, rgba(255,255,255,.55), transparent 75%); box-shadow: inset 0 .34rem .5rem rgba(22,24,60,.42), inset 0 -.12rem .22rem rgba(255,255,255,.6), inset 0 0 0 .17rem rgba(255,255,255,.28); }
+  .well::after, .well:has(.pp)::after { display: block; z-index: 1; left: 17%; top: 11%; width: 36%; height: 19%; background: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,.25)); } .well:has(.pp)::after { opacity: .55; } .well .cvd { z-index: 2; }
+  .well i.rg { z-index: 1; inset: 8%; border: .13rem solid #fff; box-shadow: none; opacity: 0; } .cell.hit .rg { animation: rg .75s ease-out; } @keyframes rg { from { transform: scale(.1); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+  @keyframes hit { 30% { transform: scale(1.05); } }
+  #pip { width: 1.7rem; height: 7.6rem; filter: drop-shadow(.25rem .4rem .2rem rgba(50,40,80,.3)); }
+  @media (max-aspect-ratio: 4/5) { #p1 svg.scene { inset: 0 0 2.6rem; height: calc(100% - 2.6rem); } .plate { padding: .3rem .22rem; } #p2 { padding: .35rem .25rem .55rem; } .safe { height: 2.6rem; display: grid; grid-auto-flow: column; justify-content: center; align-items: center; gap: .3rem; padding: 0 .4rem; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="k-sh" ><stop offset="0" stop-color="#3a2412" stop-opacity="0.55"/><stop offset="0.55" stop-color="#3a2412" stop-opacity="0.28"/><stop offset="1" stop-color="#3a2412" stop-opacity="0"/></radialGradient><linearGradient id="k-glass"><stop offset="0" stop-color="#8fb0cc" stop-opacity="0.55"/><stop offset="0.05" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.14" stop-color="#e6f1fa" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.86" stop-color="#d8e8f5" stop-opacity="0.2"/><stop offset="0.95" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#84a5c2" stop-opacity="0.55"/></linearGradient><linearGradient id="k-lx"><stop offset="0" stop-color="#160a40" stop-opacity="0.34"/><stop offset="0.07" stop-color="#160a40" stop-opacity="0.08"/><stop offset="0.15" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.04"/><stop offset="0.7" stop-color="#160a40" stop-opacity="0"/><stop offset="0.9" stop-color="#fff" stop-opacity="0.2"/><stop offset="1" stop-color="#160a40" stop-opacity="0.3"/></linearGradient><linearGradient id="k-ly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.6" stop-color="#160a40" stop-opacity="0.02"/><stop offset="1" stop-color="#160a40" stop-opacity="0.34"/></linearGradient><radialGradient id="k-ca" ><stop offset="0" stop-color="#fff" stop-opacity="0.62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="k-top"><stop offset="0" stop-color="#fff" stop-opacity="0.15"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.6" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#160a40" stop-opacity="0.16"/></linearGradient><linearGradient id="k-spec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.62"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient><linearGradient id="k-rub"><stop offset="0" stop-color="#3f239f" stop-opacity="1"/><stop offset="0.22" stop-color="#7C5DFA" stop-opacity="1"/><stop offset="0.4" stop-color="#c9bbff" stop-opacity="1"/><stop offset="0.56" stop-color="#7C5DFA" stop-opacity="1"/><stop offset="1" stop-color="#351c8c" stop-opacity="1"/></linearGradient><linearGradient id="k-col"><stop offset="0" stop-color="#2b1575" stop-opacity="1"/><stop offset="0.35" stop-color="#8b72ea" stop-opacity="1"/><stop offset="1" stop-color="#2b1575" stop-opacity="1"/></linearGradient><linearGradient id="k-tube"><stop offset="0" stop-color="#7c98b3" stop-opacity="0.75"/><stop offset="0.2" stop-color="#fff" stop-opacity="0.85"/><stop offset="0.45" stop-color="#eaf3fa" stop-opacity="0.3"/><stop offset="0.8" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#7c98b3" stop-opacity="0.75"/></linearGradient><linearGradient id="k-steel"><stop offset="0" stop-color="#77859a" stop-opacity="1"/><stop offset="0.3" stop-color="#f7fafd" stop-opacity="1"/><stop offset="0.55" stop-color="#b4c0cf" stop-opacity="1"/><stop offset="0.8" stop-color="#eef3f8" stop-opacity="1"/><stop offset="1" stop-color="#66748a" stop-opacity="1"/></linearGradient><radialGradient id="k-bub" fx=".36" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.8" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#4f7396" stop-opacity="0.9"/></radialGradient><linearGradient id="k-pap"><stop offset="0" stop-color="#000" stop-opacity="0.16"/><stop offset="0.18" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/></linearGradient><radialGradient id="k-she" cx=".36" cy=".34" r=".78"><stop offset="0" stop-color="#FFEBD3" stop-opacity="1"/><stop offset="0.45" stop-color="#F0C598" stop-opacity="1"/><stop offset="0.85" stop-color="#C98D5B" stop-opacity="1"/><stop offset="1" stop-color="#A66B3C" stop-opacity="1"/></radialGradient><linearGradient id="k-shi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9BD9C" stop-opacity="1"/><stop offset="0.45" stop-color="#FFF6E8" stop-opacity="1"/><stop offset="1" stop-color="#EAD5B9" stop-opacity="1"/></linearGradient><radialGradient id="k-egw" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.55" stop-color="#F6F8FB" stop-opacity="1"/><stop offset="0.85" stop-color="#DDE4EE" stop-opacity="1"/><stop offset="1" stop-color="#B9C4D4" stop-opacity="1"/></radialGradient><radialGradient id="k-egh" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#C7D0DE" stop-opacity="1"/><stop offset="0.6" stop-color="#E6EBF2" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></radialGradient><linearGradient id="k-t1"><stop offset="0" stop-color="#FFFEF8" stop-opacity="1"/><stop offset="1" stop-color="#F6EED6" stop-opacity="1"/></linearGradient><linearGradient id="k-t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF4DF" stop-opacity="1"/><stop offset="1" stop-color="#E9DCB8" stop-opacity="1"/></linearGradient><linearGradient id="k-t3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3D4AB" stop-opacity="1"/><stop offset="1" stop-color="#C9B684" stop-opacity="1"/></linearGradient><filter id="k-b1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="k-b4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter><filter id="k-b8" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter></defs></svg>
+<main class="lab" id="lab">
+  <div class="tabs" role="tablist" data-aria="title">
+    <button type="button" role="tab" id="t1" aria-controls="p1"><svg class="ico" aria-hidden="true"><use href="#ico-leaf"></use></svg><span data-i="tab1"></span></button>
+    <button type="button" role="tab" id="t2" aria-controls="p2"><svg class="ico" aria-hidden="true"><use href="#ico-flask"></use></svg><span data-i="tab2"></span></button>
+  </div>
+  <section class="panel" id="p1" role="tabpanel" aria-labelledby="t1">
+    <div class="view"><svg class="scene" viewBox="0 -16 400 292" role="img" data-aria="viewA">
+      <defs><clipPath id="cb"><path d="M138 97V250C138 268 170 275 210 275S282 268 282 250V97Z"/></clipPath><clipPath id="cf"><path d="M264 151V177C264 187 260 192 256 199L224 243C217 253 230 259 278 259S339 253 332 243L300 199C296 192 292 187 292 177V151Z"/></clipPath><clipPath id="cp"><path d="M236 102L276 148H280L320 102Z"/></clipPath><clipPath id="cut"><rect id="cutR" x="20" y="40" width="300" height="200"/></clipPath>
+        <radialGradient id="c-out" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#A24DB8"/><stop offset=".7" stop-color="#6A2280"/><stop offset="1" stop-color="#42104F"/></radialGradient><radialGradient id="c-shade" cx=".4" cy=".34" r=".72"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2b0a3a" stop-opacity=".5"/></radialGradient>
+        <linearGradient id="c-core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#EADFC9"/></linearGradient><linearGradient id="c-bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0CF9B"/><stop offset="1" stop-color="#D9A866"/></linearGradient><linearGradient id="c-be" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C08A48"/><stop offset="1" stop-color="#8A5A28"/></linearGradient>
+        <linearGradient id="c-bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b98aa"/><stop offset=".34" stop-color="#dfe6ee"/><stop offset=".5" stop-color="#fff"/><stop offset=".62" stop-color="#b9c5d3"/><stop offset=".85" stop-color="#eef3f8"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="c-hd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A87343"/><stop offset=".4" stop-color="#7A4A24"/><stop offset="1" stop-color="#4A2A12"/></linearGradient>
+        <linearGradient id="c-pp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D5D2DD"/><stop offset=".25" stop-color="#fff"/><stop offset=".6" stop-color="#F7F5FA"/><stop offset="1" stop-color="#C9C4D4"/></linearGradient><linearGradient id="c-st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6A45AE"/><stop offset=".4" stop-color="#B79BE8"/><stop offset="1" stop-color="#6A45AE"/></linearGradient></defs>
+      <g id="gCut"><ellipse cx="206" cy="250" rx="196" ry="20" fill="url(#k-sh)" opacity="1"/>
+        <path d="M44 204Q46 200 52 200H352Q358 200 360 204L384 240H20Z" fill="url(#c-bd)"/><path d="M20 240H384V249Q384 254 378 254H26Q20 254 20 249Z" fill="url(#c-be)"/><path d="M20 240.500H384" stroke="#FBE6C2" stroke-width="1.500"/>
+        <g fill="none" stroke="#A8712F" stroke-width=".9" opacity=".5"><path d="M50 206Q150 202 240 207T356 206M42 214Q120 219 200 213T364 216M34 224Q140 219 230 226T372 224M28 233Q110 236 210 231T380 234M250 212Q275 206 300 212T250 212M40 246H180M210 249H370M90 251H150"/></g><ellipse cx="364" cy="221" rx="0" ry="0"/>
+        <ellipse cx="146" cy="221" rx="92" ry="9" fill="url(#k-sh)" id="cabSh"/><g clip-path="url(#cut)"><path d="M219.9 146.5Q220.7 150 220.7 153.5Q220.7 157.1 219.8 160.5Q219 164 217.9 167.3Q216.7 170.7 215.4 174Q214.1 177.3 212.5 180.4Q210.8 183.6 208.7 186.5Q206.6 189.5 204.1 192.2Q201.7 194.9 199.1 197.5Q196.5 200.1 193.6 202.5Q190.8 204.9 187.5 206.8Q184.2 208.7 180.7 210.2Q177.2 211.7 173.7 213.2Q170.2 214.7 166.7 216.3Q163.2 217.9 159.5 218.5Q155.8 219 151.9 219Q148 219 144 219Q140 219 136.1 219Q132.1 219 128.2 219Q124.4 219 120.6 218.4Q116.8 217.9 113.2 216.5Q109.6 215.1 106.1 213.6Q102.6 212.1 99.1 210.5Q95.6 208.9 92.4 207Q89.1 205 86.4 202.5Q83.6 200 81.2 197.3Q78.8 194.6 76.4 191.8Q74 189.1 71.6 186.4Q69.1 183.6 67.1 180.6Q65 177.6 63.7 174.2Q62.4 170.9 61.7 167.4Q61 164 60.6 160.5Q60.1 157 60.1 153.5Q60 150 60.5 146.5Q61 143.1 61.8 139.7Q62.6 136.3 63.4 133Q64.2 129.6 65.2 126.2Q66.1 122.8 67.6 119.6Q69.1 116.3 71.3 113.4Q73.5 110.5 76 107.9Q78.5 105.2 81.1 102.6Q83.6 99.9 86.2 97.3Q88.9 94.7 91.9 92.5Q95 90.2 98.5 88.5Q101.9 86.8 105.6 85.5Q109.3 84.1 113 83Q116.7 81.9 120.6 81.3Q124.4 80.6 128.3 80.4Q132.3 80.2 136.1 80.2Q140 80.2 143.9 80.1Q147.8 80 151.7 80.1Q155.7 80.1 159.6 80.7Q163.4 81.4 167.1 82.8Q170.7 84.1 174.2 85.8Q177.7 87.5 181.1 89.2Q184.5 90.9 187.8 92.8Q191.1 94.7 194.1 97.1Q197 99.4 199.5 102.1Q202.1 104.8 204.3 107.7Q206.6 110.5 208.6 113.5Q210.6 116.5 212.1 119.7Q213.5 123 214.5 126.3Q215.4 129.7 216.3 133Q217.1 136.4 218.1 139.7Q219.2 143.1 219.9 146.5Z" fill="url(#c-out)" stroke="#3d1250" stroke-width="1"/><path d="M218.9 148Q219.5 151.3 220.2 154.7Q220.9 158.1 220.5 161.5Q220 164.9 217.8 167.9Q215.6 170.9 212.8 173.4Q210.1 176 208.3 178.7Q206.4 181.4 205.3 184.5Q204.1 187.6 202.6 190.6Q201 193.6 198.7 196.1Q196.3 198.7 193.8 201.1Q191.2 203.5 188.5 205.9Q185.9 208.3 182.7 210.2Q179.6 212.1 175.9 213Q172.2 213.9 168.5 214.5Q164.8 215.1 161.3 216.3Q157.8 217.4 154.2 217.9Q150.6 218.5 146.8 218.5Q143 218.5 139.3 217.9Q135.6 217.4 132.3 215.8Q128.9 214.2 125.4 213.5Q122 212.7 118.3 212.4Q114.7 212 111.1 211.1Q107.5 210.2 104.1 208.8Q100.8 207.4 97.4 205.8Q94 204.3 90.7 202.5Q87.4 200.6 85 198Q82.6 195.3 81.3 192Q79.9 188.7 78.8 185.5Q77.6 182.4 75.6 179.6Q73.7 176.8 71.7 173.9Q69.6 171.1 68.9 167.8Q68.1 164.5 68.6 161.2Q69.2 157.8 69.7 154.5Q70.3 151.3 70.1 148.1Q69.9 144.9 69.7 141.6Q69.6 138.4 70.1 135.1Q70.6 131.8 71.4 128.6Q72.3 125.3 73.2 122Q74 118.6 75.5 115.4Q77.1 112.2 79.9 109.8Q82.8 107.5 86.4 105.9Q90.1 104.4 93.4 102.8Q96.6 101.2 99.2 98.9Q101.8 96.6 104.5 94.3Q107.3 92 110.7 90.7Q114.1 89.4 117.8 88.8Q121.4 88.3 125 87.7Q128.6 87 132.1 86.1Q135.6 85.2 139.3 84.6Q143 84.1 146.7 84.2Q150.4 84.3 154.2 84.4Q157.9 84.5 161.9 84.6Q165.8 84.6 169.5 85.5Q173.3 86.4 176.3 88.7Q179.3 91 181.6 94Q183.9 97 186.3 99.4Q188.8 101.8 191.9 103.5Q195 105.1 198 107.1Q201.1 109 203.3 111.6Q205.6 114.2 207.3 117.1Q209 120 210.9 122.8Q212.7 125.7 214.4 128.7Q216.1 131.6 217 134.9Q217.8 138.1 218.1 141.4Q218.4 144.7 218.9 148Z" fill="#DDBCE3" stroke="#5d1f74" stroke-width="3.2"/><path d="M218.9 148Q219.5 151.3 220.2 154.7Q220.9 158.1 220.5 161.5Q220 164.9 217.8 167.9Q215.6 170.9 212.8 173.4Q210.1 176 208.3 178.7Q206.4 181.4 205.3 184.5Q204.1 187.6 202.6 190.6Q201 193.6 198.7 196.1Q196.3 198.7 193.8 201.1Q191.2 203.5 188.5 205.9Q185.9 208.3 182.7 210.2Q179.6 212.1 175.9 213Q172.2 213.9 168.5 214.5Q164.8 215.1 161.3 216.3Q157.8 217.4 154.2 217.9Q150.6 218.5 146.8 218.5Q143 218.5 139.3 217.9Q135.6 217.4 132.3 215.8Q128.9 214.2 125.4 213.5Q122 212.7 118.3 212.4Q114.7 212 111.1 211.1Q107.5 210.2 104.1 208.8Q100.8 207.4 97.4 205.8Q94 204.3 90.7 202.5Q87.4 200.6 85 198Q82.6 195.3 81.3 192Q79.9 188.7 78.8 185.5Q77.6 182.4 75.6 179.6Q73.7 176.8 71.7 173.9Q69.6 171.1 68.9 167.8Q68.1 164.5 68.6 161.2Q69.2 157.8 69.7 154.5Q70.3 151.3 70.1 148.1Q69.9 144.9 69.7 141.6Q69.6 138.4 70.1 135.1Q70.6 131.8 71.4 128.6Q72.3 125.3 73.2 122Q74 118.6 75.5 115.4Q77.1 112.2 79.9 109.8Q82.8 107.5 86.4 105.9Q90.1 104.4 93.4 102.8Q96.6 101.2 99.2 98.9Q101.8 96.6 104.5 94.3Q107.3 92 110.7 90.7Q114.1 89.4 117.8 88.8Q121.4 88.3 125 87.7Q128.6 87 132.1 86.1Q135.6 85.2 139.3 84.6Q143 84.1 146.7 84.2Q150.4 84.3 154.2 84.4Q157.9 84.5 161.9 84.6Q165.8 84.6 169.5 85.5Q173.3 86.4 176.3 88.7Q179.3 91 181.6 94Q183.9 97 186.3 99.4Q188.8 101.8 191.9 103.5Q195 105.1 198 107.1Q201.1 109 203.3 111.6Q205.6 114.2 207.3 117.1Q209 120 210.9 122.8Q212.7 125.7 214.4 128.7Q216.1 131.6 217 134.9Q217.8 138.1 218.1 141.4Q218.4 144.7 218.9 148Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="24 10.7" opacity=".8"/><path d="M211.1 149.6Q211.1 152.8 210.8 155.9Q210.6 159 210.4 162.1Q210.3 165.3 209.5 168.4Q208.7 171.5 206.6 174.1Q204.4 176.7 201.5 178.8Q198.7 181 196.6 183.3Q194.5 185.5 193.4 188.5Q192.4 191.4 191.1 194.5Q189.8 197.6 187.4 200Q185.1 202.4 182.1 204.1Q179.2 205.8 176.2 207.4Q173.2 209.1 170.1 210.6Q167 212.2 163.5 213Q160.1 213.9 156.6 214.1Q153 214.3 149.6 214.6Q146.1 215 142.7 215.7Q139.2 216.4 135.7 216.4Q132.2 216.3 128.9 214.9Q125.6 213.5 122.7 211.7Q119.7 209.8 116.6 208.8Q113.5 207.8 110 207.5Q106.4 207.3 102.8 206.6Q99.2 206 96.1 204.3Q93.1 202.7 90.5 200.5Q87.8 198.4 85.3 196.1Q82.8 193.8 80.8 191.2Q78.7 188.6 77.7 185.5Q76.6 182.5 76 179.3Q75.4 176.2 74.1 173.4Q72.9 170.6 71.2 167.8Q69.6 165.1 68.8 162Q68.1 159 68.8 155.9Q69.6 152.8 70.7 149.8Q71.8 146.9 72 143.9Q72.1 140.9 71.8 137.7Q71.4 134.5 71.8 131.3Q72.2 128.1 73.6 125.2Q74.9 122.3 76.7 119.5Q78.5 116.7 80.5 114.1Q82.5 111.4 85.3 109.4Q88.1 107.4 91.6 106.2Q95 105 98.3 103.9Q101.6 102.8 104.3 101Q107 99.2 109.6 97Q112.2 94.7 115.3 93.4Q118.5 92.1 122 91.9Q125.6 91.8 129 91.8Q132.5 91.8 135.9 91.2Q139.2 90.6 142.8 90Q146.3 89.3 149.8 89.5Q153.4 89.6 156.8 90.4Q160.3 91.2 163.7 92Q167.2 92.9 170.5 94.2Q173.7 95.5 176.3 97.7Q178.9 100 180.8 103Q182.6 105.9 184.5 108.4Q186.4 110.9 189.2 112.6Q192 114.3 195.1 116.1Q198.2 117.8 200.4 120.3Q202.5 122.7 203.6 125.7Q204.7 128.7 205.7 131.6Q206.7 134.6 208 137.5Q209.3 140.4 210.2 143.4Q211.1 146.5 211.1 149.6Z" fill="#F6EAF7" stroke="#8d3da2" stroke-width="3.1"/><path d="M211.1 149.6Q211.1 152.8 210.8 155.9Q210.6 159 210.4 162.1Q210.3 165.3 209.5 168.4Q208.7 171.5 206.6 174.1Q204.4 176.7 201.5 178.8Q198.7 181 196.6 183.3Q194.5 185.5 193.4 188.5Q192.4 191.4 191.1 194.5Q189.8 197.6 187.4 200Q185.1 202.4 182.1 204.1Q179.2 205.8 176.2 207.4Q173.2 209.1 170.1 210.6Q167 212.2 163.5 213Q160.1 213.9 156.6 214.1Q153 214.3 149.6 214.6Q146.1 215 142.7 215.7Q139.2 216.4 135.7 216.4Q132.2 216.3 128.9 214.9Q125.6 213.5 122.7 211.7Q119.7 209.8 116.6 208.8Q113.5 207.8 110 207.5Q106.4 207.3 102.8 206.6Q99.2 206 96.1 204.3Q93.1 202.7 90.5 200.5Q87.8 198.4 85.3 196.1Q82.8 193.8 80.8 191.2Q78.7 188.6 77.7 185.5Q76.6 182.5 76 179.3Q75.4 176.2 74.1 173.4Q72.9 170.6 71.2 167.8Q69.6 165.1 68.8 162Q68.1 159 68.8 155.9Q69.6 152.8 70.7 149.8Q71.8 146.9 72 143.9Q72.1 140.9 71.8 137.7Q71.4 134.5 71.8 131.3Q72.2 128.1 73.6 125.2Q74.9 122.3 76.7 119.5Q78.5 116.7 80.5 114.1Q82.5 111.4 85.3 109.4Q88.1 107.4 91.6 106.2Q95 105 98.3 103.9Q101.6 102.8 104.3 101Q107 99.2 109.6 97Q112.2 94.7 115.3 93.4Q118.5 92.1 122 91.9Q125.6 91.8 129 91.8Q132.5 91.8 135.9 91.2Q139.2 90.6 142.8 90Q146.3 89.3 149.8 89.5Q153.4 89.6 156.8 90.4Q160.3 91.2 163.7 92Q167.2 92.9 170.5 94.2Q173.7 95.5 176.3 97.7Q178.9 100 180.8 103Q182.6 105.9 184.5 108.4Q186.4 110.9 189.2 112.6Q192 114.3 195.1 116.1Q198.2 117.8 200.4 120.3Q202.5 122.7 203.6 125.7Q204.7 128.7 205.7 131.6Q206.7 134.6 208 137.5Q209.3 140.4 210.2 143.4Q211.1 146.5 211.1 149.6Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="29.9 17.8" opacity=".8"/><path d="M201.3 151.5Q201.3 154.3 201.6 157.2Q202 160 201.9 162.8Q201.7 165.7 200.3 168.3Q199 170.9 197.1 173.3Q195.3 175.7 194.3 178.3Q193.3 180.9 193 184.1Q192.7 187.2 191.7 190.3Q190.7 193.3 188.3 195.4Q186 197.6 182.9 199Q179.8 200.4 176.8 201.7Q173.9 203 171 204.3Q168 205.5 164.9 206.2Q161.8 206.9 158.6 207.4Q155.5 207.8 152.5 208.7Q149.6 209.6 146.6 210.9Q143.6 212.2 140.4 212.8Q137.2 213.4 134 212.7Q130.8 212 127.8 211Q124.8 209.9 121.6 209.6Q118.4 209.3 114.9 209.5Q111.4 209.6 108.1 209Q104.7 208.3 102.1 206.4Q99.4 204.6 97.2 202.3Q95 200 92.9 197.7Q90.8 195.5 89 193.1Q87.2 190.7 86.1 188Q84.9 185.4 83.7 182.8Q82.5 180.3 80.5 178.1Q78.5 175.9 76 173.7Q73.6 171.5 72.2 168.7Q70.9 166 71.1 163.1Q71.3 160.1 71.8 157.2Q72.3 154.3 72.1 151.5Q71.8 148.6 71.4 145.6Q71 142.6 71.6 139.7Q72.2 136.8 73.9 134.2Q75.5 131.6 77.4 129.2Q79.2 126.8 81 124.4Q82.9 122.1 85.3 120.1Q87.6 118.2 90.4 116.7Q93.2 115.3 95.6 113.6Q98 111.9 99.7 109.3Q101.5 106.8 103.4 104.1Q105.3 101.3 108.1 99.7Q111 98.1 114.4 97.7Q117.8 97.4 121.1 97.3Q124.4 97.1 127.6 96.5Q130.7 95.9 134 95.5Q137.2 95 140.5 95.4Q143.7 95.8 146.8 96.6Q150 97.5 153.1 98.2Q156.1 98.9 159.2 99.8Q162.2 100.8 164.8 102.5Q167.4 104.1 169.6 106.3Q171.8 108.4 174.3 109.9Q176.9 111.5 180.2 112.3Q183.6 113.2 187 114.4Q190.3 115.6 192.5 117.9Q194.7 120.3 195.6 123.2Q196.6 126.2 197.4 129Q198.2 131.9 199.3 134.6Q200.3 137.3 201 140.1Q201.6 143 201.5 145.8Q201.4 148.7 201.3 151.5Z" fill="#E6CCEB" stroke="#7B2E90" stroke-width="2.9"/><path d="M201.3 151.5Q201.3 154.3 201.6 157.2Q202 160 201.9 162.8Q201.7 165.7 200.3 168.3Q199 170.9 197.1 173.3Q195.3 175.7 194.3 178.3Q193.3 180.9 193 184.1Q192.7 187.2 191.7 190.3Q190.7 193.3 188.3 195.4Q186 197.6 182.9 199Q179.8 200.4 176.8 201.7Q173.9 203 171 204.3Q168 205.5 164.9 206.2Q161.8 206.9 158.6 207.4Q155.5 207.8 152.5 208.7Q149.6 209.6 146.6 210.9Q143.6 212.2 140.4 212.8Q137.2 213.4 134 212.7Q130.8 212 127.8 211Q124.8 209.9 121.6 209.6Q118.4 209.3 114.9 209.5Q111.4 209.6 108.1 209Q104.7 208.3 102.1 206.4Q99.4 204.6 97.2 202.3Q95 200 92.9 197.7Q90.8 195.5 89 193.1Q87.2 190.7 86.1 188Q84.9 185.4 83.7 182.8Q82.5 180.3 80.5 178.1Q78.5 175.9 76 173.7Q73.6 171.5 72.2 168.7Q70.9 166 71.1 163.1Q71.3 160.1 71.8 157.2Q72.3 154.3 72.1 151.5Q71.8 148.6 71.4 145.6Q71 142.6 71.6 139.7Q72.2 136.8 73.9 134.2Q75.5 131.6 77.4 129.2Q79.2 126.8 81 124.4Q82.9 122.1 85.3 120.1Q87.6 118.2 90.4 116.7Q93.2 115.3 95.6 113.6Q98 111.9 99.7 109.3Q101.5 106.8 103.4 104.1Q105.3 101.3 108.1 99.7Q111 98.1 114.4 97.7Q117.8 97.4 121.1 97.3Q124.4 97.1 127.6 96.5Q130.7 95.9 134 95.5Q137.2 95 140.5 95.4Q143.7 95.8 146.8 96.6Q150 97.5 153.1 98.2Q156.1 98.9 159.2 99.8Q162.2 100.8 164.8 102.5Q167.4 104.1 169.6 106.3Q171.8 108.4 174.3 109.9Q176.9 111.5 180.2 112.3Q183.6 113.2 187 114.4Q190.3 115.6 192.5 117.9Q194.7 120.3 195.6 123.2Q196.6 126.2 197.4 129Q198.2 131.9 199.3 134.6Q200.3 137.3 201 140.1Q201.6 143 201.5 145.8Q201.4 148.7 201.3 151.5Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="24.9 13.9" opacity=".8"/><path d="M202.5 153.4Q203.5 156 203.1 158.7Q202.6 161.3 200.8 163.8Q199 166.2 197.3 168.4Q195.6 170.6 194.9 173Q194.1 175.4 193.7 178Q193.2 180.6 192.2 183Q191.2 185.5 189.8 187.8Q188.3 190.1 186.8 192.5Q185.4 194.9 183.5 197.2Q181.6 199.4 178.9 200.7Q176.1 202 172.9 202.4Q169.6 202.8 166.7 203.3Q163.8 203.8 161.3 205.1Q158.7 206.5 156.1 207.8Q153.4 209.1 150.4 209.2Q147.4 209.3 144.4 208.5Q141.5 207.7 138.7 207.1Q135.9 206.5 133 206.6Q130.1 206.6 127.2 206.6Q124.2 206.5 121.3 205.9Q118.5 205.3 115.6 204.6Q112.7 203.9 109.6 203.2Q106.5 202.5 103.8 201.1Q101 199.8 99.4 197.3Q97.7 194.8 96.9 191.9Q96.2 189 95 186.6Q93.9 184.2 91.8 182.4Q89.8 180.5 87.9 178.5Q86 176.4 85.1 173.9Q84.3 171.4 84.2 168.8Q84.1 166.1 83.6 163.6Q83.2 161.1 82.5 158.5Q81.8 156 81.6 153.4Q81.5 150.8 81.9 148.2Q82.3 145.6 82.6 142.9Q82.8 140.2 82.9 137.4Q83.1 134.5 84.3 132Q85.5 129.4 88.2 127.7Q90.9 126 94 124.8Q97.1 123.7 99.3 122.1Q101.5 120.5 103.1 118.3Q104.6 116.1 106.5 114.1Q108.4 112 110.9 110.7Q113.4 109.3 116 108.3Q118.7 107.2 121.3 106Q124 104.7 126.8 103.8Q129.6 102.8 132.5 102.6Q135.5 102.4 138.5 102.6Q141.5 102.7 144.5 102.4Q147.5 102.1 150.6 101.7Q153.7 101.3 156.7 102.1Q159.7 102.8 162 105Q164.3 107.1 166.2 109.4Q168.2 111.7 170.5 113Q172.8 114.4 175.6 115.2Q178.4 116.1 181 117.4Q183.6 118.6 185.7 120.4Q187.9 122.2 189.9 124.1Q192 126 194.1 128Q196.2 130 197.5 132.5Q198.9 134.9 199.1 137.7Q199.4 140.4 199.5 143.1Q199.7 145.7 200.6 148.2Q201.5 150.8 202.5 153.4Z" fill="#F1E1F3" stroke="#5d1f74" stroke-width="2.8"/><path d="M202.5 153.4Q203.5 156 203.1 158.7Q202.6 161.3 200.8 163.8Q199 166.2 197.3 168.4Q195.6 170.6 194.9 173Q194.1 175.4 193.7 178Q193.2 180.6 192.2 183Q191.2 185.5 189.8 187.8Q188.3 190.1 186.8 192.5Q185.4 194.9 183.5 197.2Q181.6 199.4 178.9 200.7Q176.1 202 172.9 202.4Q169.6 202.8 166.7 203.3Q163.8 203.8 161.3 205.1Q158.7 206.5 156.1 207.8Q153.4 209.1 150.4 209.2Q147.4 209.3 144.4 208.5Q141.5 207.7 138.7 207.1Q135.9 206.5 133 206.6Q130.1 206.6 127.2 206.6Q124.2 206.5 121.3 205.9Q118.5 205.3 115.6 204.6Q112.7 203.9 109.6 203.2Q106.5 202.5 103.8 201.1Q101 199.8 99.4 197.3Q97.7 194.8 96.9 191.9Q96.2 189 95 186.6Q93.9 184.2 91.8 182.4Q89.8 180.5 87.9 178.5Q86 176.4 85.1 173.9Q84.3 171.4 84.2 168.8Q84.1 166.1 83.6 163.6Q83.2 161.1 82.5 158.5Q81.8 156 81.6 153.4Q81.5 150.8 81.9 148.2Q82.3 145.6 82.6 142.9Q82.8 140.2 82.9 137.4Q83.1 134.5 84.3 132Q85.5 129.4 88.2 127.7Q90.9 126 94 124.8Q97.1 123.7 99.3 122.1Q101.5 120.5 103.1 118.3Q104.6 116.1 106.5 114.1Q108.4 112 110.9 110.7Q113.4 109.3 116 108.3Q118.7 107.2 121.3 106Q124 104.7 126.8 103.8Q129.6 102.8 132.5 102.6Q135.5 102.4 138.5 102.6Q141.5 102.7 144.5 102.4Q147.5 102.1 150.6 101.7Q153.7 101.3 156.7 102.1Q159.7 102.8 162 105Q164.3 107.1 166.2 109.4Q168.2 111.7 170.5 113Q172.8 114.4 175.6 115.2Q178.4 116.1 181 117.4Q183.6 118.6 185.7 120.4Q187.9 122.2 189.9 124.1Q192 126 194.1 128Q196.2 130 197.5 132.5Q198.9 134.9 199.1 137.7Q199.4 140.4 199.5 143.1Q199.7 145.7 200.6 148.2Q201.5 150.8 202.5 153.4Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="28.1 11.5" opacity=".8"/><path d="M196.8 155.3Q196.4 157.7 195.8 160Q195.2 162.3 194.8 164.6Q194.5 166.9 194 169.2Q193.5 171.4 192.3 173.5Q191.1 175.6 189.9 177.6Q188.7 179.6 188.1 182.1Q187.6 184.5 187.2 187.3Q186.9 190.1 185.4 192.3Q183.9 194.5 181.1 195.5Q178.4 196.6 175.4 197Q172.4 197.5 169.9 198.3Q167.4 199.2 165.1 200.4Q162.9 201.6 160.4 202.4Q157.9 203.2 155.3 203.5Q152.7 203.8 150.2 204.2Q147.6 204.6 145 205.2Q142.4 205.8 139.7 205.8Q137.1 205.8 134.5 205Q132 204.2 129.5 203.5Q127 202.8 124.1 202.8Q121.3 202.9 118.2 203Q115.1 203 112.6 201.8Q110 200.7 108.5 198.3Q107 196 105.9 193.5Q104.7 191.1 103.3 189.2Q101.8 187.3 100.2 185.5Q98.6 183.7 97.4 181.6Q96.2 179.6 95 177.6Q93.9 175.5 92.4 173.5Q90.8 171.6 89.3 169.4Q87.8 167.3 87.4 164.9Q87 162.5 87.6 160.1Q88.3 157.7 88.7 155.3Q89 153 88.5 150.5Q88 148.1 87.7 145.5Q87.4 142.9 88.5 140.6Q89.6 138.3 91.9 136.5Q94.2 134.8 96.4 133.2Q98.5 131.7 100.3 130Q102 128.2 103.7 126.6Q105.5 124.9 107.5 123.5Q109.5 122.1 111.3 120.4Q113.1 118.8 114.8 116.6Q116.4 114.5 118.5 112.7Q120.5 110.8 123.2 110.2Q126 109.6 128.9 109.9Q131.8 110.3 134.4 110.2Q137.1 110.2 139.8 109.4Q142.4 108.7 145.2 108.2Q147.9 107.8 150.6 108.6Q153.2 109.3 155.6 110.7Q158 112.1 160.2 113.3Q162.5 114.5 164.9 115.5Q167.2 116.5 169.3 117.8Q171.4 119.1 173.4 120.6Q175.4 122 177.8 123.1Q180.2 124.1 183.1 125Q186.1 125.9 188.5 127.4Q190.8 128.9 191.7 131.4Q192.6 133.8 192.7 136.5Q192.7 139.2 193.1 141.5Q193.6 143.9 194.7 146.1Q195.8 148.2 196.5 150.6Q197.1 152.9 196.8 155.3Z" fill="#DDBCE3" stroke="#8d3da2" stroke-width="2.6"/><path d="M196.8 155.3Q196.4 157.7 195.8 160Q195.2 162.3 194.8 164.6Q194.5 166.9 194 169.2Q193.5 171.4 192.3 173.5Q191.1 175.6 189.9 177.6Q188.7 179.6 188.1 182.1Q187.6 184.5 187.2 187.3Q186.9 190.1 185.4 192.3Q183.9 194.5 181.1 195.5Q178.4 196.6 175.4 197Q172.4 197.5 169.9 198.3Q167.4 199.2 165.1 200.4Q162.9 201.6 160.4 202.4Q157.9 203.2 155.3 203.5Q152.7 203.8 150.2 204.2Q147.6 204.6 145 205.2Q142.4 205.8 139.7 205.8Q137.1 205.8 134.5 205Q132 204.2 129.5 203.5Q127 202.8 124.1 202.8Q121.3 202.9 118.2 203Q115.1 203 112.6 201.8Q110 200.7 108.5 198.3Q107 196 105.9 193.5Q104.7 191.1 103.3 189.2Q101.8 187.3 100.2 185.5Q98.6 183.7 97.4 181.6Q96.2 179.6 95 177.6Q93.9 175.5 92.4 173.5Q90.8 171.6 89.3 169.4Q87.8 167.3 87.4 164.9Q87 162.5 87.6 160.1Q88.3 157.7 88.7 155.3Q89 153 88.5 150.5Q88 148.1 87.7 145.5Q87.4 142.9 88.5 140.6Q89.6 138.3 91.9 136.5Q94.2 134.8 96.4 133.2Q98.5 131.7 100.3 130Q102 128.2 103.7 126.6Q105.5 124.9 107.5 123.5Q109.5 122.1 111.3 120.4Q113.1 118.8 114.8 116.6Q116.4 114.5 118.5 112.7Q120.5 110.8 123.2 110.2Q126 109.6 128.9 109.9Q131.8 110.3 134.4 110.2Q137.1 110.2 139.8 109.4Q142.4 108.7 145.2 108.2Q147.9 107.8 150.6 108.6Q153.2 109.3 155.6 110.7Q158 112.1 160.2 113.3Q162.5 114.5 164.9 115.5Q167.2 116.5 169.3 117.8Q171.4 119.1 173.4 120.6Q175.4 122 177.8 123.1Q180.2 124.1 183.1 125Q186.1 125.9 188.5 127.4Q190.8 128.9 191.7 131.4Q192.6 133.8 192.7 136.5Q192.7 139.2 193.1 141.5Q193.6 143.9 194.7 146.1Q195.8 148.2 196.5 150.6Q197.1 152.9 196.8 155.3Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="15.3 11.5" opacity=".8"/><path d="M185.1 157.5Q186.7 159.5 187.8 161.7Q188.8 163.9 188.5 166.1Q188.1 168.3 187 170.4Q185.8 172.4 184.8 174.3Q183.7 176.3 182.4 178.2Q181.2 180 179.3 181.5Q177.5 183 175.6 184.3Q173.7 185.5 172.3 187.2Q170.9 188.8 169.8 190.7Q168.6 192.7 166.8 194.1Q165.1 195.6 162.7 196.1Q160.2 196.6 157.9 196.9Q155.5 197.2 153.5 198.3Q151.6 199.5 149.6 201.1Q147.6 202.8 145.3 203.8Q142.9 204.8 140.4 204.7Q137.9 204.6 135.5 204.1Q133 203.6 130.6 203.1Q128.3 202.5 126.1 201.5Q123.9 200.5 122 199Q120.2 197.4 118.4 196.1Q116.6 194.8 114.4 194.3Q112.1 193.7 109.5 193.4Q106.9 193 104.9 191.8Q102.9 190.6 101.8 188.6Q100.7 186.6 99.7 184.7Q98.7 182.7 97 181.2Q95.3 179.7 93.4 178.1Q91.5 176.5 90.5 174.5Q89.4 172.5 89.1 170.3Q88.9 168.1 88.8 166Q88.7 163.8 88.7 161.6Q88.8 159.5 89.7 157.4Q90.6 155.3 92.1 153.5Q93.5 151.6 94.4 149.8Q95.2 148 94.9 145.8Q94.7 143.6 94.4 141.1Q94.1 138.7 95.1 136.7Q96.1 134.7 98 133.3Q100 131.9 101.8 130.5Q103.7 129.1 105.2 127.4Q106.7 125.8 108.4 124.2Q110.2 122.6 112.4 121.7Q114.6 120.8 116.9 120.1Q119.2 119.5 121.5 118.7Q123.7 118 126.1 117.5Q128.4 117.1 130.8 117.5Q133.3 118 135.6 118.8Q137.9 119.7 140.1 119.8Q142.3 119.8 144.8 118.9Q147.2 117.9 149.9 117.2Q152.6 116.6 155 117.1Q157.4 117.7 159.4 119.1Q161.4 120.5 163.3 121.8Q165.2 123.2 167.2 124.4Q169.2 125.6 170.9 127.2Q172.5 128.7 173.7 130.6Q174.9 132.5 176.2 134.3Q177.4 136 179 137.6Q180.6 139.2 181.7 141.1Q182.8 143 182.8 145.2Q182.8 147.4 182.5 149.5Q182.2 151.7 182.8 153.6Q183.5 155.5 185.1 157.5Z" fill="#F6EAF7" stroke="#7B2E90" stroke-width="2.4"/><path d="M185.1 157.5Q186.7 159.5 187.8 161.7Q188.8 163.9 188.5 166.1Q188.1 168.3 187 170.4Q185.8 172.4 184.8 174.3Q183.7 176.3 182.4 178.2Q181.2 180 179.3 181.5Q177.5 183 175.6 184.3Q173.7 185.5 172.3 187.2Q170.9 188.8 169.8 190.7Q168.6 192.7 166.8 194.1Q165.1 195.6 162.7 196.1Q160.2 196.6 157.9 196.9Q155.5 197.2 153.5 198.3Q151.6 199.5 149.6 201.1Q147.6 202.8 145.3 203.8Q142.9 204.8 140.4 204.7Q137.9 204.6 135.5 204.1Q133 203.6 130.6 203.1Q128.3 202.5 126.1 201.5Q123.9 200.5 122 199Q120.2 197.4 118.4 196.1Q116.6 194.8 114.4 194.3Q112.1 193.7 109.5 193.4Q106.9 193 104.9 191.8Q102.9 190.6 101.8 188.6Q100.7 186.6 99.7 184.7Q98.7 182.7 97 181.2Q95.3 179.7 93.4 178.1Q91.5 176.5 90.5 174.5Q89.4 172.5 89.1 170.3Q88.9 168.1 88.8 166Q88.7 163.8 88.7 161.6Q88.8 159.5 89.7 157.4Q90.6 155.3 92.1 153.5Q93.5 151.6 94.4 149.8Q95.2 148 94.9 145.8Q94.7 143.6 94.4 141.1Q94.1 138.7 95.1 136.7Q96.1 134.7 98 133.3Q100 131.9 101.8 130.5Q103.7 129.1 105.2 127.4Q106.7 125.8 108.4 124.2Q110.2 122.6 112.4 121.7Q114.6 120.8 116.9 120.1Q119.2 119.5 121.5 118.7Q123.7 118 126.1 117.5Q128.4 117.1 130.8 117.5Q133.3 118 135.6 118.8Q137.9 119.7 140.1 119.8Q142.3 119.8 144.8 118.9Q147.2 117.9 149.9 117.2Q152.6 116.6 155 117.1Q157.4 117.7 159.4 119.1Q161.4 120.5 163.3 121.8Q165.2 123.2 167.2 124.4Q169.2 125.6 170.9 127.2Q172.5 128.7 173.7 130.6Q174.9 132.5 176.2 134.3Q177.4 136 179 137.6Q180.6 139.2 181.7 141.1Q182.8 143 182.8 145.2Q182.8 147.4 182.5 149.5Q182.2 151.7 182.8 153.6Q183.5 155.5 185.1 157.5Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="25 10.1" opacity=".8"/><path d="M179.7 159.4Q179.3 161.3 178.5 163Q177.6 164.7 177.2 166.4Q176.7 168.1 177.1 170Q177.6 171.9 178.1 174Q178.6 176.2 177.9 178Q177.3 179.8 175.6 181.2Q173.8 182.5 172.2 183.7Q170.6 184.9 169.5 186.5Q168.4 188.1 167.3 189.9Q166.1 191.6 164.4 192.7Q162.6 193.8 160.5 194.3Q158.4 194.9 156.4 195.4Q154.3 195.9 152.3 196.4Q150.3 196.9 148.2 196.8Q146.1 196.8 144.1 196.4Q142 196 140.1 196.1Q138.1 196.3 136.1 197.4Q134 198.5 131.7 199.4Q129.4 200.3 127.2 199.9Q125.1 199.6 123.3 198.3Q121.5 196.9 119.8 195.7Q118.1 194.5 116.2 193.7Q114.3 192.9 112.5 191.9Q110.7 190.9 109.4 189.4Q108.1 188 107 186.4Q105.9 184.8 104.6 183.4Q103.3 182 102.1 180.4Q101 178.9 100.7 177Q100.4 175.2 100.4 173.3Q100.4 171.5 99.5 169.8Q98.7 168.2 96.9 166.6Q95.2 165 93.9 163.2Q92.6 161.3 92.8 159.3Q93 157.3 94.2 155.5Q95.4 153.7 96.4 152Q97.4 150.3 98.1 148.6Q98.9 146.8 100 145.3Q101.1 143.7 102.6 142.4Q104.1 141.1 105.3 139.6Q106.5 138.2 107.4 136.5Q108.4 134.8 109.7 133.4Q111.1 132 113.1 131.4Q115.2 130.8 117.2 130.3Q119.2 129.8 120.8 128.6Q122.4 127.4 123.9 125.6Q125.4 123.9 127.3 122.7Q129.2 121.5 131.5 121.5Q133.7 121.5 135.9 122.2Q138.1 122.8 140.2 123.3Q142.3 123.8 144.3 124.3Q146.3 124.9 148.1 125.8Q149.9 126.7 151.7 127.7Q153.4 128.6 155.4 129Q157.4 129.4 159.6 129.5Q161.9 129.7 163.8 130.6Q165.7 131.5 166.8 133.1Q167.9 134.8 168.9 136.5Q169.9 138.1 171.6 139.3Q173.3 140.5 175.3 141.6Q177.3 142.7 178.6 144.3Q179.9 145.9 180.1 147.9Q180.4 149.9 180.3 151.9Q180.1 153.9 180.1 155.7Q180.1 157.6 179.7 159.4Z" fill="#E6CCEB" stroke="#5d1f74" stroke-width="2.3"/><path d="M179.7 159.4Q179.3 161.3 178.5 163Q177.6 164.7 177.2 166.4Q176.7 168.1 177.1 170Q177.6 171.9 178.1 174Q178.6 176.2 177.9 178Q177.3 179.8 175.6 181.2Q173.8 182.5 172.2 183.7Q170.6 184.9 169.5 186.5Q168.4 188.1 167.3 189.9Q166.1 191.6 164.4 192.7Q162.6 193.8 160.5 194.3Q158.4 194.9 156.4 195.4Q154.3 195.9 152.3 196.4Q150.3 196.9 148.2 196.8Q146.1 196.8 144.1 196.4Q142 196 140.1 196.1Q138.1 196.3 136.1 197.4Q134 198.5 131.7 199.4Q129.4 200.3 127.2 199.9Q125.1 199.6 123.3 198.3Q121.5 196.9 119.8 195.7Q118.1 194.5 116.2 193.7Q114.3 192.9 112.5 191.9Q110.7 190.9 109.4 189.4Q108.1 188 107 186.4Q105.9 184.8 104.6 183.4Q103.3 182 102.1 180.4Q101 178.9 100.7 177Q100.4 175.2 100.4 173.3Q100.4 171.5 99.5 169.8Q98.7 168.2 96.9 166.6Q95.2 165 93.9 163.2Q92.6 161.3 92.8 159.3Q93 157.3 94.2 155.5Q95.4 153.7 96.4 152Q97.4 150.3 98.1 148.6Q98.9 146.8 100 145.3Q101.1 143.7 102.6 142.4Q104.1 141.1 105.3 139.6Q106.5 138.2 107.4 136.5Q108.4 134.8 109.7 133.4Q111.1 132 113.1 131.4Q115.2 130.8 117.2 130.3Q119.2 129.8 120.8 128.6Q122.4 127.4 123.9 125.6Q125.4 123.9 127.3 122.7Q129.2 121.5 131.5 121.5Q133.7 121.5 135.9 122.2Q138.1 122.8 140.2 123.3Q142.3 123.8 144.3 124.3Q146.3 124.9 148.1 125.8Q149.9 126.7 151.7 127.7Q153.4 128.6 155.4 129Q157.4 129.4 159.6 129.5Q161.9 129.7 163.8 130.6Q165.7 131.5 166.8 133.1Q167.9 134.8 168.9 136.5Q169.9 138.1 171.6 139.3Q173.3 140.5 175.3 141.6Q177.3 142.7 178.6 144.3Q179.9 145.9 180.1 147.9Q180.4 149.9 180.3 151.9Q180.1 153.9 180.1 155.7Q180.1 157.6 179.7 159.4Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="25.4 10.4" opacity=".8"/><path d="M180.3 161.5Q181.4 163.1 181.7 164.8Q181.9 166.5 180.8 168.1Q179.6 169.6 177.8 170.9Q176 172.1 174.9 173.3Q173.8 174.6 173.4 176.1Q173.1 177.5 172.6 179.1Q172.1 180.6 171.1 181.8Q170.1 183.1 169.1 184.4Q168 185.7 167.1 187.1Q166.1 188.5 164.8 189.7Q163.5 190.9 161.8 191.5Q160 192 158.2 192.3Q156.4 192.7 154.8 193.5Q153.2 194.3 151.7 195.4Q150.1 196.6 148.2 196.9Q146.4 197.3 144.5 196.5Q142.6 195.7 140.9 194.5Q139.2 193.4 137.6 192.9Q136 192.5 134.3 192.5Q132.5 192.5 130.8 192.3Q129.1 192 127.4 191.6Q125.7 191.1 123.9 190.7Q122.1 190.3 120.1 189.9Q118.2 189.4 116.7 188.4Q115.3 187.3 114.6 185.6Q114 183.9 113.4 182.3Q112.9 180.7 111.7 179.5Q110.6 178.3 109.2 177.1Q107.7 175.9 107.1 174.3Q106.5 172.8 107 171Q107.5 169.3 108 167.7Q108.5 166.1 108.4 164.6Q108.3 163.1 108 161.6Q107.7 160 107.7 158.5Q107.7 156.9 107.8 155.3Q107.9 153.7 107.7 152Q107.6 150.2 107.7 148.4Q107.8 146.6 109 145.2Q110.2 143.9 112.3 143.2Q114.3 142.5 116 141.8Q117.8 141.1 118.9 139.9Q120 138.7 121.1 137.3Q122.1 135.9 123.7 135.2Q125.3 134.4 127.2 134.3Q129.1 134.1 130.8 133.9Q132.5 133.6 134.1 133Q135.7 132.4 137.4 132Q139.1 131.5 140.8 131.4Q142.6 131.3 144.4 131Q146.2 130.7 148.1 130.1Q150.1 129.5 152.1 129.4Q154.1 129.3 155.7 130.4Q157.3 131.5 158.4 133.3Q159.5 135 160.6 136.4Q161.6 137.8 163.2 138.4Q164.7 139.1 166.4 139.8Q168 140.5 169.2 141.7Q170.3 142.9 171.2 144.3Q172 145.6 173 146.9Q174.1 148.1 175.2 149.4Q176.3 150.7 176.9 152.2Q177.5 153.7 177.7 155.3Q178 156.8 178.6 158.3Q179.3 159.9 180.3 161.5Z" fill="#F1E1F3" stroke="#8d3da2" stroke-width="2.1"/><path d="M180.3 161.5Q181.4 163.1 181.7 164.8Q181.9 166.5 180.8 168.1Q179.6 169.6 177.8 170.9Q176 172.1 174.9 173.3Q173.8 174.6 173.4 176.1Q173.1 177.5 172.6 179.1Q172.1 180.6 171.1 181.8Q170.1 183.1 169.1 184.4Q168 185.7 167.1 187.1Q166.1 188.5 164.8 189.7Q163.5 190.9 161.8 191.5Q160 192 158.2 192.3Q156.4 192.7 154.8 193.5Q153.2 194.3 151.7 195.4Q150.1 196.6 148.2 196.9Q146.4 197.3 144.5 196.5Q142.6 195.7 140.9 194.5Q139.2 193.4 137.6 192.9Q136 192.5 134.3 192.5Q132.5 192.5 130.8 192.3Q129.1 192 127.4 191.6Q125.7 191.1 123.9 190.7Q122.1 190.3 120.1 189.9Q118.2 189.4 116.7 188.4Q115.3 187.3 114.6 185.6Q114 183.9 113.4 182.3Q112.9 180.7 111.7 179.5Q110.6 178.3 109.2 177.1Q107.7 175.9 107.1 174.3Q106.5 172.8 107 171Q107.5 169.3 108 167.7Q108.5 166.1 108.4 164.6Q108.3 163.1 108 161.6Q107.7 160 107.7 158.5Q107.7 156.9 107.8 155.3Q107.9 153.7 107.7 152Q107.6 150.2 107.7 148.4Q107.8 146.6 109 145.2Q110.2 143.9 112.3 143.2Q114.3 142.5 116 141.8Q117.8 141.1 118.9 139.9Q120 138.7 121.1 137.3Q122.1 135.9 123.7 135.2Q125.3 134.4 127.2 134.3Q129.1 134.1 130.8 133.9Q132.5 133.6 134.1 133Q135.7 132.4 137.4 132Q139.1 131.5 140.8 131.4Q142.6 131.3 144.4 131Q146.2 130.7 148.1 130.1Q150.1 129.5 152.1 129.4Q154.1 129.3 155.7 130.4Q157.3 131.5 158.4 133.3Q159.5 135 160.6 136.4Q161.6 137.8 163.2 138.4Q164.7 139.1 166.4 139.8Q168 140.5 169.2 141.7Q170.3 142.9 171.2 144.3Q172 145.6 173 146.9Q174.1 148.1 175.2 149.4Q176.3 150.7 176.9 152.2Q177.5 153.7 177.7 155.3Q178 156.8 178.6 158.3Q179.3 159.9 180.3 161.5Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="24.5 14.4" opacity=".8"/><path d="M171.9 163.5Q172.2 164.9 172.3 166.2Q172.4 167.6 172.5 169Q172.5 170.4 172.2 171.8Q171.8 173.1 170.7 174.2Q169.7 175.3 168.5 176.3Q167.4 177.3 166.8 178.5Q166.2 179.7 165.8 181.1Q165.4 182.5 164.3 183.5Q163.2 184.4 161.5 184.7Q159.8 185.1 158.3 185.3Q156.7 185.5 155.6 186.2Q154.5 187 153.6 188.2Q152.6 189.3 151.4 190.2Q150.2 191.1 148.7 191.7Q147.3 192.2 145.8 192.7Q144.3 193.2 142.8 193.5Q141.2 193.8 139.6 193.5Q138.1 193.1 136.7 192.1Q135.3 191 134.1 190.2Q132.8 189.3 131.4 189.1Q129.9 189 128.3 188.9Q126.7 188.9 125.4 188.2Q124.1 187.5 123.4 186.3Q122.6 185 121.8 183.9Q121 182.8 119.8 182.1Q118.5 181.4 117.2 180.7Q115.8 179.9 114.8 178.9Q113.7 177.9 112.9 176.7Q112.1 175.6 111.2 174.4Q110.2 173.2 109.6 171.9Q109 170.6 109.4 169.1Q109.9 167.6 111 166.2Q112.1 164.9 112.7 163.7Q113.4 162.5 113.1 161.2Q112.8 159.9 112.5 158.5Q112.1 157.1 112.6 155.8Q113 154.5 114 153.5Q115 152.4 115.8 151.4Q116.5 150.3 117.1 149Q117.6 147.7 118.4 146.5Q119.2 145.4 120.4 144.5Q121.5 143.6 122.7 142.7Q123.8 141.8 124.9 140.7Q126 139.6 127.4 138.9Q128.8 138.3 130.5 138.5Q132.3 138.8 134 139.5Q135.7 140.3 137.1 140.4Q138.5 140.6 139.8 139.9Q141.2 139.3 142.7 138.7Q144.2 138.1 145.7 138.1Q147.2 138.2 148.6 138.6Q150 139 151.5 139.3Q153 139.6 154.5 139.9Q156 140.3 157.3 141.1Q158.5 141.9 159.5 142.9Q160.6 143.9 161.8 144.7Q163 145.6 164.4 146.2Q165.8 146.9 166.7 148.1Q167.7 149.2 167.6 150.8Q167.6 152.4 167.2 153.9Q166.9 155.4 167.2 156.6Q167.6 157.8 168.7 158.8Q169.8 159.8 170.7 161Q171.6 162.2 171.9 163.5Z" fill="#DDBCE3" stroke="#7B2E90" stroke-width="2"/><path d="M171.9 163.5Q172.2 164.9 172.3 166.2Q172.4 167.6 172.5 169Q172.5 170.4 172.2 171.8Q171.8 173.1 170.7 174.2Q169.7 175.3 168.5 176.3Q167.4 177.3 166.8 178.5Q166.2 179.7 165.8 181.1Q165.4 182.5 164.3 183.5Q163.2 184.4 161.5 184.7Q159.8 185.1 158.3 185.3Q156.7 185.5 155.6 186.2Q154.5 187 153.6 188.2Q152.6 189.3 151.4 190.2Q150.2 191.1 148.7 191.7Q147.3 192.2 145.8 192.7Q144.3 193.2 142.8 193.5Q141.2 193.8 139.6 193.5Q138.1 193.1 136.7 192.1Q135.3 191 134.1 190.2Q132.8 189.3 131.4 189.1Q129.9 189 128.3 188.9Q126.7 188.9 125.4 188.2Q124.1 187.5 123.4 186.3Q122.6 185 121.8 183.9Q121 182.8 119.8 182.1Q118.5 181.4 117.2 180.7Q115.8 179.9 114.8 178.9Q113.7 177.9 112.9 176.7Q112.1 175.6 111.2 174.4Q110.2 173.2 109.6 171.9Q109 170.6 109.4 169.1Q109.9 167.6 111 166.2Q112.1 164.9 112.7 163.7Q113.4 162.5 113.1 161.2Q112.8 159.9 112.5 158.5Q112.1 157.1 112.6 155.8Q113 154.5 114 153.5Q115 152.4 115.8 151.4Q116.5 150.3 117.1 149Q117.6 147.7 118.4 146.5Q119.2 145.4 120.4 144.5Q121.5 143.6 122.7 142.7Q123.8 141.8 124.9 140.7Q126 139.6 127.4 138.9Q128.8 138.3 130.5 138.5Q132.3 138.8 134 139.5Q135.7 140.3 137.1 140.4Q138.5 140.6 139.8 139.9Q141.2 139.3 142.7 138.7Q144.2 138.1 145.7 138.1Q147.2 138.2 148.6 138.6Q150 139 151.5 139.3Q153 139.6 154.5 139.9Q156 140.3 157.3 141.1Q158.5 141.9 159.5 142.9Q160.6 143.9 161.8 144.7Q163 145.6 164.4 146.2Q165.8 146.9 166.7 148.1Q167.7 149.2 167.6 150.8Q167.6 152.4 167.2 153.9Q166.9 155.4 167.2 156.6Q167.6 157.8 168.7 158.8Q169.8 159.8 170.7 161Q171.6 162.2 171.9 163.5Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="24.2 9.2" opacity=".8"/><path d="M160.2 165.8Q160.5 166.8 160.7 167.8Q161 168.9 160.9 169.9Q160.8 171 160.7 172Q160.5 173.1 160.5 174.3Q160.6 175.4 160.4 176.6Q160.3 177.8 159.3 178.6Q158.3 179.4 156.8 179.7Q155.2 180 153.9 180.3Q152.6 180.6 151.9 181.3Q151.2 182.1 150.7 183.1Q150.1 184.1 149.3 184.8Q148.4 185.5 147.3 185.9Q146.2 186.2 145.1 186.6Q144 187 142.9 187.5Q141.9 188 140.7 188.3Q139.5 188.5 138.3 188.4Q137.1 188.3 135.9 188.2Q134.7 188.2 133.5 188.5Q132.2 188.8 130.9 188.8Q129.6 188.8 128.6 188Q127.6 187.2 127 185.9Q126.4 184.6 125.7 183.7Q125.1 182.8 124 182.4Q123 182.1 121.8 181.8Q120.6 181.5 119.6 180.9Q118.6 180.3 117.8 179.5Q117 178.7 116.2 177.9Q115.3 177.2 114.5 176.3Q113.7 175.4 113.5 174.3Q113.3 173.2 113.5 172.1Q113.7 170.9 113.6 169.9Q113.4 168.9 112.9 167.8Q112.3 166.8 112.1 165.7Q111.9 164.6 112.7 163.6Q113.4 162.6 114.6 161.8Q115.7 161 116.3 160.2Q117 159.4 117.1 158.4Q117.2 157.3 117.3 156.2Q117.5 155.1 118 154.2Q118.5 153.2 119.1 152.3Q119.6 151.3 120.2 150.3Q120.9 149.2 121.8 148.5Q122.8 147.7 124.1 147.6Q125.5 147.5 126.8 147.6Q128.2 147.7 129.3 147.4Q130.4 147.1 131.4 146.4Q132.4 145.7 133.5 145.4Q134.7 145 135.9 145.4Q137.1 145.8 138.2 146.4Q139.3 147 140.4 147.1Q141.5 147.3 142.7 147.2Q143.9 147 145.1 147.1Q146.3 147.2 147.4 147.4Q148.6 147.7 149.9 148Q151.1 148.2 152.4 148.5Q153.7 148.9 154.6 149.7Q155.4 150.5 155.6 151.9Q155.8 153.2 155.8 154.4Q155.9 155.7 156.5 156.5Q157.1 157.3 158.1 158Q159 158.7 159.6 159.7Q160.2 160.6 160.2 161.7Q160.1 162.7 160 163.8Q159.9 164.8 160.2 165.8Z" fill="#F6EAF7" stroke="#5d1f74" stroke-width="1.8"/><path d="M160.2 165.8Q160.5 166.8 160.7 167.8Q161 168.9 160.9 169.9Q160.8 171 160.7 172Q160.5 173.1 160.5 174.3Q160.6 175.4 160.4 176.6Q160.3 177.8 159.3 178.6Q158.3 179.4 156.8 179.7Q155.2 180 153.9 180.3Q152.6 180.6 151.9 181.3Q151.2 182.1 150.7 183.1Q150.1 184.1 149.3 184.8Q148.4 185.5 147.3 185.9Q146.2 186.2 145.1 186.6Q144 187 142.9 187.5Q141.9 188 140.7 188.3Q139.5 188.5 138.3 188.4Q137.1 188.3 135.9 188.2Q134.7 188.2 133.5 188.5Q132.2 188.8 130.9 188.8Q129.6 188.8 128.6 188Q127.6 187.2 127 185.9Q126.4 184.6 125.7 183.7Q125.1 182.8 124 182.4Q123 182.1 121.8 181.8Q120.6 181.5 119.6 180.9Q118.6 180.3 117.8 179.5Q117 178.7 116.2 177.9Q115.3 177.2 114.5 176.3Q113.7 175.4 113.5 174.3Q113.3 173.2 113.5 172.1Q113.7 170.9 113.6 169.9Q113.4 168.9 112.9 167.8Q112.3 166.8 112.1 165.7Q111.9 164.6 112.7 163.6Q113.4 162.6 114.6 161.8Q115.7 161 116.3 160.2Q117 159.4 117.1 158.4Q117.2 157.3 117.3 156.2Q117.5 155.1 118 154.2Q118.5 153.2 119.1 152.3Q119.6 151.3 120.2 150.3Q120.9 149.2 121.8 148.5Q122.8 147.7 124.1 147.6Q125.5 147.5 126.8 147.6Q128.2 147.7 129.3 147.4Q130.4 147.1 131.4 146.4Q132.4 145.7 133.5 145.4Q134.7 145 135.9 145.4Q137.1 145.8 138.2 146.4Q139.3 147 140.4 147.1Q141.5 147.3 142.7 147.2Q143.9 147 145.1 147.1Q146.3 147.2 147.4 147.4Q148.6 147.7 149.9 148Q151.1 148.2 152.4 148.5Q153.7 148.9 154.6 149.7Q155.4 150.5 155.6 151.9Q155.8 153.2 155.8 154.4Q155.9 155.7 156.5 156.5Q157.1 157.3 158.1 158Q159 158.7 159.6 159.7Q160.2 160.6 160.2 161.7Q160.1 162.7 160 163.8Q159.9 164.8 160.2 165.8Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="26.6 11.1" opacity=".8"/><path d="M157.1 167.9Q156.9 168.7 157.1 169.5Q157.3 170.3 157.5 171.1Q157.7 171.9 157.5 172.7Q157.3 173.5 156.7 174.2Q156.1 174.8 155.6 175.4Q155 176.1 154.5 176.7Q154 177.3 153.3 177.7Q152.5 178.2 151.7 178.4Q150.8 178.7 150.3 179.2Q149.7 179.7 149.5 180.6Q149.2 181.5 148.8 182.5Q148.4 183.5 147.6 183.9Q146.8 184.3 145.8 184.2Q144.8 184.1 143.9 184.1Q143 184.1 142.1 184.3Q141.3 184.5 140.4 184.6Q139.6 184.8 138.7 184.6Q137.8 184.4 137 184.1Q136.2 183.8 135.3 183.6Q134.5 183.5 133.7 183.2Q132.9 183 132.3 182.4Q131.6 181.9 131.1 181.2Q130.7 180.5 129.9 180.2Q129.2 180 128 180Q126.9 180 125.8 179.8Q124.7 179.6 124.1 178.9Q123.6 178.2 123.5 177.3Q123.4 176.4 123.3 175.6Q123.2 174.7 122.9 174Q122.6 173.3 122.5 172.5Q122.4 171.7 122.6 171Q122.7 170.2 122.7 169.5Q122.7 168.7 122.4 168Q122.2 167.2 122.2 166.4Q122.2 165.7 122.7 165Q123.3 164.3 123.9 163.7Q124.4 163.2 124.5 162.4Q124.6 161.6 124.4 160.6Q124.2 159.6 124.4 158.7Q124.6 157.8 125.3 157.3Q126.1 156.8 127.1 156.5Q128 156.3 128.9 156Q129.7 155.7 130.6 155.4Q131.4 155.1 132.3 155.1Q133.1 155 134 154.9Q134.8 154.9 135.6 154.5Q136.3 154.2 137.1 153.6Q137.8 153 138.7 152.8Q139.6 152.6 140.4 153Q141.3 153.3 142 153.7Q142.8 154.1 143.7 154Q144.6 153.9 145.7 153.7Q146.7 153.4 147.6 153.6Q148.6 153.7 149.2 154.4Q149.9 155 150.4 155.7Q150.9 156.5 151.4 157.1Q151.9 157.7 152.3 158.5Q152.7 159.2 152.9 159.9Q153 160.7 153.3 161.4Q153.6 162 154.4 162.5Q155.2 163 156.1 163.5Q157 164 157.4 164.8Q157.8 165.5 157.6 166.3Q157.3 167.2 157.1 167.9Z" fill="#E6CCEB" stroke="#8d3da2" stroke-width="1.6"/><path d="M157.1 167.9Q156.9 168.7 157.1 169.5Q157.3 170.3 157.5 171.1Q157.7 171.9 157.5 172.7Q157.3 173.5 156.7 174.2Q156.1 174.8 155.6 175.4Q155 176.1 154.5 176.7Q154 177.3 153.3 177.7Q152.5 178.2 151.7 178.4Q150.8 178.7 150.3 179.2Q149.7 179.7 149.5 180.6Q149.2 181.5 148.8 182.5Q148.4 183.5 147.6 183.9Q146.8 184.3 145.8 184.2Q144.8 184.1 143.9 184.1Q143 184.1 142.1 184.3Q141.3 184.5 140.4 184.6Q139.6 184.8 138.7 184.6Q137.8 184.4 137 184.1Q136.2 183.8 135.3 183.6Q134.5 183.5 133.7 183.2Q132.9 183 132.3 182.4Q131.6 181.9 131.1 181.2Q130.7 180.5 129.9 180.2Q129.2 180 128 180Q126.9 180 125.8 179.8Q124.7 179.6 124.1 178.9Q123.6 178.2 123.5 177.3Q123.4 176.4 123.3 175.6Q123.2 174.7 122.9 174Q122.6 173.3 122.5 172.5Q122.4 171.7 122.6 171Q122.7 170.2 122.7 169.5Q122.7 168.7 122.4 168Q122.2 167.2 122.2 166.4Q122.2 165.7 122.7 165Q123.3 164.3 123.9 163.7Q124.4 163.2 124.5 162.4Q124.6 161.6 124.4 160.6Q124.2 159.6 124.4 158.7Q124.6 157.8 125.3 157.3Q126.1 156.8 127.1 156.5Q128 156.3 128.9 156Q129.7 155.7 130.6 155.4Q131.4 155.1 132.3 155.1Q133.1 155 134 154.9Q134.8 154.9 135.6 154.5Q136.3 154.2 137.1 153.6Q137.8 153 138.7 152.8Q139.6 152.6 140.4 153Q141.3 153.3 142 153.7Q142.8 154.1 143.7 154Q144.6 153.9 145.7 153.7Q146.7 153.4 147.6 153.6Q148.6 153.7 149.2 154.4Q149.9 155 150.4 155.7Q150.9 156.5 151.4 157.1Q151.9 157.7 152.3 158.5Q152.7 159.2 152.9 159.9Q153 160.7 153.3 161.4Q153.6 162 154.4 162.5Q155.2 163 156.1 163.5Q157 164 157.4 164.8Q157.8 165.5 157.6 166.3Q157.3 167.2 157.1 167.9Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="21.4 9.2" opacity=".8"/><path d="M153.9 170.2Q153.6 170.6 153.7 171.1Q153.7 171.6 154 172.1Q154.4 172.6 154.6 173.2Q154.8 173.8 154.5 174.3Q154.2 174.8 153.7 175.1Q153.2 175.5 152.8 175.8Q152.3 176.2 151.9 176.5Q151.5 176.8 151 177Q150.5 177.3 149.9 177.4Q149.4 177.6 149.1 178Q148.8 178.3 148.6 178.9Q148.3 179.5 147.9 179.9Q147.5 180.3 146.9 180.3Q146.3 180.4 145.7 180.3Q145.1 180.2 144.6 180.3Q144.1 180.4 143.5 180.7Q143 181 142.4 181.2Q141.8 181.3 141.3 181.1Q140.7 180.9 140.2 180.6Q139.7 180.3 139.2 180Q138.7 179.8 138.3 179.4Q137.9 179.1 137.6 178.7Q137.3 178.2 137 177.9Q136.6 177.5 136.1 177.4Q135.5 177.3 134.8 177.2Q134 177.2 133.5 176.9Q132.9 176.6 132.8 176.1Q132.7 175.5 132.7 175Q132.7 174.4 132.4 174Q132.2 173.5 131.9 173.1Q131.6 172.7 131.5 172.2Q131.4 171.7 131.6 171.1Q131.7 170.6 131.9 170.2Q132 169.7 132.1 169.2Q132.1 168.7 132.4 168.3Q132.7 167.9 133.1 167.5Q133.6 167.2 133.8 166.8Q134.1 166.4 134 165.8Q133.9 165.3 133.8 164.6Q133.7 163.9 134 163.4Q134.3 162.9 134.9 162.7Q135.5 162.5 136.1 162.4Q136.7 162.3 137.2 162Q137.7 161.8 138.2 161.6Q138.7 161.4 139.2 161.3Q139.8 161.2 140.3 161.2Q140.9 161.2 141.4 161.1Q141.9 161 142.5 160.8Q143 160.7 143.5 160.9Q144.1 161 144.5 161.3Q145 161.6 145.5 161.7Q146 161.8 146.7 161.6Q147.3 161.4 148.1 161.2Q148.8 161 149.3 161.3Q149.9 161.5 150.2 162Q150.5 162.5 150.7 163Q151 163.5 151.3 163.9Q151.6 164.4 151.9 164.8Q152.1 165.3 152.2 165.7Q152.3 166.2 152.5 166.7Q152.7 167.1 153.1 167.4Q153.5 167.8 153.9 168.2Q154.2 168.7 154.2 169.2Q154.1 169.7 153.9 170.2Z" fill="#F1E1F3" stroke="#7B2E90" stroke-width="1.5"/><path d="M153.9 170.2Q153.6 170.6 153.7 171.1Q153.7 171.6 154 172.1Q154.4 172.6 154.6 173.2Q154.8 173.8 154.5 174.3Q154.2 174.8 153.7 175.1Q153.2 175.5 152.8 175.8Q152.3 176.2 151.9 176.5Q151.5 176.8 151 177Q150.5 177.3 149.9 177.4Q149.4 177.6 149.1 178Q148.8 178.3 148.6 178.9Q148.3 179.5 147.9 179.9Q147.5 180.3 146.9 180.3Q146.3 180.4 145.7 180.3Q145.1 180.2 144.6 180.3Q144.1 180.4 143.5 180.7Q143 181 142.4 181.2Q141.8 181.3 141.3 181.1Q140.7 180.9 140.2 180.6Q139.7 180.3 139.2 180Q138.7 179.8 138.3 179.4Q137.9 179.1 137.6 178.7Q137.3 178.2 137 177.9Q136.6 177.5 136.1 177.4Q135.5 177.3 134.8 177.2Q134 177.2 133.5 176.9Q132.9 176.6 132.8 176.1Q132.7 175.5 132.7 175Q132.7 174.4 132.4 174Q132.2 173.5 131.9 173.1Q131.6 172.7 131.5 172.2Q131.4 171.7 131.6 171.1Q131.7 170.6 131.9 170.2Q132 169.7 132.1 169.2Q132.1 168.7 132.4 168.3Q132.7 167.9 133.1 167.5Q133.6 167.2 133.8 166.8Q134.1 166.4 134 165.8Q133.9 165.3 133.8 164.6Q133.7 163.9 134 163.4Q134.3 162.9 134.9 162.7Q135.5 162.5 136.1 162.4Q136.7 162.3 137.2 162Q137.7 161.8 138.2 161.6Q138.7 161.4 139.2 161.3Q139.8 161.2 140.3 161.2Q140.9 161.2 141.4 161.1Q141.9 161 142.5 160.8Q143 160.7 143.5 160.9Q144.1 161 144.5 161.3Q145 161.6 145.5 161.7Q146 161.8 146.7 161.6Q147.3 161.4 148.1 161.2Q148.8 161 149.3 161.3Q149.9 161.5 150.2 162Q150.5 162.5 150.7 163Q151 163.5 151.3 163.9Q151.6 164.4 151.9 164.8Q152.1 165.3 152.2 165.7Q152.3 166.2 152.5 166.7Q152.7 167.1 153.1 167.4Q153.5 167.8 153.9 168.2Q154.2 168.7 154.2 169.2Q154.1 169.7 153.9 170.2Z" fill="none" stroke="#B679C6" stroke-width=".7" stroke-dasharray="27.6 15.5" opacity=".8"/><g fill="none" stroke="#FFFBFF" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M140 212q-18.4 -8 -46 -14"/><path d="M140 206.6q17.4 -9 43.6 -16.2"/><path d="M140 201.2q-16.5 -10 -41.2 -18.4"/><path d="M140 195.8q15.5 -11 38.8 -20.6"/><path d="M140 190.4q-14.6 -12 -36.4 -22.8"/><path d="M140 185q13.6 -13 34 -25"/><path d="M140 179.6q-12.6 -14 -31.6 -27.2"/><path d="M140 174.2q11.7 -15 29.2 -29.4"/><path d="M140 168.8q-10.7 -16 -26.8 -31.6"/><path d="M140 163.4q9.8 -17 24.4 -33.8"/><path d="M140 158q-8.8 -18 -22 -36"/></g><path d="M124 219C130 204 134 186 136 160Q140 148 144 160C146 186 151 204 158 219Z" fill="url(#c-core)"/>
+  <path d="M219.3 146.6Q219.7 150 219.7 153.5Q219.8 157 219.1 160.4Q218.4 163.8 217.2 167.2Q216 170.5 214.6 173.7Q213.3 176.9 211.8 180.1Q210.2 183.3 208.3 186.3Q206.4 189.4 204.1 192.2Q201.8 195 199.3 197.7Q196.8 200.4 194.1 203Q191.5 205.7 188.3 207.9Q185.2 210.1 181.6 211.6Q178 213.1 174.2 214.1Q170.4 215.1 166.7 216.1Q162.9 217.1 159.2 218Q155.5 219 151.7 219Q147.8 219 143.9 219Q140 219 136.1 219Q132.2 219 128.3 219Q124.4 219 120.6 218.5Q116.7 218.1 113 216.9Q109.4 215.7 105.8 214.1Q102.3 212.6 98.8 211Q95.3 209.3 91.9 207.5Q88.5 205.7 85.6 203.3Q82.6 200.9 80.3 198.1Q78 195.2 76.1 192.1Q74.2 189 72.4 186Q70.5 183 68.6 180Q66.7 176.9 65.2 173.7Q63.7 170.5 62.8 167.2Q61.8 163.8 61.1 160.4Q60.4 157 60 153.5Q59.5 150 59.7 146.5Q59.8 143 60.6 139.6Q61.4 136.1 62.5 132.8Q63.6 129.4 64.7 126.1Q65.8 122.7 67.2 119.4Q68.6 116.1 70.7 113.2Q72.8 110.2 75.6 107.6Q78.3 105.1 81.3 102.8Q84.2 100.5 87.1 98.2Q90 95.9 92.9 93.7Q95.9 91.4 99.2 89.5Q102.4 87.6 105.9 86Q109.4 84.5 113 83.1Q116.6 81.7 120.4 80.6Q124.2 79.5 128.1 79Q132.1 78.6 136 78.8Q140 78.9 143.9 79.3Q147.8 79.7 151.7 80Q155.6 80.4 159.5 81Q163.4 81.6 167.1 82.9Q170.7 84.1 174.1 86Q177.5 87.8 180.7 89.8Q183.9 91.7 187.1 93.7Q190.2 95.7 193.2 97.9Q196.3 100.1 199 102.6Q201.7 105.1 204.2 107.8Q206.6 110.5 209 113.3Q211.3 116.2 213.2 119.3Q215.1 122.4 216.3 125.8Q217.4 129.2 217.8 132.7Q218.3 136.2 218.6 139.6Q218.9 143.1 219.3 146.6Z" fill="url(#c-shade)"/><path d="M74 128C82 102 104 85 130 81" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5" filter="url(#k-b1)"/></g><path id="face" fill="none" stroke="#F7E9FA" stroke-width="2" opacity="0"/>
+        <g id="pileSh" opacity="0"><ellipse cx="300" cy="233" rx="62" ry="9" fill="url(#k-sh)" opacity="1"/></g><g id="pile"><g data-x="299.3" data-y="233.9" opacity="0"><g transform="rotate(-21)"><path d="M-15.3 0.7L-13.4 -3.6Q-4.6 -4.1 1.5 -2.9T13.4 -3.4L15.3 1.7Q6.9 3.4 0.8 3.6T-14.6 3.6Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13.4 2Q-4.6 1.1 1.5 1.6T14.2 0.8" fill="none" stroke="#EFD9F3" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M-15.3 0.7L-13.4 -3.6Q-4.6 -4.1 1.5 -2.9T13.4 -3.4" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="344.7" data-y="231.2" opacity="0"><g transform="rotate(6)"><path d="M-15.2 0.7L-12.8 -3.3Q-4.6 0.2 1.5 -2.7T12.8 -1.9L15.2 2.7Q6.9 5.1 0.8 3.3T-14.3 3.3Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-12.8 1.8Q-4.6 3.5 1.5 1.5T13.8 1.9" fill="none" stroke="#EFD9F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M-15.2 0.7L-12.8 -3.3Q-4.6 0.2 1.5 -2.7T12.8 -1.9" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="305" data-y="229.8" opacity="0"><g transform="rotate(-22)"><path d="M-12.8 0.6L-9.3 -3Q-3.8 -2.4 1.3 -2.4T9.3 -2.5L12.8 1.7Q5.7 3.4 0.6 3T-11.4 3Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-9.3 1.7Q-3.8 1.6 1.3 1.4T10.7 1" fill="none" stroke="#EFD9F3" stroke-width="1.7" stroke-linecap="round" opacity=".9"/><path d="M-12.8 0.6L-9.3 -3Q-3.8 -2.4 1.3 -2.4T9.3 -2.5" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="285.4" data-y="227.7" opacity="0"><g transform="rotate(16)"><path d="M-15.3 0.7L-13.1 -3.6Q-4.6 -3.6 1.5 -2.9T13.1 -3.3L15.3 1.8Q6.9 3.6 0.8 3.6T-14.4 3.6Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13.1 2Q-4.6 1.4 1.5 1.6T14 0.9" fill="none" stroke="#EFD9F3" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M-15.3 0.7L-13.1 -3.6Q-4.6 -3.6 1.5 -2.9T13.1 -3.3" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="325.1" data-y="229.2" opacity="0"><g transform="rotate(18)"><path d="M-12 0.7L-9.3 -3.3Q-3.6 -4.5 1.2 -2.7T9.3 -3.4L12 1.3Q5.4 2.8 0.6 3.3T-10.9 3.3Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-9.3 1.8Q-3.6 0.6 1.2 1.5T10.4 0.5" fill="none" stroke="#EFD9F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M-12 0.7L-9.3 -3.3Q-3.6 -4.5 1.2 -2.7T9.3 -3.4" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="296.3" data-y="229" opacity="0"><g transform="rotate(20)"><path d="M-13 0.7L-11.8 -3.5Q-3.9 -0.2 1.3 -2.8T11.8 -2.2L13 2.8Q5.9 5.2 0.7 3.5T-12.5 3.5Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-11.8 1.9Q-3.9 3.4 1.3 1.6T12.3 1.9" fill="none" stroke="#EFD9F3" stroke-width="1.9" stroke-linecap="round" opacity=".9"/><path d="M-13 0.7L-11.8 -3.5Q-3.9 -0.2 1.3 -2.8T11.8 -2.2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="311.1" data-y="224.8" opacity="0"><g transform="rotate(36)"><path d="M-16.6 0.5L-13 -2.7Q-5 -3.4 1.7 -2.2T13 -2.7L16.6 1.1Q7.4 2.4 0.8 2.7T-15.1 2.7Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13 1.5Q-5 0.7 1.7 1.2T14.4 0.5" fill="none" stroke="#EFD9F3" stroke-width="1.5" stroke-linecap="round" opacity=".9"/><path d="M-16.6 0.5L-13 -2.7Q-5 -3.4 1.7 -2.2T13 -2.7" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="319.2" data-y="226.1" opacity="0"><g transform="rotate(35)"><path d="M-16.2 0.5L-14.9 -2.6Q-4.8 -5.7 1.6 -2.1T14.9 -3.3L16.2 0.4Q7.3 1.1 0.8 2.6T-15.6 2.6Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-14.9 1.4Q-4.8 -0.8 1.6 1.2T15.4 -0.3" fill="none" stroke="#EFD9F3" stroke-width="1.4" stroke-linecap="round" opacity=".9"/><path d="M-16.2 0.5L-14.9 -2.6Q-4.8 -5.7 1.6 -2.1T14.9 -3.3" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="278.6" data-y="221.4" opacity="0"><g transform="rotate(-2)"><path d="M-12.9 0.6L-11 -3.1Q-3.9 -4 1.3 -2.5T11 -3.1L12.9 1.3Q5.8 2.6 0.6 3.1T-12.2 3.1Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-11 1.7Q-3.9 0.7 1.3 1.4T11.8 0.5" fill="none" stroke="#EFD9F3" stroke-width="1.7" stroke-linecap="round" opacity=".9"/><path d="M-12.9 0.6L-11 -3.1Q-3.9 -4 1.3 -2.5T11 -3.1" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="326.4" data-y="223.3" opacity="0"><g transform="rotate(31)"><path d="M-17.8 0.6L-16.3 -2.8Q-5.3 -0.5 1.8 -2.3T16.3 -1.8L17.8 2.1Q8 4 0.9 2.8T-17.2 2.8Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-16.3 1.6Q-5.3 2.6 1.8 1.3T16.9 1.4" fill="none" stroke="#EFD9F3" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><path d="M-17.8 0.6L-16.3 -2.8Q-5.3 -0.5 1.8 -2.3T16.3 -1.8" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="313.6" data-y="224.8" opacity="0"><g transform="rotate(-13)"><path d="M-18.9 0.6L-17 -2.8Q-5.7 -4.9 1.9 -2.2T17 -3.2L18.9 0.8Q8.5 1.7 0.9 2.8T-18.2 2.8Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-17 1.5Q-5.7 -0.2 1.9 1.3T17.8 0.1" fill="none" stroke="#EFD9F3" stroke-width="1.5" stroke-linecap="round" opacity=".9"/><path d="M-18.9 0.6L-17 -2.8Q-5.7 -4.9 1.9 -2.2T17 -3.2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="331.9" data-y="221.4" opacity="0"><g transform="rotate(-20)"><path d="M-18.7 0.5L-16.9 -2.7Q-5.6 -1.8 1.9 -2.2T16.9 -2.2L18.7 1.6Q8.4 3.2 0.9 2.7T-18 2.7Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-16.9 1.5Q-5.6 1.7 1.9 1.2T17.6 1" fill="none" stroke="#EFD9F3" stroke-width="1.5" stroke-linecap="round" opacity=".9"/><path d="M-18.7 0.5L-16.9 -2.7Q-5.6 -1.8 1.9 -2.2T16.9 -2.2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="330.6" data-y="221.5" opacity="0"><g transform="rotate(25)"><path d="M-15.5 0.5L-14.5 -2.6Q-4.7 -6.9 1.6 -2T14.5 -3.6L15.5 0Q7 0.4 0.8 2.6T-15.1 2.6Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-14.5 1.4Q-4.7 -1.6 1.6 1.2T14.9 -0.6" fill="none" stroke="#EFD9F3" stroke-width="1.4" stroke-linecap="round" opacity=".9"/><path d="M-15.5 0.5L-14.5 -2.6Q-4.7 -6.9 1.6 -2T14.5 -3.6" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="269.4" data-y="220.3" opacity="0"><g transform="rotate(4)"><path d="M-13.9 0.6L-10 -3Q-4.2 -1.8 1.4 -2.4T10 -2.3L13.9 1.8Q6.3 3.5 0.7 3T-12.4 3Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-10 1.6Q-4.2 1.9 1.4 1.3T11.6 1.1" fill="none" stroke="#EFD9F3" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><path d="M-13.9 0.6L-10 -3Q-4.2 -1.8 1.4 -2.4T10 -2.3" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="301" data-y="217.2" opacity="0"><g transform="rotate(-7)"><path d="M-15.5 0.7L-11.7 -3.6Q-4.6 -6.7 1.5 -2.8T11.7 -4.1L15.5 0.9Q7 2 0.8 3.6T-13.9 3.6Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-11.7 2Q-4.6 -0.4 1.5 1.6T13.2 0" fill="none" stroke="#EFD9F3" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M-15.5 0.7L-11.7 -3.6Q-4.6 -6.7 1.5 -2.8T11.7 -4.1" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="313.8" data-y="220.3" opacity="0"><g transform="rotate(12)"><path d="M-14.8 0.5L-13.1 -2.6Q-4.4 -2.9 1.5 -2.1T13.1 -2.5L14.8 1.2Q6.7 2.5 0.7 2.6T-14.2 2.6Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13.1 1.4Q-4.4 0.9 1.5 1.2T13.8 0.6" fill="none" stroke="#EFD9F3" stroke-width="1.4" stroke-linecap="round" opacity=".9"/><path d="M-14.8 0.5L-13.1 -2.6Q-4.4 -2.9 1.5 -2.1T13.1 -2.5" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="313.7" data-y="220.6" opacity="0"><g transform="rotate(13)"><path d="M-12.1 0.7L-9.9 -3.6Q-3.6 -2.1 1.2 -2.9T9.9 -2.8L12.1 2.3Q5.5 4.4 0.6 3.6T-11.2 3.6Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-9.9 2Q-3.6 2.3 1.2 1.6T10.8 1.4" fill="none" stroke="#EFD9F3" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M-12.1 0.7L-9.9 -3.6Q-3.6 -2.1 1.2 -2.9T9.9 -2.8" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="293" data-y="214" opacity="0"><g transform="rotate(-10)"><path d="M-16.1 0.7L-12.4 -3.3Q-4.8 -3 1.6 -2.6T12.4 -2.9L16.1 1.7Q7.2 3.5 0.8 3.3T-14.6 3.3Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-12.4 1.8Q-4.8 1.5 1.6 1.5T13.9 0.9" fill="none" stroke="#EFD9F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M-16.1 0.7L-12.4 -3.3Q-4.8 -3 1.6 -2.6T12.4 -2.9" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="279.7" data-y="217.4" opacity="0"><g transform="rotate(13)"><path d="M-13.3 0.6L-11.3 -3.2Q-4 -4.8 1.3 -2.6T11.3 -3.4L13.3 1.1Q6 2.4 0.7 3.2T-12.5 3.2Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-11.3 1.8Q-4 0.3 1.3 1.4T12.1 0.3" fill="none" stroke="#EFD9F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M-13.3 0.6L-11.3 -3.2Q-4 -4.8 1.3 -2.6T11.3 -3.4" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="317" data-y="212.3" opacity="0"><g transform="rotate(29)"><path d="M-18 0.7L-16.7 -3.7Q-5.4 -7.6 1.8 -3T16.7 -4.5L18 0.7Q8.1 1.8 0.9 3.7T-17.5 3.7Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-16.7 2Q-5.4 -0.8 1.8 1.7T17.2 -0.2" fill="none" stroke="#EFD9F3" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M-18 0.7L-16.7 -3.7Q-5.4 -7.6 1.8 -3T16.7 -4.5" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="313.7" data-y="214.6" opacity="0"><g transform="rotate(33)"><path d="M-17.8 0.6L-16.7 -3.2Q-5.3 -3.6 1.8 -2.5T16.7 -3L17.8 1.5Q8 3 0.9 3.2T-17.3 3.2Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-16.7 1.7Q-5.3 1 1.8 1.4T17.1 0.7" fill="none" stroke="#EFD9F3" stroke-width="1.7" stroke-linecap="round" opacity=".9"/><path d="M-17.8 0.6L-16.7 -3.2Q-5.3 -3.6 1.8 -2.5T16.7 -3" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="284.2" data-y="212.8" opacity="0"><g transform="rotate(4)"><path d="M-12 0.6L-9.4 -3.2Q-3.6 -6.5 1.2 -2.6T9.4 -3.9L12 0.6Q5.4 1.5 0.6 3.2T-11 3.2Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-9.4 1.8Q-3.6 -0.7 1.2 1.4T10.4 -0.2" fill="none" stroke="#EFD9F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M-12 0.6L-9.4 -3.2Q-3.6 -6.5 1.2 -2.6T9.4 -3.9" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="302.7" data-y="213.4" opacity="0"><g transform="rotate(23)"><path d="M-14.8 0.6L-13 -3.2Q-4.4 -0.1 1.5 -2.6T13 -2L14.8 2.5Q6.7 4.8 0.7 3.2T-14.1 3.2Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13 1.8Q-4.4 3.1 1.5 1.4T13.7 1.7" fill="none" stroke="#EFD9F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M-14.8 0.6L-13 -3.2Q-4.4 -0.1 1.5 -2.6T13 -2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="308.3" data-y="212.4" opacity="0"><g transform="rotate(25)"><path d="M-15.3 0.6L-13.6 -3.1Q-4.6 -3.6 1.5 -2.4T13.6 -2.9L15.3 1.4Q6.9 2.8 0.8 3.1T-14.6 3.1Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13.6 1.7Q-4.6 0.9 1.5 1.4T14.3 0.6" fill="none" stroke="#EFD9F3" stroke-width="1.7" stroke-linecap="round" opacity=".9"/><path d="M-15.3 0.6L-13.6 -3.1Q-4.6 -3.6 1.5 -2.4T13.6 -2.9" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="285.2" data-y="213" opacity="0"><g transform="rotate(-14)"><path d="M-18.7 0.5L-16.8 -2.5Q-5.6 -0.2 1.9 -2T16.8 -1.6L18.7 1.9Q8.4 3.7 0.9 2.5T-18 2.5Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-16.8 1.4Q-5.6 2.4 1.9 1.1T17.6 1.3" fill="none" stroke="#EFD9F3" stroke-width="1.4" stroke-linecap="round" opacity=".9"/><path d="M-18.7 0.5L-16.8 -2.5Q-5.6 -0.2 1.9 -2T16.8 -1.6" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="292.9" data-y="209.5" opacity="0"><g transform="rotate(24)"><path d="M-14.5 0.6L-10.7 -3.1Q-4.4 -0.9 1.5 -2.5T10.7 -2.1L14.5 2.2Q6.5 4.3 0.7 3.1T-13 3.1Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-10.7 1.7Q-4.4 2.6 1.5 1.4T12.2 1.5" fill="none" stroke="#EFD9F3" stroke-width="1.7" stroke-linecap="round" opacity=".9"/><path d="M-14.5 0.6L-10.7 -3.1Q-4.4 -0.9 1.5 -2.5T10.7 -2.1" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="284.3" data-y="206.6" opacity="0"><g transform="rotate(21)"><path d="M-17 0.7L-14.4 -3.5Q-5.1 -7.3 1.7 -2.8T14.4 -4.2L17 0.6Q7.6 1.5 0.8 3.5T-16 3.5Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-14.4 1.9Q-5.1 -0.9 1.7 1.6T15.5 -0.3" fill="none" stroke="#EFD9F3" stroke-width="1.9" stroke-linecap="round" opacity=".9"/><path d="M-17 0.7L-14.4 -3.5Q-5.1 -7.3 1.7 -2.8T14.4 -4.2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="284.6" data-y="206.4" opacity="0"><g transform="rotate(-17)"><path d="M-16.3 0.7L-15.1 -3.4Q-4.9 -7 1.6 -2.8T15.1 -4.2L16.3 0.7Q7.4 1.7 0.8 3.4T-15.9 3.4Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-15.1 1.9Q-4.9 -0.8 1.6 1.5T15.6 -0.2" fill="none" stroke="#EFD9F3" stroke-width="1.9" stroke-linecap="round" opacity=".9"/><path d="M-16.3 0.7L-15.1 -3.4Q-4.9 -7 1.6 -2.8T15.1 -4.2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="292.3" data-y="210.1" opacity="0"><g transform="rotate(37)"><path d="M-17.8 0.7L-15 -3.6Q-5.3 0.2 1.8 -2.9T15 -2.1L17.8 2.9Q8 5.4 0.9 3.6T-16.7 3.6Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-15 2Q-5.3 3.7 1.8 1.6T16.1 2" fill="none" stroke="#EFD9F3" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M-17.8 0.7L-15 -3.6Q-5.3 0.2 1.8 -2.9T15 -2.1" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="288.6" data-y="207.8" opacity="0"><g transform="rotate(8)"><path d="M-18.8 0.6L-16.8 -3.2Q-5.7 -0.4 1.9 -2.5T16.8 -2L18.8 2.4Q8.5 4.5 0.9 3.2T-18 3.2Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-16.8 1.7Q-5.7 2.9 1.9 1.4T17.6 1.6" fill="none" stroke="#EFD9F3" stroke-width="1.7" stroke-linecap="round" opacity=".9"/><path d="M-18.8 0.6L-16.8 -3.2Q-5.7 -0.4 1.9 -2.5T16.8 -2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g></g>
+        <g id="knife"><path d="M0 0C16 -17 44 -29 92 -31L128 -31.500V-4C86 3 34 6 0 0Z" fill="url(#c-bl)" stroke="#6d7b8f" stroke-width=".8" stroke-linejoin="round"/><path d="M6 -2.500C36 2 84 0 128 -7" fill="none" stroke="#fff" stroke-width="1.300" opacity=".95"/><path d="M52 -22L70 -25L52 -4L36 -3Z" fill="#fff" opacity=".45"/><rect x="126" y="-32.500" width="9" height="19" rx="2" fill="url(#k-steel)" stroke="#6d7b8f" stroke-width=".6"/><path d="M134 -32H188Q196 -31 195 -22Q194 -13 186 -14Q160 -18 134 -14Z" fill="url(#c-hd)"/><path d="M138 -29.500H186" stroke="#E0B07C" stroke-width="1.300" stroke-linecap="round" opacity=".7"/><g fill="#E8D9B8" stroke="#6b4a20" stroke-width=".5"><circle cx="147" cy="-23" r="2"/><circle cx="164" cy="-23.500" r="2"/><circle cx="181" cy="-23" r="2"/></g></g></g>
+      <g id="gFil" opacity="0"><ellipse cx="290" cy="262" rx="92" ry="14" fill="url(#k-sh)" opacity="1"/><ellipse cx="318" cy="267" rx="44" ry="5" fill="#9b7be0" opacity=".25" filter="url(#k-b4)"/>
+        <path d="M262 151V176C262 186 258 191 254 198L221 242C212 256 226 263 278 263S344 256 335 242L302 198C298 191 294 186 294 176V151Z" fill="#f4f9fd" opacity=".35"/><ellipse cx="278" cy="151" rx="17" ry="3.500" fill="#fff" fill-opacity=".3" stroke="#7c98b3" stroke-width="1"/>
+        <path d="M273.500 146V186L279 190L282.500 186V146Z" fill="#eef5fb" fill-opacity=".7" stroke="#7c98b3" stroke-width="1"/><path id="stemL" d="M276 148V186L279 188.500L280.500 186V148Z" fill="#7E57C2" opacity="0"/>
+        <g clip-path="url(#cf)"><rect id="got" x="210" width="136" height="90" fill="#7E57C2" opacity=".9"/><rect id="got2" x="210" width="136" height="60" fill="url(#k-ly)"/><rect x="216" y="190" width="124" height="74" fill="url(#k-lx)" opacity=".7"/><ellipse cx="292" cy="254" rx="34" ry="6" fill="url(#k-ca)" opacity=".55"/></g>
+        <ellipse id="gotT" cx="278" fill="#A98BDA" stroke="#fff" stroke-width="1"/><g id="gotR" fill="none" stroke="#fff" stroke-width="1.400"><ellipse cx="278" opacity="0"/><ellipse cx="278" opacity="0"/></g><g id="dripS" opacity="0"><path d="M0 -10C5 -3 6.200 0 6.200 4A6.200 6.200 0 0 1 -6.200 4C-6.200 0 -5 -3 0 -10Z" fill="#7E57C2" stroke="#5d7f9b" stroke-width=".7"/><ellipse cx="-2.200" cy="2.500" rx="1.500" ry="2.700" fill="#fff" opacity=".9"/><path d="M1 8.500Q4.500 7 4.600 3.500" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7"/></g>
+        <path d="M262 151V176C262 186 258 191 254 198L221 242C212 256 226 263 278 263S344 256 335 242L302 198C298 191 294 186 294 176V151" fill="url(#k-glass)" opacity=".7"/><path d="M262 151V176C262 186 258 191 254 198L221 242C212 256 226 263 278 263S344 256 335 242L302 198C298 191 294 186 294 176V151" fill="none" stroke="#fff" stroke-width="2.800" opacity=".7"/><path d="M262 151V176C262 186 258 191 254 198L221 242C212 256 226 263 278 263S344 256 335 242L302 198C298 191 294 186 294 176V151" fill="none" stroke="#7c98b3" stroke-width="1.200"/><path d="M259 203L232 243C229 249 233 252 239 253C236 246 242 238 264 206Z" fill="url(#k-spec)"/><path d="M300 208L322 240" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".55"/><path d="M266.500 155V178" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        <g stroke="#3f5c78" stroke-width="1.100" opacity=".85"><path d="M302 215H311M313 230H322M323 245H331"/></g><g class="gm" text-anchor="end" style="font-size:7.500px"><text x="299" y="218">150 mL</text><text x="310" y="233">100</text><text x="320" y="248">50</text></g>
+        <ellipse cx="278" cy="103" rx="46" ry="7" fill="#fff" fill-opacity=".35" stroke="#7c98b3" stroke-width="1"/>
+        <path d="M234 101Q240 95 246 98T257 95T268 97.500T279 94T290 97.500T301 95T311 98T322 101Q300 109 278 109T234 101Z" fill="#E4E0EA"/><g id="cone"><g transform="translate(268.7 107.4) rotate(29)"><path d="M-8 0.4L-6.5 -2.1Q-2.4 -4.5 0.8 -1.7T6.5 -2.6L8 0.3Q3.6 0.9 0.4 2.1T-7.4 2.1Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-6.5 1.2Q-2.4 -0.6 0.8 0.9T7.1 -0.2" fill="none" stroke="#EFD9F3" stroke-width="1.2" stroke-linecap="round" opacity=".9"/><path d="M-8 0.4L-6.5 -2.1Q-2.4 -4.5 0.8 -1.7T6.5 -2.6" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(261.9 107.6) rotate(-9)"><path d="M-11.5 0.4L-9.9 -2.2Q-3.4 -2.9 1.1 -1.8T9.9 -2.2L11.5 0.9Q5.2 1.9 0.6 2.2T-10.8 2.2Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-9.9 1.2Q-3.4 0.5 1.1 1T10.5 0.3" fill="none" stroke="#EFD9F3" stroke-width="1.2" stroke-linecap="round" opacity=".9"/><path d="M-11.5 0.4L-9.9 -2.2Q-3.4 -2.9 1.1 -1.8T9.9 -2.2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(268 106.9) rotate(-27)"><path d="M-8.5 0.4L-6.6 -2.2Q-2.6 -3.7 0.9 -1.8T6.6 -2.5L8.5 0.7Q3.8 1.5 0.4 2.2T-7.7 2.2Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-6.6 1.2Q-2.6 0 0.9 1T7.4 0.1" fill="none" stroke="#EFD9F3" stroke-width="1.2" stroke-linecap="round" opacity=".9"/><path d="M-8.5 0.4L-6.6 -2.2Q-2.6 -3.7 0.9 -1.8T6.6 -2.5" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(277.8 111.9) rotate(14)"><path d="M-9.6 0.4L-7.5 -1.8Q-2.9 0.1 1 -1.4T7.5 -1L9.6 1.4Q4.3 2.7 0.5 1.8T-8.8 1.8Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-7.5 1Q-2.9 1.8 1 0.8T8.3 1" fill="none" stroke="#EFD9F3" stroke-width="1" stroke-linecap="round" opacity=".9"/><path d="M-9.6 0.4L-7.5 -1.8Q-2.9 0.1 1 -1.4T7.5 -1" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(269.7 107.5) rotate(-1)"><path d="M-10.1 0.4L-8.9 -1.8Q-3 1.3 1 -1.4T8.9 -0.7L10.1 1.8Q4.5 3.3 0.5 1.8T-9.6 1.8Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-8.9 1Q-3 2.6 1 0.8T9.4 1.4" fill="none" stroke="#EFD9F3" stroke-width="1" stroke-linecap="round" opacity=".9"/><path d="M-10.1 0.4L-8.9 -1.8Q-3 1.3 1 -1.4T8.9 -0.7" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(268.6 108) rotate(10)"><path d="M-11.7 0.4L-10.5 -2Q-3.5 -4.6 1.2 -1.6T10.5 -2.6L11.7 0.2Q5.2 0.7 0.6 2T-11.2 2Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-10.5 1.1Q-3.5 -0.7 1.2 0.9T11 -0.3" fill="none" stroke="#EFD9F3" stroke-width="1.1" stroke-linecap="round" opacity=".9"/><path d="M-11.7 0.4L-10.5 -2Q-3.5 -4.6 1.2 -1.6T10.5 -2.6" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(272.5 108.8) rotate(12)"><path d="M-10 0.3L-9.3 -1.7Q-3 -4 1 -1.4T9.3 -2.2L10 0.2Q4.5 0.6 0.5 1.7T-9.7 1.7Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-9.3 0.9Q-3 -0.7 1 0.8T9.6 -0.2" fill="none" stroke="#EFD9F3" stroke-width="0.9" stroke-linecap="round" opacity=".9"/><path d="M-10 0.3L-9.3 -1.7Q-3 -4 1 -1.4T9.3 -2.2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(275.2 105.3) rotate(-24)"><path d="M-8.5 0.3L-7.2 -1.6Q-2.5 -2.6 0.8 -1.2T7.2 -1.7L8.5 0.5Q3.8 1.1 0.4 1.6T-8 1.6Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-7.2 0.9Q-2.5 0 0.8 0.7T7.7 0.1" fill="none" stroke="#EFD9F3" stroke-width="0.9" stroke-linecap="round" opacity=".9"/><path d="M-8.5 0.3L-7.2 -1.6Q-2.5 -2.6 0.8 -1.2T7.2 -1.7" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(292.3 107) rotate(11)"><path d="M-9 0.4L-7.6 -1.8Q-2.7 -1 0.9 -1.4T7.6 -1.3L9 1.1Q4 2.2 0.4 1.8T-8.4 1.8Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-7.6 1Q-2.7 1.2 0.9 0.8T8.2 0.7" fill="none" stroke="#EFD9F3" stroke-width="1" stroke-linecap="round" opacity=".9"/><path d="M-9 0.4L-7.6 -1.8Q-2.7 -1 0.9 -1.4T7.6 -1.3" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(279.3 108.3) rotate(22)"><path d="M-7.9 0.4L-6.1 -2.1Q-2.4 -2.9 0.8 -1.7T6.1 -2.2L7.9 0.8Q3.5 1.8 0.4 2.1T-7.1 2.1Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-6.1 1.2Q-2.4 0.4 0.8 1T6.8 0.3" fill="none" stroke="#EFD9F3" stroke-width="1.2" stroke-linecap="round" opacity=".9"/><path d="M-7.9 0.4L-6.1 -2.1Q-2.4 -2.9 0.8 -1.7T6.1 -2.2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(298.4 109.1) rotate(-22)"><path d="M-9.1 0.4L-6.7 -1.9Q-2.7 0.5 0.9 -1.5T6.7 -1L9.1 1.6Q4.1 3.1 0.5 1.9T-8.2 1.9Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-6.7 1Q-2.7 2.2 0.9 0.8T7.7 1.2" fill="none" stroke="#EFD9F3" stroke-width="1" stroke-linecap="round" opacity=".9"/><path d="M-9.1 0.4L-6.7 -1.9Q-2.7 0.5 0.9 -1.5T6.7 -1" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(284 113.8) rotate(3)"><path d="M-7.6 0.4L-6.3 -2.2Q-2.3 -2.2 0.8 -1.8T6.3 -2L7.6 1.1Q3.4 2.3 0.4 2.2T-7.1 2.2Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-6.3 1.2Q-2.3 0.9 0.8 1T6.8 0.6" fill="none" stroke="#EFD9F3" stroke-width="1.2" stroke-linecap="round" opacity=".9"/><path d="M-7.6 0.4L-6.3 -2.2Q-2.3 -2.2 0.8 -1.8T6.3 -2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g><g transform="translate(272.2 108.1) rotate(-25)"><path d="M-10.3 0.4L-8.8 -2.1Q-3.1 -1.4 1 -1.7T8.8 -1.7L10.3 1.3Q4.6 2.5 0.5 2.1T-9.7 2.1Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-8.8 1.2Q-3.1 1.3 1 1T9.4 0.7" fill="none" stroke="#EFD9F3" stroke-width="1.2" stroke-linecap="round" opacity=".9"/><path d="M-10.3 0.4L-8.8 -2.1Q-3.1 -1.4 1 -1.7T8.8 -1.7" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g>
+        <path id="paper" d="M234 101Q256 110 278 110T322 101L281 149H275Z" fill="url(#c-pp)"/><g clip-path="url(#cp)"><path id="wet" d="M230 108Q278 118 326 108V152H230Z" fill="#8E66D0"/></g>
+        <path d="M246 105.500L276 147M260 108.500L277 147M278 110V148M296 108.500L279 147M310 105.500L280 147" stroke="#9d96b2" stroke-width=".7" opacity=".5"/><path d="M234 101Q256 110 278 110T322 101" fill="none" stroke="#fff" stroke-width="1.600"/><path d="M234 101Q240 95 246 98T257 95T268 97.500T279 94T290 97.500T301 95T311 98T322 101" fill="none" stroke="#B8B2C6" stroke-width=".8"/>
+        <path d="M232 103L273 151M324 103L283 151" stroke="#fff" stroke-width="2.400" opacity=".8"/><path d="M232 103L273 151M324 103L283 151" stroke="#7c98b3" stroke-width="1.100"/><path d="M232 103A46 7 0 0 0 324 103" fill="none" stroke="#7c98b3" stroke-width="1"/><path d="M241 107L268 139" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M261 151A17 3.500 0 0 0 295 151" fill="none" stroke="#7c98b3" stroke-width="1.100"/></g>
+      <path id="stream" fill="none" stroke="#8A63CC" stroke-linecap="round" opacity="0"/><path id="streamH" fill="none" stroke="#D3C0F5" stroke-width="1.500" stroke-linecap="round" opacity="0"/>
+      <ellipse id="soakSh" cx="212" cy="258" rx="102" ry="14" fill="url(#k-sh)" opacity="0"/>
+      <g id="gSoak" opacity="0"><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95Z" fill="#f4f9fd" opacity=".3"/><ellipse cx="210" cy="95" rx="77.500" ry="10" fill="#fff" fill-opacity=".3" stroke="#7c98b3" stroke-width="1.3"/><ellipse cx="210" cy="95.800" rx="73.500" ry="7.600" fill="none" stroke="#fff" stroke-width="1.2" opacity=".9"/><g clip-path="url(#cb)"><g id="lv"><g id="wat"><rect x="-40" width="500" height="260" id="watF" opacity=".86"/><rect x="-40" width="500" height="130" fill="url(#k-ly)"/></g><g id="dye" filter="url(#k-b8)" fill="#6B3FB5"><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/><ellipse opacity="0"/></g><g id="watT"><g><ellipse id="watE" class="lt" cy="0" cx="210" rx="72" ry="8.500" opacity=".72"/><ellipse class="lt" cy="0" cx="210" rx="72" ry="8.500" fill="url(#k-top)"/><ellipse class="lt" cy="0" cx="210" rx="71.400" ry="8" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/><ellipse class="lt" cy="0" cx="210" rx="72.300" ry="8.900" fill="none" stroke="#38507a" stroke-width="0.7" opacity=".5"/></g></g></g><g id="sp"><g data-x="207.8" data-y="171.3"><g transform="rotate(160)"><path d="M-12.9 0.7L-9.8 -3.5Q-3.9 -3.4 1.3 -2.8T9.8 -3.1L12.9 1.8Q5.8 3.6 0.6 3.5T-11.7 3.5Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-9.8 1.9Q-3.9 1.5 1.3 1.6T11.1 0.9" fill="none" stroke="#EFD9F3" stroke-width="1.9" stroke-linecap="round" opacity=".9"/><path d="M-12.9 0.7L-9.8 -3.5Q-3.9 -3.4 1.3 -2.8T9.8 -3.1" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="197.5" data-y="159.6"><g transform="rotate(3)"><path d="M-15.9 0.6L-12.9 -3.1Q-4.8 -5.8 1.6 -2.5T12.9 -3.6L15.9 0.7Q7.2 1.7 0.8 3.1T-14.7 3.1Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-12.9 1.7Q-4.8 -0.4 1.6 1.4T14.1 -0.1" fill="none" stroke="#EFD9F3" stroke-width="1.7" stroke-linecap="round" opacity=".9"/><path d="M-15.9 0.6L-12.9 -3.1Q-4.8 -5.8 1.6 -2.5T12.9 -3.6" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="253.5" data-y="165.3"><g transform="rotate(76)"><path d="M-17.7 0.8L-13.9 -3.8Q-5.3 -6 1.8 -3T13.9 -4.1L17.7 1.2Q8 2.7 0.9 3.8T-16.2 3.8Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13.9 2.1Q-5.3 0.2 1.8 1.7T15.4 0.3" fill="none" stroke="#EFD9F3" stroke-width="2.1" stroke-linecap="round" opacity=".9"/><path d="M-17.7 0.8L-13.9 -3.8Q-5.3 -6 1.8 -3T13.9 -4.1" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="256.5" data-y="170.2"><g transform="rotate(47)"><path d="M-15.6 0.7L-13 -3.4Q-4.7 0.4 1.6 -2.7T13 -1.9L15.6 2.9Q7 5.3 0.8 3.4T-14.5 3.4Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13 1.9Q-4.7 3.7 1.6 1.5T14 2" fill="none" stroke="#EFD9F3" stroke-width="1.9" stroke-linecap="round" opacity=".9"/><path d="M-15.6 0.7L-13 -3.4Q-4.7 0.4 1.6 -2.7T13 -1.9" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="206.8" data-y="171.5"><g transform="rotate(131)"><path d="M-13.1 0.7L-10.5 -3.3Q-3.9 -7.5 1.3 -2.7T10.5 -4.3L13.1 0.4Q5.9 1.3 0.7 3.3T-12.1 3.3Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-10.5 1.8Q-3.9 -1.2 1.3 1.5T11.5 -0.4" fill="none" stroke="#EFD9F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M-13.1 0.7L-10.5 -3.3Q-3.9 -7.5 1.3 -2.7T10.5 -4.3" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="207.2" data-y="167"><g transform="rotate(137)"><path d="M-15.9 0.7L-11.9 -3.7Q-4.8 0.8 1.6 -2.9T11.9 -2L15.9 3.2Q7.2 5.9 0.8 3.7T-14.3 3.7Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-11.9 2Q-4.8 4.1 1.6 1.6T13.5 2.3" fill="none" stroke="#EFD9F3" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M-15.9 0.7L-11.9 -3.7Q-4.8 0.8 1.6 -2.9T11.9 -2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="259.8" data-y="172.2"><g transform="rotate(108)"><path d="M-16.1 0.7L-12.4 -3.5Q-4.8 -6.1 1.6 -2.8T12.4 -3.9L16.1 1Q7.2 2.2 0.8 3.5T-14.6 3.5Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-12.4 1.9Q-4.8 -0.1 1.6 1.6T13.8 0.1" fill="none" stroke="#EFD9F3" stroke-width="1.9" stroke-linecap="round" opacity=".9"/><path d="M-16.1 0.7L-12.4 -3.5Q-4.8 -6.1 1.6 -2.8T12.4 -3.9" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="168.3" data-y="170.3"><g transform="rotate(9)"><path d="M-17.6 0.7L-13.4 -3.3Q-5.3 -1.2 1.8 -2.6T13.4 -2.3L17.6 2.3Q7.9 4.3 0.9 3.3T-15.9 3.3Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13.4 1.8Q-5.3 2.6 1.8 1.5T15 1.4" fill="none" stroke="#EFD9F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M-17.6 0.7L-13.4 -3.3Q-5.3 -1.2 1.8 -2.6T13.4 -2.3" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="203.5" data-y="158.6"><g transform="rotate(165)"><path d="M-17.7 0.6L-15.1 -3.1Q-5.3 -3.8 1.8 -2.5T15.1 -3L17.7 1.3Q8 2.8 0.9 3.1T-16.7 3.1Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-15.1 1.7Q-5.3 0.8 1.8 1.4T16.2 0.6" fill="none" stroke="#EFD9F3" stroke-width="1.7" stroke-linecap="round" opacity=".9"/><path d="M-17.7 0.6L-15.1 -3.1Q-5.3 -3.8 1.8 -2.5T15.1 -3" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="247.4" data-y="180.7"><g transform="rotate(63)"><path d="M-16.8 0.7L-15.2 -3.3Q-5 -8 1.7 -2.6T15.2 -4.4L16.8 0.2Q7.5 0.9 0.8 3.3T-16.1 3.3Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-15.2 1.8Q-5 -1.5 1.7 1.5T15.8 -0.6" fill="none" stroke="#EFD9F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M-16.8 0.7L-15.2 -3.3Q-5 -8 1.7 -2.6T15.2 -4.4" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="174.2" data-y="160.3"><g transform="rotate(100)"><path d="M-16.7 0.6L-13.7 -3Q-5 -3.1 1.7 -2.4T13.7 -2.7L16.7 1.5Q7.5 3 0.8 3T-15.5 3Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13.7 1.6Q-5 1.2 1.7 1.3T14.9 0.7" fill="none" stroke="#EFD9F3" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><path d="M-16.7 0.6L-13.7 -3Q-5 -3.1 1.7 -2.4T13.7 -2.7" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="159.1" data-y="181.8"><g transform="rotate(27)"><path d="M-19.1 0.5L-15.9 -2.6Q-5.7 -1.4 1.9 -2.1T15.9 -2L19.1 1.7Q8.6 3.3 1 2.6T-17.8 2.6Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-15.9 1.5Q-5.7 1.8 1.9 1.2T17.2 1" fill="none" stroke="#EFD9F3" stroke-width="1.5" stroke-linecap="round" opacity=".9"/><path d="M-19.1 0.5L-15.9 -2.6Q-5.7 -1.4 1.9 -2.1T15.9 -2" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="236.7" data-y="232"><g transform="rotate(86)"><path d="M-16.9 0.7L-13.2 -3.7Q-5.1 -2.2 1.7 -2.9T13.2 -2.9L16.9 2.3Q7.6 4.4 0.8 3.7T-15.4 3.7Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13.2 2Q-5.1 2.3 1.7 1.7T14.7 1.3" fill="none" stroke="#EFD9F3" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M-16.9 0.7L-13.2 -3.7Q-5.1 -2.2 1.7 -2.9T13.2 -2.9" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="233.7" data-y="257.5"><g transform="rotate(21)"><path d="M-18.1 0.8L-15.6 -3.9Q-5.4 -6.4 1.8 -3.1T15.6 -4.3L18.1 1.2Q8.1 2.6 0.9 3.9T-17.1 3.9Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-15.6 2.1Q-5.4 0 1.8 1.7T16.6 0.2" fill="none" stroke="#EFD9F3" stroke-width="2.1" stroke-linecap="round" opacity=".9"/><path d="M-18.1 0.8L-15.6 -3.9Q-5.4 -6.4 1.8 -3.1T15.6 -4.3" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="234.8" data-y="249.2"><g transform="rotate(161)"><path d="M-18.4 0.6L-16.2 -2.9Q-5.5 -7.7 1.8 -2.3T16.2 -4L18.4 0Q8.3 0.5 0.9 2.9T-17.5 2.9Z" fill="#A050B6" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-16.2 1.6Q-5.5 -1.8 1.8 1.3T17.1 -0.7" fill="none" stroke="#EFD9F3" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><path d="M-18.4 0.6L-16.2 -2.9Q-5.5 -7.7 1.8 -2.3T16.2 -4" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="157.9" data-y="203.2"><g transform="rotate(102)"><path d="M-16.2 0.6L-13.8 -3.2Q-4.9 -3.2 1.6 -2.6T13.8 -2.9L16.2 1.6Q7.3 3.2 0.8 3.2T-15.2 3.2Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-13.8 1.8Q-4.9 1.3 1.6 1.4T14.8 0.8" fill="none" stroke="#EFD9F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M-16.2 0.6L-13.8 -3.2Q-4.9 -3.2 1.6 -2.6T13.8 -2.9" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="238.5" data-y="198.7"><g transform="rotate(167)"><path d="M-14.5 0.5L-12.3 -2.7Q-4.4 -0.6 1.5 -2.2T12.3 -1.8L14.5 2Q6.5 3.8 0.7 2.7T-13.6 2.7Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-12.3 1.5Q-4.4 2.4 1.5 1.2T13.2 1.3" fill="none" stroke="#EFD9F3" stroke-width="1.5" stroke-linecap="round" opacity=".9"/><path d="M-14.5 0.5L-12.3 -2.7Q-4.4 -0.6 1.5 -2.2T12.3 -1.8" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="189.3" data-y="209.9"><g transform="rotate(133)"><path d="M-15.8 0.8L-14.6 -3.8Q-4.7 -3.8 1.6 -3.1T14.6 -3.4L15.8 1.9Q7.1 3.8 0.8 3.8T-15.3 3.8Z" fill="#8B3AA3" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-14.6 2.1Q-4.7 1.5 1.6 1.7T15.1 0.9" fill="none" stroke="#EFD9F3" stroke-width="2.1" stroke-linecap="round" opacity=".9"/><path d="M-15.8 0.8L-14.6 -3.8Q-4.7 -3.8 1.6 -3.1T14.6 -3.4" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="240.9" data-y="237.4"><g transform="rotate(103)"><path d="M-16 0.6L-14.9 -3.2Q-4.8 -2.9 1.6 -2.6T14.9 -2.8L16 1.7Q7.2 3.4 0.8 3.2T-15.5 3.2Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-14.9 1.8Q-4.8 1.5 1.6 1.5T15.3 0.9" fill="none" stroke="#EFD9F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="M-16 0.6L-14.9 -3.2Q-4.8 -2.9 1.6 -2.6T14.9 -2.8" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g><g data-x="195.7" data-y="235.8"><g transform="rotate(109)"><path d="M-13.6 0.7L-11 -3.7Q-4.1 -3 1.4 -2.9T11 -3.1L13.6 2.1Q6.1 4 0.7 3.7T-12.6 3.7Z" fill="#752A8D" stroke="#3d1250" stroke-width=".7" stroke-linejoin="round"/><path d="M-11 2Q-4.1 1.9 1.4 1.7T12 1.1" fill="none" stroke="#EFD9F3" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M-13.6 0.7L-11 -3.7Q-4.1 -3 1.4 -2.9T11 -3.1" fill="none" stroke="#D9A5E4" stroke-width=".8" opacity=".8"/></g></g></g><rect x="138" y="90" width="144" height="190" fill="url(#k-lx)" opacity=".8"/></g><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95Z" fill="url(#k-glass)" opacity=".8"/><path d="M138 252C139 269 171 275 210 275S281 269 282 252C284 272 252 279.500 210 279.500S136 272 138 252Z" fill="#fff" opacity=".55"/>
+  <path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95" fill="none" stroke="#fff" stroke-width="3.4" opacity=".75"/><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95" fill="none" stroke="#7c98b3" stroke-width="1.4"/><path d="M132 95A78 10 0 0 0 288 95" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/><path d="M132 95A78 10 0 0 0 288 95" fill="none" stroke="#7c98b3" stroke-width="1.1"/>
+  <path d="M284 89.500Q297 86 301 91.500Q295 99 285 102.500" fill="#fff" fill-opacity=".6" stroke="#7c98b3" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M147 112C145 150 145 214 150 252L159 256C155 214 155 150 157 113Z" fill="url(#k-spec)"/><path d="M163 114C161 150 161 200 164 236" fill="none" stroke="#fff" stroke-width="1.6" opacity=".55"/><path d="M276 118V238" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><g stroke="#58748f" stroke-width="1.300" opacity=".85" stroke-linecap="round"><path d="M256 152H274M264 173H274M256 194H274M264 215H274M256 236H274"/></g><g class="gm" text-anchor="end"><text x="252" y="155.500">150 mL</text><text x="252" y="197.500">100</text><text x="252" y="239.500">50</text></g></g>
+      <g id="steam" opacity="0" fill="none" stroke="#fff" stroke-linecap="round" filter="url(#k-b4)"><path class="steam" style="animation-delay:-0s" stroke-width="11" d="M158 84C142 66 174 52 158 34S170 8 160 -8"/><path class="steam" style="animation-delay:-1.3s" stroke-width="14" d="M180 84C164 66 196 52 180 34S192 8 182 -8"/><path class="steam" style="animation-delay:-0.5s" stroke-width="12" d="M204 84C188 66 220 52 204 34S216 8 206 -8"/><path class="steam" style="animation-delay:-2s" stroke-width="15" d="M226 84C210 66 242 52 226 34S238 8 228 -8"/><path class="steam" style="animation-delay:-1s" stroke-width="10" d="M246 84C230 66 262 52 246 34S258 8 248 -8"/></g>
+      <g id="shine" opacity="0" fill="#FFE389" stroke="#D9A21B" stroke-width=".8"><path d="M352 168Q353.500 178.500 364 180Q353.500 181.500 352 192Q350.500 181.500 340 180Q350.500 178.500 352 168Z"/><path d="M368 208Q369 214 375 215Q369 216 368 222Q367 216 361 215Q367 214 368 208Z"/><path d="M204 192Q205 199 212 200Q205 201 204 208Q203 201 196 200Q203 199 204 192Z"/></g>
+    </svg><p class="safe"><svg class="ico" aria-hidden="true"><use href="#ico-shield-alert"></use></svg> <span data-i="safe"></span></p></div>
+    <div class="steps"><button type="button" class="step" data-step="0"><i>1</i><span></span><svg class="ico" aria-hidden="true"><use href="#ico-check-circle"></use></svg></button><button type="button" class="step" data-step="1"><i>2</i><span></span><svg class="ico" aria-hidden="true"><use href="#ico-check-circle"></use></svg></button><button type="button" class="step" data-step="2"><i>3</i><span></span><svg class="ico" aria-hidden="true"><use href="#ico-check-circle"></use></svg></button>
+      <button type="button" class="main" id="go"><span data-i="go"></span><svg class="ico" aria-hidden="true"><use href="#ico-arrow-next"></use></svg></button></div>
+  </section>
+  <section class="panel" id="p2" role="tabpanel" aria-labelledby="t2" hidden><div class="plate" id="plate" role="group" data-aria="plateA"></div></section>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span></span></button>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { acid: '▲', neutral: '◆', base: '●', none: '—' };
+const sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+
+/* ---------- 11개 언어 ---------- */
+const I18N = {
+  ko: {
+    acid: "산성",
+    neutral: "중성",
+    base: "염기성",
+    vinegar: "식초",
+    lemon: "레몬즙",
+    water: "물",
+    baking: "베이킹소다수",
+    soap: "비눗물",
+    cleaner: "유리 세정제",
+    title: "붉은 양배추 지시약 실험실",
+    tab1: "지시약 만들기",
+    tab2: "24홈판 비교 실험",
+    viewA: "양배추에서 보라색 물을 뽑는 과정",
+    plateA: "24홈판: 용액 6가지, 지시약 4가지",
+    steps: ["잘게 썰기","따뜻한 물에 우리기","거름종이로 거르기"],
+    doing: ["양배추를 잘게 써는 중…","따뜻한 물에 보라색이 우러나는 중…","거름종이로 잎을 걸러 내는 중…"],
+    made: ["붉은 양배추로 천연 지시약을 만들어요. 먼저 양배추를 잘게 썰어 보세요!","잘게 썰면 색소가 더 잘 우러나요. 이제 따뜻한 물에 우려 보세요!","양배추 색소가 물에 녹아 보라색이 됐어요. 이제 거름종이로 걸러 보세요!","완성! 잎은 거름종이에 남고 보라색 지시약만 모였어요."],
+    safe: "따뜻한 물과 칼은 선생님과 함께 다루고, 지시약은 마시지 않아요.",
+    go: "완성! 홈판 실험으로 이동",
+    again: "다시 만들기",
+    clear: "실험판 비우기",
+    all: "한 줄 모두 떨어뜨리기",
+    rBlue: "푸른 리트머스",
+    rRed: "붉은 리트머스",
+    rPh: "페놀프탈레인",
+    rCab: "양배추 지시약",
+    red: "붉게 변함",
+    blue: "푸르게 변함",
+    pink: "붉게 변함",
+    none: "변화 없음",
+    todo: "아직 실험 전",
+    start2: "홈을 눌러 한 방울씩, 또는 한 줄씩 떨어뜨려 24칸을 채워 보세요!",
+    insight: ["푸른 리트머스는 산성인 식초와 레몬즙에서만 붉게 변해요!","붉은 리트머스는 염기성 용액 3가지에서만 푸르게 변해요!","페놀프탈레인은 염기성 용액에서만 붉게 변해요!","붉은 양배추 지시약은 산성, 중성, 염기성에서 모두 색이 달라요!"],
+    done: "24칸 완성! 세로로 비교해 보세요. 지시약 4가지의 결과가 서로 들어맞아요.",
+    cleared: "실험판을 비웠어요. 다시 떨어뜨려 보세요!",
+    cLemon: "붉은색",
+    cVinegar: "분홍색",
+    cWater: "보라색",
+    cBaking: "푸른색",
+    cSoap: "청록색",
+    cCleaner: "연두색"
+  },
+  'ko-easy': {
+    acid: "산성",
+    neutral: "중성",
+    base: "염기성",
+    vinegar: "식초",
+    lemon: "레몬즙",
+    water: "물",
+    baking: "베이킹소다수",
+    soap: "비눗물",
+    cleaner: "유리 세정제",
+    title: "붉은 양배추 지시약 실험",
+    tab1: "지시약 만들기",
+    tab2: "24칸 비교 실험",
+    viewA: "양배추에서 보라색 물을 만드는 모습",
+    plateA: "24칸 실험판: 용액 6가지, 지시약 4가지",
+    steps: ["잘게 썰기","따뜻한 물에 담그기","거름종이로 거르기"],
+    doing: ["양배추를 잘게 썰고 있어요…","따뜻한 물에 보라색이 나오고 있어요…","거름종이로 잎을 걸러요…"],
+    made: ["붉은 양배추로 색이 바뀌는 약(지시약)을 만들어요. 먼저 양배추를 잘게 썰어 보세요!","잘게 썰면 색이 더 잘 나와요. 이제 따뜻한 물에 담가 보세요!","양배추 색이 물에 나와서 보라색이 됐어요. 이제 거름종이로 걸러 보세요!","다 만들었어요! 잎은 거름종이에 남고, 보라색 지시약만 모였어요."],
+    safe: "따뜻한 물과 칼은 선생님과 함께 써요. 지시약은 마시지 않아요.",
+    go: "완성! 24칸 실험하러 가기",
+    again: "다시 만들기",
+    clear: "실험판 비우기",
+    all: "한 줄 다 떨어뜨리기",
+    rBlue: "푸른 리트머스",
+    rRed: "붉은 리트머스",
+    rPh: "페놀프탈레인",
+    rCab: "양배추 지시약",
+    red: "붉게 바뀜",
+    blue: "푸르게 바뀜",
+    pink: "붉게 바뀜",
+    none: "그대로",
+    todo: "아직 실험 안 함",
+    start2: "칸을 눌러 한 방울씩 떨어뜨려요. 한 줄씩 할 수도 있어요. 24칸을 채워 보세요!",
+    insight: ["푸른 리트머스는 산성인 식초와 레몬즙에서만 붉게 바뀌어요!","붉은 리트머스는 염기성 용액 3가지에서만 푸르게 바뀌어요!","페놀프탈레인은 염기성 용액에서만 붉게 바뀌어요!","붉은 양배추 지시약은 산성, 중성, 염기성에서 색이 모두 달라요!"],
+    done: "24칸을 다 채웠어요! 위아래로 비교해 보세요. 지시약 4가지의 결과가 서로 잘 맞아요.",
+    cleared: "실험판을 비웠어요. 다시 떨어뜨려 보세요!",
+    cLemon: "붉은색",
+    cVinegar: "분홍색",
+    cWater: "보라색",
+    cBaking: "푸른색",
+    cSoap: "청록색",
+    cCleaner: "연두색"
+  },
+  en: {
+    acid: "Acidic",
+    neutral: "Neutral",
+    base: "Basic",
+    vinegar: "Vinegar",
+    lemon: "Lemon juice",
+    water: "Water",
+    baking: "Baking soda solution",
+    soap: "Soapy water",
+    cleaner: "Glass cleaner",
+    title: "Red Cabbage Indicator Lab",
+    tab1: "Make the indicator",
+    tab2: "24-well comparison",
+    viewA: "Extracting purple liquid from cabbage",
+    plateA: "24-well plate: 6 solutions, 4 indicators",
+    steps: ["Chop finely","Soak in warm water","Filter with paper"],
+    doing: ["Chopping the cabbage…","Purple color is seeping into the warm water…","Filtering out the leaves…"],
+    made: ["Let’s make a natural indicator. First, chop the red cabbage!","Small pieces release color more easily. Now soak them in warm water!","The cabbage pigment dissolved and turned the water purple. Now filter it!","Done! The leaves stay on the paper and the purple indicator is collected."],
+    safe: "Use warm water and knives with your teacher. Never drink the indicator.",
+    go: "Done! Go to the well plate",
+    again: "Start over",
+    clear: "Clear plate",
+    all: "Drop the whole row",
+    rBlue: "Blue litmus",
+    rRed: "Red litmus",
+    rPh: "Phenolphthalein",
+    rCab: "Cabbage indicator",
+    red: "Turned red",
+    blue: "Turned blue",
+    pink: "Turned red",
+    none: "No change",
+    todo: "Not tested yet",
+    start2: "Tap a well for one drop, or fill a whole row. Complete all 24!",
+    insight: ["Blue litmus turns red only in the acids: vinegar and lemon juice!","Red litmus turns blue only in the three basic solutions!","Phenolphthalein turns red only in basic solutions!","Cabbage indicator shows different colors in acidic, neutral, and basic solutions!"],
+    done: "All 24 done! Compare each column: the four indicators agree on each solution.",
+    cleared: "The plate is empty. Try again!",
+    cLemon: "Red",
+    cVinegar: "Pink",
+    cWater: "Purple",
+    cBaking: "Blue",
+    cSoap: "Blue-green",
+    cCleaner: "Yellow-green"
+  },
+  zh: {
+    acid: "酸性",
+    neutral: "中性",
+    base: "碱性",
+    vinegar: "醋",
+    lemon: "柠檬汁",
+    water: "水",
+    baking: "小苏打溶液",
+    soap: "肥皂水",
+    cleaner: "玻璃清洁剂",
+    title: "紫甘蓝指示剂实验室",
+    tab1: "制作指示剂",
+    tab2: "24孔板对比实验",
+    viewA: "从甘蓝中提取紫色液体的过程",
+    plateA: "24孔板：6种溶液，4种指示剂",
+    steps: ["切碎","用温水浸泡","用滤纸过滤"],
+    doing: ["正在切碎甘蓝…","紫色正在温水中慢慢浸出…","正在用滤纸滤去叶片…"],
+    made: ["用紫甘蓝制作天然指示剂。先把甘蓝切碎吧！","切碎后色素更容易浸出。现在用温水浸泡吧！","甘蓝色素溶入水中，水变成紫色了。现在过滤吧！","完成！叶片留在滤纸上，得到了紫色指示剂。"],
+    safe: "温水和刀具要在老师指导下使用，不要喝指示剂。",
+    go: "完成！去做孔板实验",
+    again: "重新制作",
+    clear: "清空孔板",
+    all: "整行滴加",
+    rBlue: "蓝色石蕊试纸",
+    rRed: "红色石蕊试纸",
+    rPh: "酚酞溶液",
+    rCab: "紫甘蓝指示剂",
+    red: "变红",
+    blue: "变蓝",
+    pink: "变红",
+    none: "没有变化",
+    todo: "还没有实验",
+    start2: "点击小孔逐滴滴加，或整行滴加，填满24个孔！",
+    insight: ["蓝色石蕊试纸只在酸性的醋和柠檬汁中变红！","红色石蕊试纸只在三种碱性溶液中变蓝！","酚酞只在碱性溶液中变红！","紫甘蓝指示剂在酸性、中性、碱性中颜色都不同！"],
+    done: "24孔完成！竖着比较：四种指示剂的结果互相吻合。",
+    cleared: "孔板已清空，再试一次吧！",
+    cLemon: "红色",
+    cVinegar: "粉红色",
+    cWater: "紫色",
+    cBaking: "蓝色",
+    cSoap: "蓝绿色",
+    cCleaner: "黄绿色"
+  },
+  vi: {
+    acid: "Axit",
+    neutral: "Trung tính",
+    base: "Bazơ",
+    vinegar: "Giấm",
+    lemon: "Nước chanh",
+    water: "Nước",
+    baking: "Dung dịch baking soda",
+    soap: "Nước xà phòng",
+    cleaner: "Nước lau kính",
+    title: "Phòng thí nghiệm chỉ thị bắp cải tím",
+    tab1: "Làm chất chỉ thị",
+    tab2: "So sánh trên khay 24 giếng",
+    viewA: "Quá trình chiết nước tím từ bắp cải",
+    plateA: "Khay 24 giếng: 6 dung dịch, 4 chất chỉ thị",
+    steps: ["Cắt nhỏ","Ngâm nước ấm","Lọc qua giấy lọc"],
+    doing: ["Đang cắt nhỏ bắp cải…","Màu tím đang tan ra trong nước ấm…","Đang lọc bỏ lá…"],
+    made: ["Hãy làm chất chỉ thị tự nhiên. Trước hết, cắt nhỏ bắp cải tím!","Cắt nhỏ giúp màu tan ra dễ hơn. Giờ hãy ngâm vào nước ấm!","Sắc tố bắp cải tan vào nước, nước chuyển tím. Giờ hãy lọc!","Xong! Lá ở lại trên giấy lọc, còn chất chỉ thị tím chảy xuống."],
+    safe: "Dùng nước ấm và dao cùng giáo viên. Không uống chất chỉ thị.",
+    go: "Xong! Sang khay thí nghiệm",
+    again: "Làm lại",
+    clear: "Dọn khay",
+    all: "Nhỏ cả hàng",
+    rBlue: "Quỳ xanh",
+    rRed: "Quỳ đỏ",
+    rPh: "Phenolphthalein",
+    rCab: "Chỉ thị bắp cải",
+    red: "Hóa đỏ",
+    blue: "Hóa xanh",
+    pink: "Hóa đỏ",
+    none: "Không đổi",
+    todo: "Chưa thí nghiệm",
+    start2: "Bấm từng giếng hoặc nhỏ cả hàng để hoàn thành 24 ô!",
+    insight: ["Quỳ xanh chỉ hóa đỏ trong giấm và nước chanh có tính axit!","Quỳ đỏ chỉ hóa xanh trong ba dung dịch bazơ!","Phenolphthalein chỉ hóa đỏ trong dung dịch bazơ!","Chỉ thị bắp cải có màu khác nhau trong axit, trung tính và bazơ!"],
+    done: "Đủ 24 ô! So sánh theo cột: bốn chất chỉ thị cho kết quả khớp nhau.",
+    cleared: "Khay đã trống. Hãy thử lại nhé!",
+    cLemon: "Đỏ",
+    cVinegar: "Hồng",
+    cWater: "Tím",
+    cBaking: "Xanh dương",
+    cSoap: "Xanh ngọc",
+    cCleaner: "Xanh vàng"
+  },
+  ja: {
+    acid: "酸性",
+    neutral: "中性",
+    base: "アルカリ性",
+    vinegar: "酢",
+    lemon: "レモン汁",
+    water: "水",
+    baking: "重そう水",
+    soap: "石けん水",
+    cleaner: "ガラス用​洗剤",
+    title: "紫キャベツ指示薬の実験室",
+    tab1: "指示薬を作る",
+    tab2: "24穴プレートで比較",
+    viewA: "キャベツから紫色の液を取り出す様子",
+    plateA: "24穴プレート：水溶液6種類、指示薬4種類",
+    steps: ["細かく切る","温かい水につける","ろ紙でこす"],
+    doing: ["キャベツを細かく切っています…","温かい水に紫色が出ています…","ろ紙で葉をこしています…"],
+    made: ["紫キャベツで天然の指示薬を作ります。まず細かく切りましょう！","細かく切ると色素が出やすくなります。次は温かい水につけましょう！","色素が水にとけて紫色になりました。次はろ紙でこしましょう！","完成！葉はろ紙に残り、紫色の指示薬だけが集まりました。"],
+    safe: "温かい水と包丁は先生と使い、指示薬は飲みません。",
+    go: "完成！プレート実験へ",
+    again: "もう一度作る",
+    clear: "プレートを空にする",
+    all: "1列すべてに​たらす",
+    rBlue: "青色​リトマス紙",
+    rRed: "赤色​リトマス紙",
+    rPh: "フェノール​フタレイン",
+    rCab: "紫キャベツ​指示薬",
+    red: "赤く変化",
+    blue: "青く変化",
+    pink: "赤く変化",
+    none: "変化なし",
+    todo: "まだ実験前",
+    start2: "穴を押して1滴ずつ、または1列ずつたらし、24個をうめよう！",
+    insight: ["青色リトマス紙は、酸性の酢とレモン汁だけで赤くなります！","赤色リトマス紙は、アルカリ性の3つだけで青くなります！","フェノールフタレインは、アルカリ性だけで赤くなります！","紫キャベツの指示薬は、酸性・中性・アルカリ性で色がちがいます！"],
+    done: "24個完成！たてに比べよう。4つの指示薬の結果が一致しています。",
+    cleared: "プレートを空にしました。もう一度やってみよう！",
+    cLemon: "赤色",
+    cVinegar: "ピンク色",
+    cWater: "紫色",
+    cBaking: "青色",
+    cSoap: "青緑色",
+    cCleaner: "黄緑色"
+  },
+  ru: {
+    acid: "Кислый",
+    neutral: "Нейтральный",
+    base: "Щелочной",
+    vinegar: "Уксус",
+    lemon: "Лимонный сок",
+    water: "Вода",
+    baking: "Раствор соды",
+    soap: "Мыльная вода",
+    cleaner: "Средство для стёкол",
+    title: "Лаборатория: капустный индикатор",
+    tab1: "Делаем индикатор",
+    tab2: "Планшет на 24 лунки",
+    viewA: "Получение фиолетового раствора из капусты",
+    plateA: "Планшет: 6 растворов, 4 индикатора",
+    steps: ["Мелко нарезать","Залить тёплой водой","Процедить через фильтр"],
+    doing: ["Нарезаем капусту…","Фиолетовый цвет переходит в тёплую воду…","Отделяем листья на фильтре…"],
+    made: ["Сделаем природный индикатор. Сначала нарежь капусту!","Из мелких кусочков цвет выходит легче. Теперь залей тёплой водой!","Краситель растворился, и вода стала фиолетовой. Теперь процеди!","Готово! Листья остались на фильтре, а индикатор собрался в стакане."],
+    safe: "Нож и тёплая вода — только вместе с учителем. Не пей индикатор!",
+    go: "Готово! К планшету",
+    again: "Заново",
+    clear: "Очистить",
+    all: "Весь ряд",
+    rBlue: "Синий лакмус",
+    rRed: "Красный лакмус",
+    rPh: "Фенолфталеин",
+    rCab: "Капустный индикатор",
+    red: "Стал красным",
+    blue: "Стал синим",
+    pink: "Стал малиновым",
+    none: "Не изменился",
+    todo: "Ещё не проверено",
+    start2: "Нажимай на лунки или капай сразу в весь ряд. Заполни все 24!",
+    insight: ["Синий лакмус краснеет только в кислотах: в уксусе и лимонном соке!","Красный лакмус синеет только в трёх щелочных растворах!","Фенолфталеин краснеет только в щелочных растворах!","Капустный индикатор даёт разные цвета в кислой, нейтральной и щелочной среде!"],
+    done: "Все 24 готовы! Сравни столбцы: четыре индикатора дают согласный ответ.",
+    cleared: "Планшет пуст. Попробуй ещё раз!",
+    cLemon: "Красный",
+    cVinegar: "Розовый",
+    cWater: "Фиолетовый",
+    cBaking: "Синий",
+    cSoap: "Сине-зелёный",
+    cCleaner: "Жёлто-зелёный"
+  },
+  th: {
+    acid: "กรด",
+    neutral: "กลาง",
+    base: "เบส",
+    vinegar: "น้ำส้มสายชู",
+    lemon: "น้ำมะนาว",
+    water: "น้ำ",
+    baking: "สารละลาย​เบ⁠กกิ้ง⁠โซดา",
+    soap: "น้ำสบู่",
+    cleaner: "น้ำยาเช็ดกระจก",
+    title: "ห้องทดลองอินดิเคเตอร์กะหล่ำปลีม่วง",
+    tab1: "ทำอินดิเคเตอร์",
+    tab2: "เปรียบเทียบในถาด 24 หลุม",
+    viewA: "ขั้นตอนสกัดน้ำสีม่วงจากกะหล่ำปลี",
+    plateA: "ถาด 24 หลุม: สารละลาย 6 ชนิด อินดิเคเตอร์ 4 ชนิด",
+    steps: ["หั่นเป็นชิ้นเล็ก","แช่ในน้ำอุ่น","กรองด้วยกระดาษกรอง"],
+    doing: ["กำลังหั่นกะหล่ำปลี…","สีม่วงกำลังละลายออกมาในน้ำอุ่น…","กำลังกรองใบออก…"],
+    made: ["มาทำอินดิเคเตอร์ธรรมชาติกัน เริ่มจากหั่นกะหล่ำปลีม่วง!","หั่นเล็ก ๆ แล้วสีจะออกง่ายขึ้น ต่อไปแช่ในน้ำอุ่น!","สีของกะหล่ำปลีละลายจนน้ำเป็นสีม่วง ต่อไปกรองเลย!","เสร็จแล้ว! ใบค้างบนกระดาษกรอง ได้อินดิเคเตอร์สีม่วง"],
+    safe: "ใช้น้ำอุ่นและมีดร่วมกับครู ห้ามดื่มอินดิเคเตอร์",
+    go: "เสร็จแล้ว! ไปที่ถาดหลุม",
+    again: "ทำใหม่",
+    clear: "ล้างถาด",
+    all: "หยดทั้งแถว",
+    rBlue: "ลิตมัสสีน้ำเงิน",
+    rRed: "ลิตมัสสีแดง",
+    rPh: "ฟีนอล์ฟทาลีน",
+    rCab: "อินดิเคเตอร์​กะหล่ำปลี",
+    red: "เป็นสีแดง",
+    blue: "เป็นสีน้ำเงิน",
+    pink: "เป็นสีแดง",
+    none: "ไม่เปลี่ยน",
+    todo: "ยังไม่ได้ทดลอง",
+    start2: "แตะหลุมทีละหยดหรือหยดทั้งแถว เติมให้ครบ 24 หลุม!",
+    insight: ["ลิตมัสสีน้ำเงินเป็นสีแดงเฉพาะในกรด คือน้ำส้มสายชูและน้ำมะนาว!","ลิตมัสสีแดงเป็นสีน้ำเงินเฉพาะในสารละลายเบส 3 ชนิด!","ฟีนอล์ฟทาลีนเป็นสีแดงเฉพาะในสารละลายเบส!","อินดิเคเตอร์กะหล่ำปลีมีสีต่างกันในกรด กลาง และเบส!"],
+    done: "ครบ 24 หลุม! ลองเทียบแนวตั้ง ผลของอินดิเคเตอร์ทั้ง 4 สอดคล้องกัน",
+    cleared: "ล้างถาดแล้ว ลองหยดใหม่ได้เลย!",
+    cLemon: "สีแดง",
+    cVinegar: "สีชมพู",
+    cWater: "สีม่วง",
+    cBaking: "สีน้ำเงิน",
+    cSoap: "สีเขียวอมฟ้า",
+    cCleaner: "สีเขียวอมเหลือง"
+  },
+  tl: {
+    acid: "Asidiko",
+    neutral: "Neutral",
+    base: "Basiko",
+    vinegar: "Suka",
+    lemon: "Katas ng limon",
+    water: "Tubig",
+    baking: "Tubig na may baking soda",
+    soap: "Tubig na may sabon",
+    cleaner: "Panlinis ng salamin",
+    title: "Lab ng Panubok na Repolyo",
+    tab1: "Gumawa ng panubok",
+    tab2: "Paghahambing sa 24 butas",
+    viewA: "Pagkuha ng lilang tubig mula sa repolyo",
+    plateA: "24 butas: 6 solusyon, 4 panubok",
+    steps: ["Hiwain nang maliit","Ibabad sa maligamgam na tubig","Salain sa filter paper"],
+    doing: ["Hinihiwa ang repolyo…","Lumalabas ang lilang kulay sa tubig…","Sinasala ang mga dahon…"],
+    made: ["Gagawa tayo ng likas na panubok. Hiwain muna ang repolyo!","Mas madaling lumabas ang kulay sa maliliit na piraso. Ibabad na sa maligamgam na tubig!","Natunaw ang pigment at naging lila ang tubig. Salain na!","Tapos na! Naiwan ang dahon sa papel at naipon ang lilang panubok."],
+    safe: "Gamitin ang maligamgam na tubig at kutsilyo kasama ang guro. Huwag inumin ang panubok.",
+    go: "Tapos na! Pumunta sa plate",
+    again: "Ulitin",
+    clear: "Linisin ang plate",
+    all: "Patakan ang buong hanay",
+    rBlue: "Asul na litmus",
+    rRed: "Pulang litmus",
+    rPh: "Phenolphthalein",
+    rCab: "Panubok na repolyo",
+    red: "Naging pula",
+    blue: "Naging asul",
+    pink: "Naging pula",
+    none: "Walang nagbago",
+    todo: "Hindi pa nasusubok",
+    start2: "Pindutin ang butas o patakan ang buong hanay. Punuin ang 24!",
+    insight: ["Pumupula lang ang asul na litmus sa suka at katas ng limon!","Nagiging asul lang ang pulang litmus sa tatlong basikong solusyon!","Pumupula lang ang phenolphthalein sa basikong solusyon!","Iba-iba ang kulay ng panubok na repolyo sa asidiko, neutral, at basiko!"],
+    done: "Kumpleto ang 24! Ihambing pababa: magkakatugma ang apat na panubok.",
+    cleared: "Malinis na ang plate. Subukan ulit!",
+    cLemon: "Pula",
+    cVinegar: "Rosas",
+    cWater: "Lila",
+    cBaking: "Asul",
+    cSoap: "Asul-berde",
+    cCleaner: "Dilaw-berde"
+  },
+  km: {
+    acid: "អាស៊ីត",
+    neutral: "ណឺត",
+    base: "បាស",
+    vinegar: "ទឹកខ្មេះ",
+    lemon: "ទឹកក្រូចឆ្មារ",
+    water: "ទឹក",
+    baking: "ទឹកលាយម្សៅសូដា",
+    soap: "ទឹកសាប៊ូ",
+    cleaner: "ទឹកជូតកញ្ចក់",
+    title: "កន្លែងពិសោធទឹកស្ពៃក្តោបស្វាយ",
+    tab1: "ធ្វើទឹកពណ៌",
+    tab2: "ប្រៀបធៀបលើបន្ទះ២៤រន្ធ",
+    viewA: "ការទាញយកទឹកស្វាយពីស្ពៃ",
+    plateA: "បន្ទះ២៤រន្ធ៖ សូលុយស្យុង៦ អង្គធាតុចង្អុលពណ៌៤",
+    steps: ["ហាន់ជាបំណែកតូចៗ","ត្រាំក្នុងទឹកក្តៅឧណ្ហៗ","ច្រោះដោយក្រដាសតម្រង"],
+    doing: ["កំពុងហាន់ស្ពៃ…","ពណ៌ស្វាយកំពុងចេញក្នុងទឹក…","កំពុងច្រោះស្លឹកចេញ…"],
+    made: ["យើងធ្វើអង្គធាតុចង្អុលពណ៌ធម្មជាតិ។ ដំបូង ហាន់ស្ពៃ!","ហាន់តូចៗធ្វើឱ្យពណ៌ចេញងាយ។ ឥឡូវត្រាំក្នុងទឹកក្តៅឧណ្ហៗ!","ពណ៌ស្ពៃរលាយ ហើយទឹកប្រែជាស្វាយ។ ឥឡូវច្រោះវា!","រួចរាល់! ស្លឹកនៅលើក្រដាស ហើយបានទឹកពណ៌ស្វាយ។"],
+    safe: "ប្រើទឹកក្តៅនិងកាំបិតជាមួយគ្រូ។ កុំផឹកទឹកពណ៌នេះ។",
+    go: "រួចរាល់! ទៅបន្ទះពិសោធ",
+    again: "ធ្វើម្តងទៀត",
+    clear: "សម្អាតបន្ទះ",
+    all: "បន្តក់ទាំងជួរ",
+    rBlue: "លីតមុសខៀវ",
+    rRed: "លីតមុសក្រហម",
+    rPh: "ផេណុលផ្តាលេអ៊ីន",
+    rCab: "ទឹកស្ពៃ​ក្តោបស្វាយ",
+    red: "ប្រែជាក្រហម",
+    blue: "ប្រែជាខៀវ",
+    pink: "ប្រែជាក្រហម",
+    none: "មិនប្រែ",
+    todo: "មិនទាន់ពិសោធ",
+    start2: "ចុចរន្ធម្តងមួយតំណក់ ឬបន្តក់ទាំងជួរ ឱ្យគ្រប់២៤!",
+    insight: ["លីតមុសខៀវប្រែជាក្រហមតែក្នុងទឹកខ្មេះនិងទឹកក្រូចឆ្មារ!","លីតមុសក្រហមប្រែជាខៀវតែក្នុងបាសទាំង៣!","ផេណុលផ្តាលេអ៊ីនប្រែជាក្រហមតែក្នុងបាស!","ទឹកស្ពៃមានពណ៌ខុសគ្នាក្នុងអាស៊ីត ណឺត និងបាស!"],
+    done: "គ្រប់២៤ហើយ! ប្រៀបធៀបតាមជួរឈរ៖ លទ្ធផលទាំង៤ស៊ីគ្នា។",
+    cleared: "បានសម្អាតបន្ទះ។ សាកម្តងទៀត!",
+    cLemon: "ក្រហម",
+    cVinegar: "ផ្កាឈូក",
+    cWater: "ស្វាយ",
+    cBaking: "ខៀវ",
+    cSoap: "ខៀវបៃតង",
+    cCleaner: "បៃតងលឿង"
+  },
+  mn: {
+    acid: "Хүчиллэг",
+    neutral: "Саармаг",
+    base: "Шүлтлэг",
+    vinegar: "Цуу",
+    lemon: "Нимбэгийн шүүс",
+    water: "Ус",
+    baking: "Содын уусмал",
+    soap: "Савантай ус",
+    cleaner: "Шил цэвэрлэгч",
+    title: "Байцааны индикаторын лаборатори",
+    tab1: "Индикатор хийх",
+    tab2: "24 нүхтэй хавтан",
+    viewA: "Байцаанаас нил ягаан шингэн гаргах явц",
+    plateA: "24 нүх: 6 уусмал, 4 индикатор",
+    steps: ["Жижиглэн хэрчих","Бүлээн усанд дэвтээх","Шүүлтүүрээр шүүх"],
+    doing: ["Байцааг хэрчиж байна…","Нил ягаан өнгө усанд уусаж байна…","Навчийг шүүж байна…"],
+    made: ["Байгалийн индикатор хийцгээе. Эхлээд байцаагаа хэрчээрэй!","Жижиглэвэл өнгө нь амархан гарна. Одоо бүлээн усанд дэвтээгээрэй!","Будагч бодис уусаж, ус нил ягаан боллоо. Одоо шүүгээрэй!","Бэлэн! Навч шүүлтүүр дээр үлдэж, нил ягаан индикатор цугларлаа."],
+    safe: "Бүлээн ус, хутгыг багштайгаа хэрэглэ. Индикаторыг ууж болохгүй.",
+    go: "Бэлэн! Хавтан руу",
+    again: "Дахин хийх",
+    clear: "Хавтан цэвэрлэх",
+    all: "Бүх мөрөнд дусаах",
+    rBlue: "Хөх лакмус",
+    rRed: "Улаан лакмус",
+    rPh: "Фенолфталеин",
+    rCab: "Байцааны индикатор",
+    red: "Улаан болсон",
+    blue: "Хөх болсон",
+    pink: "Улаан болсон",
+    none: "Хэвээр",
+    todo: "Туршиж үзээгүй",
+    start2: "Нүх дээр дарж эсвэл бүх мөрөнд дусааж, 24-ийг дүүргээрэй!",
+    insight: ["Хөх лакмус зөвхөн хүчиллэг цуу, нимбэгийн шүүсэнд улайна!","Улаан лакмус зөвхөн гурван шүлтлэг уусмалд хөхөрнө!","Фенолфталеин зөвхөн шүлтлэг уусмалд улайна!","Байцааны индикатор хүчиллэг, саармаг, шүлтлэгт өөр өөр өнгөтэй!"],
+    done: "24 нүх дүүрлээ! Баганаар харьцуул: дөрвөн индикаторын дүн хоорондоо тохирно.",
+    cleared: "Хавтан хоосон боллоо. Дахин туршаарай!",
+    cLemon: "Улаан",
+    cVinegar: "Ягаан",
+    cWater: "Нил ягаан",
+    cBaking: "Цэнхэр",
+    cSoap: "Хөх ногоон",
+    cCleaner: "Шар ногоон"
+  },
+  uz: {
+    acid: "Kislotali",
+    neutral: "Neytral",
+    base: "Ishqoriy",
+    vinegar: "Sirka",
+    lemon: "Limon sharbati",
+    water: "Suv",
+    baking: "Soda eritmasi",
+    soap: "Sovunli suv",
+    cleaner: "Oyna tozalagich",
+    title: "Qizil karam indikatori laboratoriyasi",
+    tab1: "Indikator tayyorlash",
+    tab2: "24 katakli taqqoslash",
+    viewA: "Karamdan binafsha suv olish jarayoni",
+    plateA: "24 katak: 6 eritma, 4 indikator",
+    steps: ["Mayda toʻgʻrash","Iliq suvda ivitish","Filtr qogʻozda suzish"],
+    doing: ["Karam toʻgʻralmoqda…","Binafsha rang iliq suvga chiqmoqda…","Barglar suzilmoqda…"],
+    made: ["Tabiiy indikator tayyorlaymiz. Avval karamni mayda toʻgʻra!","Mayda boʻlaklardan rang oson chiqadi. Endi iliq suvda ivit!","Karam rangi suvga oʻtib, suv binafsha boʻldi. Endi suz!","Tayyor! Barglar qogʻozda qoldi, binafsha indikator yigʻildi."],
+    safe: "Iliq suv va pichoqni oʻqituvchi bilan ishlat. Indikatorni ichma.",
+    go: "Tayyor! Plastinkaga oʻtish",
+    again: "Qaytadan",
+    clear: "Tozalash",
+    all: "Butun qatorga",
+    rBlue: "Koʻk lakmus",
+    rRed: "Qizil lakmus",
+    rPh: "Fenolftalein",
+    rCab: "Karam indikatori",
+    red: "Qizardi",
+    blue: "Koʻkardi",
+    pink: "Qizardi",
+    none: "Oʻzgarmadi",
+    todo: "Hali sinalmagan",
+    start2: "Katakni bosib yoki butun qatorga tomizib, 24 tasini toʻldir!",
+    insight: ["Koʻk lakmus faqat sirka va limon sharbatida qizaradi!","Qizil lakmus faqat uchta ishqoriy eritmada koʻkaradi!","Fenolftalein faqat ishqoriy eritmada qizaradi!","Karam indikatori kislotali, neytral va ishqoriy muhitda turli rang beradi!"],
+    done: "24 tasi tayyor! Ustun boʻyicha taqqosla: toʻrt indikator natijasi mos.",
+    cleared: "Plastinka tozalandi. Yana sinab koʻr!",
+    cLemon: "Qizil",
+    cVinegar: "Pushti",
+    cWater: "Binafsha",
+    cBaking: "Koʻk",
+    cSoap: "Koʻk-yashil",
+    cCleaner: "Sargʻish yashil"
+  }
+};
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e);
+      const box = e.closest('[data-box]') || e;   // data-box: 표처럼 함께 높이를 지켜야 하는 상자
+      return e.matches('.over') ? e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1 : range.getBoundingClientRect().width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1
+        || (e.matches("button") && range.getBoundingClientRect().height > e.clientHeight + 1) || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const t0 = performance.now();
+  (function step() { const p = Math.min(1, (performance.now() - t0) / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+
+/* ---------- 유리 기구 공용 동작 ---------- */
+const lift = (e, y) => { e.querySelectorAll('.lv').forEach(r => r.setAttribute('y', y)); e.querySelectorAll('.lt').forEach(r => r.setAttribute('cy', y)); };
+/* 고무 꼭지 누르기 k: 0(뗌)~1(눌림) */
+function squeeze(e, k) { e.querySelector('.bulb').setAttribute('transform', `translate(0 -80) scale(${1 - .34 * k} ${1 + .03 * k}) translate(0 80)`); e.querySelector('.ink').setAttribute('transform', `scale(1 ${1 - .3 * k})`); }
+/* 물결: 고리 3개가 차례로 퍼진다 (p 0~1) */
+function rings(e, p, rx, ry, cy) { [...e.children].forEach((c, i) => { const q = Math.max(0, Math.min(1, p * 1.5 - i * .22)), k = 1 - (1 - q) ** 2; c.setAttribute('cy', cy); c.setAttribute('rx', 3 + (rx - 3) * k); c.setAttribute('ry', (3 + (rx - 3) * k) * ry / rx); c.setAttribute('opacity', q > 0 && q < 1 ? (1 - q) * .95 : 0); }); }
+/* 색소 구름: 수면에서 가라앉으며 넓게 퍼진다 */
+const PUFF = [[0, .95, 1, 0], [-.42, .62, .8, .06], [.46, .7, .85, .1], [-.2, .84, .6, .16], [.22, .48, .75, .04], [-.66, .36, .7, .2], [.7, .4, .65, .24]];
+function puff(e, p, x, y, w, h, r) { [...e.children].forEach((c, i) => { const [dx, dy, s, t] = PUFF[i], q = Math.max(0, Math.min(1, (p - t) / (1 - t))), k = 1 - (1 - q) ** 2; c.setAttribute('cx', x + w * dx * k + 4 * Math.sin(q * 6 + i)); c.setAttribute('cy', y + h * dy * k); c.setAttribute('rx', 3 + r * s * k); c.setAttribute('ry', 4 + r * s * k * .8); c.setAttribute('opacity', q ? .85 * (1 - k * .5) : 0); }); }
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const blend = (a, b, p) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) {
+  busy = b; $('lab').classList.toggle('busy', b);
+  document.querySelectorAll('button').forEach(e => e.setAttribute('aria-disabled', b));
+}
+
+/* 용액 6가지: 성질, 처음 모습, 양배추 지시약 색 [기본, 색약 모드], 페놀프탈레인 색 */
+const SOL = {
+  vinegar: { kind: 'acid', name: 'cVinegar', c: ['#EE6C9C', '#EFAF7F'], look: '#EEF4FA' },
+  lemon:   { kind: 'acid', name: 'cLemon', c: ['#DD2C46', '#D55E00'], look: '#FAEBA0' },
+  water:   { kind: 'neutral', name: 'cWater', c: ['#7E57C2', '#CC79A7'], look: '#EEF4FA' },
+  baking:  { kind: 'base', name: 'cBaking', c: ['#3B72C9', '#0072B2'], look: '#EEF4FA', ph: ['#EF8DBD', '#CC79A7'] },
+  soap:    { kind: 'base', name: 'cSoap', c: ['#1FA39E', '#56B4E9'], look: '#E1DFE8', ph: ['#E45F9F', '#CC79A7'] },
+  cleaner: { kind: 'base', name: 'cCleaner', c: ['#B4CC35', '#F0E442'], look: '#BBDFF6', ph: ['#D53F8C', '#CC79A7'] }
+};
+const IDS = Object.keys(SOL), ROWS = { blue: 'rBlue', red: 'rRed', ph: 'rPh', cab: 'rCab' }, RK = Object.keys(ROWS);
+const LIT = { blue: ['#3B72C9', '#0072B2'], red: ['#E04F5F', '#D55E00'] };
+const GROUPS = ['.tabs button', '.step span', '.steps .main', '.safe', '.sec', '.msg', '.col b', '.col .k', '.rh > b', '.rowb', '.lab2'];
+const FIRST = () => T.made[0];
+const clamp = x => Math.max(0, Math.min(1, x));
+let tab = 0, run = 0;                     // run: 비우기를 누르면 진행 중인 동작을 멈추는 번호
+const kept = [[() => T.made[0]], [() => T.start2]];
+function note(t, ...a) { kept[t] = a; if (t === tab) say(...a); }
+
+/* ---------- 탭 1: 지시약 만들기 ---------- */
+let made = 0, pos = 0, moving = false;    // made: 끝낸 단계 수, pos: 장면 위치 0~3
+const lerp = (a, b, p) => a + (b - a) * p;
+function scene() {
+  const a = clamp(pos), b = clamp(pos - 1), c = clamp(pos - 2), set = (e, o) => { e = typeof e === 'string' ? $(e) : e; for (const k in o) e.setAttribute(k, o[k]); };
+  // ① 썰기: 칼끝을 도마에 대고 지렛대처럼 오르내리며, 잘린 조각이 톡톡 튀어 옆에 쌓인다
+  const cuts = 10, edgeAt = t => 222 - 166 * Math.ceil(t * cuts) / cuts, edge = a <= 0 ? 320 : a >= 1 ? 0 : 222 - 166 * (Math.floor(a * cuts) + io(a * cuts % 1)) / cuts, near = io(clamp(a / .07)) * (1 - io(clamp((a - .93) / .07)));
+  set('gCut', { opacity: 1 - clamp(b / .14) }); set('cutR', { width: Math.max(0, edge - 20) });
+  const up = Math.abs(Math.cos(a * Math.PI * cuts)), kx = Math.max(56, edge);
+  set('knife', { transform: `translate(${lerp(a < .5 ? 215 : 85, kx - 30, near)} ${lerp(a < .5 ? 242 : 238, 220 - 44 * up, near)}) rotate(${lerp(-4, -4 - 12 * up, near)}) scale(.86)` });
+  set('face', { opacity: edge < 210 && edge > 66 ? .9 : 0, d: `M${edge - 1} ${151 - 71 * Math.sqrt(Math.max(0, 1 - ((edge - 140) / 80) ** 2))}V218` }); set('cabSh', { opacity: clamp(1 - a * 1.1) }); set('pileSh', { opacity: a });
+  [...$('pile').children].forEach((g, i, all) => {
+    const t = (i + 1) / (all.length + 2) * .92, q = clamp((a - t) / .09), k = io(q), x = +g.dataset.x, y = +g.dataset.y;
+    set(g, { opacity: q > 0 ? 1 : 0, transform: `translate(${lerp(edgeAt(t) + 14, x, k).toFixed(1)} ${(lerp(212, y, k) - 34 * Math.sin(Math.PI * q)).toFixed(1)}) rotate(${(1 - q) * 200})` });
+  });
+  // ② 우리기: 조각이 물에 잠겨 떠다니고, 색소가 실타래처럼 풀려 내려오며 물이 물든다
+  const back = io(clamp((c - .78) / .16)), move = io(clamp(c / .2)), tilt = 75 * io(clamp((c - .16) / .16)) * (1 - io(clamp((c - .77) / .1))), pour = clamp((c - .32) / .44), f = tilt / 75, x = lerp(lerp(200, 186, move), 112, back), y = lerp(lerp(171, 50, move), 196, back), s = lerp(.92, .66, move), ink = clamp((b - .34) / .62);
+  set('gSoak', { opacity: clamp((b - .06) / .12), transform: `translate(${x} ${y}) rotate(${tilt}) scale(${s}) translate(-210 -188)` }); set('soakSh', { opacity: clamp((b - .06) / .12) * (move < 1 ? 1 - move : back), transform: back ? 'translate(-26 74) scale(.7)' : '' });   // 다 따른 비커는 실험대에 내려놓는다
+  const top = pour >= 1 ? 320 : 150 + 86 * f + 52 * pour, wob = pour > 0 && pour < 1 ? Math.sin(c * 70) : 0;
+  set('lv', { transform: `rotate(${-tilt} 210 188)` }); set('wat', { transform: `translate(0 ${top + wob})` }); set('watF', { fill: blend('#D3E8F5', '#7E57C2', ink) }); set('watE', { fill: blend('#EAF5FB', '#A98BDA', ink) }); set('watT', { transform: `translate(0 ${top})`, opacity: pour ? 0 : 1 - clamp(f * 5) });
+  puff($('dye'), clamp((b - .2) / .7), 210, 172, 60, 88, 30); set('dye', { opacity: b < 1 && c === 0 ? .9 * (1 - clamp((b - .62) / .36)) : 0 });
+  set('sp', { opacity: clamp((b - .05) / .06) * (1 - clamp(pour * 1.6)) });
+  [...$('sp').children].forEach((g, i) => { const q = clamp((b - .05 - i * .008) / .2), k = q * q, x = +g.dataset.x, y = +g.dataset.y, dy = q < 1 ? (y + 170) * (k - 1) : 0; set(g, { transform: `translate(${(x + 3 * Math.sin(b * 9 + i) + 26 * f).toFixed(1)} ${(y + dy + 3 * Math.sin(b * 11 + i * 2) + 14 * b).toFixed(1)}) rotate(${(14 * Math.sin(b * 7 + i)).toFixed(1)})` }); });
+  set('steam', { opacity: clamp((b - .1) / .15) * (1 - clamp(c / .1)) * .95 });
+  // ③ 거르기: 잎은 거름종이에 남고, 보라색 물만 깔때기 끝에서 똑똑 떨어진다
+  const got = clamp((c - .42) / .54), lev = lerp(262, 219, got), hw = lev > 243 ? 55 : 23 + 32 * (lev - 199) / 44, on = got > 0 && got < 1, ph = got * 17 % 1, sx = x + 70, sy = y + 29;
+  set('gFil', { opacity: clamp(c / .14) });
+  const run = pour > .02 && pour < .97 ? 1 : 0, path = `M${sx} ${sy}Q${sx + 15} ${sy + 3} ${278 + wob} 108`; set('stream', { opacity: run * .95, d: path, 'stroke-width': 7 * Math.sin(Math.PI * clamp(pour * .8 + .15)) + 1.5 }); set('streamH', { opacity: run, d: path });
+  set('cone', { opacity: clamp(pour * 2) }); const sink = clamp((c - .8) / .2); set('wet', { opacity: pour > 0 ? lerp(.85, .42, sink) : 0, transform: `translate(0 ${lerp(28, 0, clamp(pour * 4)) + 14 * sink})` }); set('stemL', { opacity: on ? .85 : 0 });
+  set('dripS', { opacity: on ? 1 : 0, transform: `translate(279 ${lerp(192, lev - 4, clamp(ph / .7) ** 2)}) scale(${.62 * clamp(ph * 5)})` });
+  set('got', { y: lev }); set('got2', { y: lev }); set('gotT', { cy: lev, rx: hw, ry: hw * .1, opacity: got > .02 ? 1 : 0 });
+  [...$('gotR').children].forEach((e, i) => { const q = clamp((ph - .7) / .3 + (i ? 0 : .25)); set(e, { cy: lev, rx: hw * .85 * q, ry: hw * .085 * q, opacity: on && ph > .7 ? 1 - q : 0 }); });
+  set('shine', { opacity: clamp((c - .95) / .05) });
+}
+async function step(i) {
+  if (moving || i !== made) return; const my = run; moving = true; render1(); note(0, () => T.doing[i]);
+  await tween([3600, 5200, 6400][i], p => { if (my === run) { pos = i + p; scene(); } });
+  if (my !== run) return; moving = false; made = i + 1; render1(); refit();
+  note(0, () => T.made[made], made === 3 ? 'good' : '', made === 3 ? 'sparkle' : 'bulb');
+}
+function render1() {
+  document.querySelectorAll('.step').forEach((b, i) => { b.querySelector('span').textContent = T.steps[i]; b.className = 'step' + (i < made ? ' ok' : i > made || moving ? ' wait' : ''); b.setAttribute('aria-disabled', i !== made || moving); });
+  $('go').disabled = made < 3; $('go').classList.toggle('ready', made === 3); scene();
+}
+
+/* ---------- 탭 2: 24홈판 ---------- */
+let full = {}, queue = [], working = false;   // full['blue-vinegar'] = true
+const key = (r, s) => r + '-' + s;
+function react(r, s) {
+  const o = SOL[s], v = +cvd;
+  if (r === 'blue') return o.kind === 'acid' ? ['acid', 'red', LIT.red[v]] : ['none', 'none', LIT.blue[v]];
+  if (r === 'red') return o.kind === 'base' ? ['base', 'blue', LIT.blue[v]] : ['none', 'none', LIT.red[v]];
+  if (r === 'ph') return o.kind === 'base' ? ['neutral', 'pink', o.ph[v]] : ['none', 'none', o.look];
+  return [o.kind, o.name, o.c[v]];
+}
+const PIP = `<path class="ink" d="M-5.600 -58H5.600V-24L1.600 -2H-1.600L-5.600 -24Z" fill="#dcebf5"/><path d="M-8 -78H8V-25L2.700 -4V0H-2.700V-4L-8 -25Z" fill="url(#k-tube)" stroke="#7c98b3" stroke-width="1.200" stroke-linejoin="round"/><path d="M-4.600 -72V-27" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".9"/><path d="M-8 -44H-3M-8 -36H-4.500M-8 -52H-4.500" stroke="#58748f" stroke-width=".9"/><g class="bulb"><path d="M-9 -80C-10 -88 -13 -95 -13 -106C-13 -117 -8 -124 0 -124S13 -117 13 -106C13 -95 10 -88 9 -80Z" fill="url(#k-rub)"/><path d="M-7 -112C-6 -118 -3 -120 0 -120" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".7"/></g><rect x="-11.500" y="-84" width="23" height="9" rx="3" fill="url(#k-col)"/><g id="pipD" opacity="0"><path d="M0 -10C5 -3 6.200 0 6.200 4A6.200 6.200 0 0 1 -6.200 4C-6.200 0 -5 -3 0 -10Z" fill="#dcebf5" stroke="#5d7f9b" stroke-width=".7"/><ellipse cx="-2.200" cy="2.500" rx="1.500" ry="2.700" fill="#fff" opacity=".9"/><path d="M1 8.500Q4.500 7 4.600 3.500" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7"/></g>`;
+$('plate').innerHTML = '<span></span>' + IDS.map(s => `<div class="col" data-col="${s}"><b></b><span class="k" hidden></span></div>`).join('') + RK.map(r =>
+  `<div class="rh"><b></b><button type="button" class="rowb" data-row="${r}"></button></div>` + IDS.map(s => `<button type="button" class="cell" data-r="${r}" data-s="${s}"><span class="well"><i class="lq"></i>${r === 'blue' || r === 'red' ? '<i class="pp"><i class="dye"></i></i>' : '<i class="dye"></i>'}<i class="rg"></i><span class="cvd"></span></span><span class="lab2"></span></button>`).join('')).join('')
+  + `<svg id="pip" viewBox="-15 -126 30 134" aria-hidden="true">${PIP}</svg>`;
+const cellOf = (r, s) => document.querySelector(`[data-r="${r}"][data-s="${s}"]`);
+const rowDone = r => IDS.every(s => full[key(r, s)]), colDone = s => RK.every(r => full[key(r, s)]);
+function paint(r, s) {
+  const e = cellOf(r, s), on = full[key(r, s)], [k, w, c] = react(r, s), paper = e.querySelector('.pp'), lab = e.querySelector('.lab2');
+  const dye = e.querySelector('.dye');
+  e.querySelector('.lq').style.background = paper && !on ? 'transparent' : SOL[s].look; if (paper) paper.style.background = LIT[r][+cvd];
+  dye.style.color = c; dye.classList.toggle('on', Boolean(on)); e.classList.toggle('has', Boolean(on) || !paper);
+  e.querySelector('.cvd').textContent = on ? SYM[k] : ''; lab.textContent = on ? T[w] : ''; lab.className = 'lab2' + (k === 'none' ? ' none' : '');
+  e.setAttribute('aria-label', `${T[ROWS[r]]}, ${T[s]}: ${on ? T[w] : T.todo}`);
+}
+function heads() {
+  IDS.forEach(s => { const e = document.querySelector(`[data-col="${s}"]`), k = SOL[s].kind, t = e.lastElementChild; e.firstElementChild.textContent = T[s]; t.hidden = !colDone(s); t.className = 'k t-' + k; t.innerHTML = sym(k) + T[k]; });
+  document.querySelectorAll('.rowb').forEach(b => { const ok = rowDone(b.dataset.row); b.previousElementSibling.textContent = T[ROWS[b.dataset.row]]; b.classList.toggle('ok', ok); b.innerHTML = ico(ok ? 'check-circle' : 'droplet') + `<span>${T.all}</span>`; b.setAttribute('aria-disabled', ok); });
+}
+function render2() { heads(); RK.forEach(r => IDS.forEach(s => paint(r, s))); }
+function add(list) { for (const [r, s] of list) if (!full[key(r, s)] && !queue.some(q => q[0] === r && q[1] === s)) queue.push([r, s]); if (!working) work(); }
+async function work() {
+  working = true; const pip = $('pip'); let at = null, my = run;
+  while (queue.length) {
+    if (my !== run) { my = run; at = null; }
+    const [r, s] = queue[0], here = () => {   // 화면 크기가 바뀌어도 맞도록 그때그때 잰다
+      const w = cellOf(r, s).querySelector('.well').getBoundingClientRect(), p = $('plate').getBoundingClientRect(), g = pip.getBoundingClientRect();
+      return [w.left - p.left + w.width / 2 - g.width / 2, w.top - p.top - g.height * .84];
+    };
+    const ink = r === 'cab' ? '#7E57C2' : r === 'ph' ? '#E9EEF6' : blend(SOL[s].look, '#9db6d3', .35); pip.querySelector('.ink').setAttribute('fill', ink); $('pipD').firstElementChild.setAttribute('fill', ink);
+    pip.style.opacity = 1; const from = at || here();
+    await tween(at ? 160 : 60, p => { const to = here(); at = [mixn(from[0], to[0], io(p)), mixn(from[1], to[1], io(p))]; pip.style.transform = `translate(${at[0]}px, ${at[1]}px)`; });
+    await tween(170, p => { squeeze(pip, io(p)); $('pipD').setAttribute('opacity', 1); $('pipD').setAttribute('transform', `translate(0 ${4 + 5 * p}) scale(${.2 + .9 * p})`); });   // 꼭지 누르기, 방울 맺힘
+    await tween(130, p => { squeeze(pip, 1 - p); $('pipD').setAttribute('opacity', p < 1 ? 1 : 0); $('pipD').setAttribute('transform', `translate(0 ${9 + 34 * p * p}) scale(1.1)`); });
+    if (my !== run) continue;
+    queue.shift(); full[key(r, s)] = true; paint(r, s); heads();
+    const e = cellOf(r, s); e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); fit('.lab2', '.col .k');
+    const n = Object.keys(full).length;
+    if (n === 24) note(1, () => T.done, 'good', 'sparkle');
+    else if (rowDone(r)) note(1, () => `${T.insight[RK.indexOf(r)]} (${Object.keys(full).length}/24)`, 'good', 'bulb');
+    else if (!queue.length) note(1, () => { const [k, w] = react(r, s); return `${T[ROWS[r]]} + ${T[s]}: ${cvd ? SYM[k] + ' ' : ''}${T[w]} (${n}/24)`; }, '', 'search');
+  }
+  pip.style.opacity = 0; working = false;
+}
+const mixn = (a, b, p) => a + (b - a) * p;
+
+/* ---------- 탭과 단추 ---------- */
+function render() {
+  [0, 1].forEach(i => { $('t' + (i + 1)).setAttribute('aria-selected', i === tab); $('t' + (i + 1)).tabIndex = i === tab ? 0 : -1; $('p' + (i + 1)).hidden = i !== tab; });
+  $('reset').lastElementChild.textContent = tab ? T.clear : T.again; render1(); render2();
+}
+function open(i, focus) { tab = i; render(); say(...kept[i]); refit(); if (focus) $('t' + (i + 1)).focus({ preventScroll: true }); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.id === 't1' || b.id === 't2') open(+b.id[1] - 1);
+  else if (b.id === 'go') open(1, true);
+  else if (b.dataset.step) step(+b.dataset.step);
+  else if (b.dataset.row) add(IDS.map(s => [b.dataset.row, s]));
+  else if (b.dataset.r) add([[b.dataset.r, b.dataset.s]]);
+  else if (b.id === 'reset' && tab === 0) { run++; made = pos = 0; moving = false; render1(); refit(); note(0, () => T.made[0]); }
+  else if (b.id === 'reset') { run++; queue = []; full = {}; render2(); refit(); note(1, () => T.cleared); }
+});
+document.querySelector('.tabs').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') open(1 - tab, true); });
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = (lang === 'ko-easy' ? 'ko' : lang); document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 글자 크기를 다시 맞춘다
+new ResizeObserver(() => refit()).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+
+last = [() => FIRST()]; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>잎의 광합성 아이오딘 반응 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    --p: #10B981; --p-deep: #047857; --p-soft: #D1FAE5; --paper: #F3FAF6; --ink: #17302a; --sub: #41594f; --line: #c6dfd3;
+    --a: #0E7FB8; --b: #D9541E; --c: #7B4FB3; --dye: #D61F3C; --good: #11623a; --bad: #B4322B; --ico-fill: #A7F3D0; --disp: var(--font); }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  /* 색약 모드: Okabe-Ito 고대비 + 기호 */
+  .cvd-mode { --a: #0072B2; --b: #D55E00; --c: #A84F86; --dye: #D55E00; --good: #005f46; --bad: #a84300; }
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  :is(:root[lang=zh], :root[lang=ja], html:lang(th), html:lang(km)) body { word-break: normal; } :root[lang=ja] body { word-break: auto-phrase; }
+  html:lang(th) :is(p, b, button, th, td, span, small, label) { line-height: 1.4; } html:lang(km) :is(p, b, button, th, td, span, small, label) { line-height: 1.55; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+  button:focus-visible, input:focus-visible { outline: .2rem solid #b45309; outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .lab > * > * { min-width: 0; min-height: 0; }
+  .view { grid-area: view; position: relative; border: .1rem solid #a5ccba; border-radius: .9rem; overflow: hidden; background: #e6efe4; box-shadow: inset 0 0 0 .1rem rgba(255,255,255,.5); }
+  .view > svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene text { font-family: Outfit, var(--font); font-weight: 700; } .scene .w { font-family: var(--font); }
+  .main { background: linear-gradient(#07865f, #04694c); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.2rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); box-shadow: 0 .15rem 0 #024131; }
+  .main:active { transform: translateY(.1rem); } .main .ico { width: 1.6rem; height: 1.6rem; }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .98rem; line-height: 1.15; font-weight: 700; padding: 0 .5rem; } .sec:hover { background: #b6f2d6; }
+  .opt { background: #fff; border: .1rem solid var(--line); border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.15; padding: .2rem .4rem; } .opt:hover { border-color: var(--p); }
+  .opt[aria-pressed=true] { background: var(--p-soft); border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); color: var(--p-deep); }
+  .busy :is(.main, .opt) { opacity: .55; cursor: default; } .busy .opt[aria-pressed=true] { opacity: 1; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: #065f46; font-size: 1.05rem; line-height: 1.22; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; } .msg.good { background: #DDF5E6; color: var(--good); --ico-fill: #b5e6c8; } .msg.bad { background: #FDEBDD; color: #8a3a10; --ico-fill: #ffd3b0; }
+  .cvd-mode .msg.good { background: #d9f0ea; } .card { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; }
+  .ml { font-size: calc(var(--u) * .82px); } .t { font-size: calc(var(--u) * 1px); }
+  .chip { position: absolute; background: rgba(12,44,34,.82); color: #fff; border-radius: 1.2rem; padding: .15rem .8rem; font: 700 1.1rem/1.5 Outfit, var(--font); --ico-fill: rgba(255,255,255,.25); white-space: nowrap; }
+  /* 배치: 장면 + 조작판 + 안내. 조작판은 12칸이고 --n1/--n2/--n3은 보통·책 속·세로 화면에서 차지하는 칸 수 */
+  html { font-size: min(calc(100vw / 52), calc(100vh / 39), 22px); }
+  .lab { grid-template: "view side" minmax(0, 1fr) "msg msg" 3.6rem / minmax(0, 1fr) 19.5rem; }
+  .side { grid-area: side; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: var(--ra); gap: .5rem; } .side > * { grid-column: span var(--n1, 12); min-width: 0; min-height: 0; }
+  .side .sec { font-size: 1rem; } .side h2 { font: 800 1.05rem/1.9rem var(--disp); text-align: center; background: var(--p-deep); color: #fff; }
+  .tab { border-radius: .7rem .7rem 0 0; border-bottom: .2rem solid var(--line); color: var(--sub); font-family: var(--disp); font-size: 1.05rem; line-height: 1.15; font-weight: 800; padding: .1rem .3rem; } .tab[aria-selected=true] { color: var(--p-deep); border-color: var(--p-deep); background: var(--p-soft); }
+  .side [hidden] { display: none; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; } td, th { font-size: .98rem; line-height: 1.15; text-align: center; border-bottom: .08rem solid #d9e9e0; padding: 0 .2rem; } th { background: #ecf7f1; color: var(--sub); font-weight: 700; } td { font-weight: 700; } .num { font-family: Outfit, var(--font); font-weight: 700; }
+  @media (min-aspect-ratio: 3/2) { html { font-size: min(calc(100vw / 66), calc(100vh / 36), 22px); } .lab { grid-template-columns: minmax(0, 1fr) 22rem; } }
+  @media (max-aspect-ratio: 6/5) { html { font-size: min(calc(100vw / 42), calc(100vh / 43), 22px); } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--sb) "msg" 3.8rem / minmax(0, 1fr); } .side { grid-template-rows: var(--rb); } .side > * { grid-column: span var(--n2, 12); } }   /* 책 속 크기: 글자를 키운다 */
+  @media (max-aspect-ratio: 4/5) { html { font-size: min(calc(100vw / 34), calc(100vh / 58), 22px); } .lab { grid-template: "view" minmax(0, 1fr) "side" var(--sc) "msg" 5rem / minmax(0, 1fr); } .side { grid-template-rows: var(--rc); } .side > * { grid-column: span var(--n3, 12); } }
+  .lab { --ra: 3.8rem 3.7rem 3.7rem minmax(0, 15rem) minmax(0, 1fr) 2.6rem; --sb: 16.4rem; --rb: 3.1rem 3.4rem minmax(0, 1fr); --sc: 25rem; --rc: 3.4rem 3.4rem 3.4rem minmax(0, 1fr) 2.6rem; }
+  .step { justify-content: flex-start; font-size: 1.08rem; padding: .2rem .6rem; } .step b { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: #fff; color: var(--p-deep); font: 800 1.1rem/1.9rem Outfit, sans-serif; text-align: center; } .step span { flex: 1; } .step.off { background: #cfe5da; color: #2d5b4b; box-shadow: 0 .15rem 0 #a9c9ba; }
+  .res table { height: 100%; } .res th:first-child, .res td:first-child { width: 31%; } .res tr:first-child th { height: 2rem; } .res td svg { width: 100%; max-width: 4.6rem; height: 2.6rem; display: block; margin: auto; } .res small { font-size: .9rem; font-weight: 700; display: block; line-height: 1.1; } .res td { font-size: .92rem; } .res tr:last-child td { border: 0; }
+  .gap { visibility: hidden; }
+  @media (max-aspect-ratio: 6/5) { .gap { display: none; } .res td svg { height: 1.9rem; } }
+  @media (max-aspect-ratio: 6/5) and (min-aspect-ratio: 4/5) { .step, .res { order: 2; } .step { font-size: 1rem; gap: .35rem; } .step b { width: 1.6rem; height: 1.6rem; line-height: 1.6rem; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g-wall" x2="0" y2="1"><stop offset="0" stop-color="#dfe9dd"/><stop offset=".55" stop-color="#eef2e4"/><stop offset="1" stop-color="#d5ddc9"/></linearGradient>
+<linearGradient id="g-wood" x2="0" y2="1"><stop offset="0" stop-color="#e3bd8a"/><stop offset=".5" stop-color="#cf9f66"/><stop offset="1" stop-color="#b47f48"/></linearGradient>
+<linearGradient id="g-edge" x2="0" y2="1"><stop offset="0" stop-color="#9c6a38"/><stop offset="1" stop-color="#6e4722"/></linearGradient>
+<linearGradient id="g-pane" x2=".4" y2="1"><stop offset="0" stop-color="#a9dcf6"/><stop offset=".6" stop-color="#e4f6f4"/><stop offset="1" stop-color="#cfeac0"/></linearGradient>
+<linearGradient id="g-beam" x2=".6" y2="1"><stop offset="0" stop-color="#fff8d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></linearGradient>
+<radialGradient id="g-sh"><stop offset="0" stop-color="#2a1705" stop-opacity=".6"/><stop offset=".55" stop-color="#2a1705" stop-opacity=".3"/><stop offset="1" stop-color="#2a1705" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-glass"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".1" stop-color="#d9eef2" stop-opacity=".25"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/><stop offset=".75" stop-color="#9fc0c8" stop-opacity=".08"/><stop offset=".94" stop-color="#7fa3ad" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
+<linearGradient id="g-round"><stop offset="0" stop-color="#001a14" stop-opacity=".35"/><stop offset=".22" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#001a14" stop-opacity=".42"/></linearGradient>
+<linearGradient id="g-metal" x2="0" y2="1"><stop offset="0" stop-color="#f7fafc"/><stop offset=".3" stop-color="#c4d0d9"/><stop offset=".55" stop-color="#8d9ca8"/><stop offset="1" stop-color="#5f6e7a"/></linearGradient>
+<linearGradient id="g-metalx"><stop offset="0" stop-color="#76858f"/><stop offset=".25" stop-color="#f7fafc"/><stop offset=".5" stop-color="#c4d0d9"/><stop offset="1" stop-color="#5f6e7a"/></linearGradient>
+<linearGradient id="g-darkx"><stop offset="0" stop-color="#11191d"/><stop offset=".28" stop-color="#5c6b73"/><stop offset=".55" stop-color="#29343a"/><stop offset="1" stop-color="#0d1417"/></linearGradient>
+<linearGradient id="g-stem"><stop offset="0" stop-color="#3f7a35"/><stop offset=".35" stop-color="#a5cf78"/><stop offset="1" stop-color="#3d7334"/></linearGradient>
+<linearGradient id="g-pot"><stop offset="0" stop-color="#8e4526"/><stop offset=".3" stop-color="#dd8a5e"/><stop offset="1" stop-color="#8a4022"/></linearGradient>
+<linearGradient id="g-soil" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#3f2917"/></linearGradient>
+<linearGradient id="g-leafsh" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".48" stop-color="#fff" stop-opacity=".05"/><stop offset=".52" stop-color="#00200f" stop-opacity=".22"/><stop offset="1" stop-color="#00200f" stop-opacity=".05"/></linearGradient>
+<radialGradient id="g-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#fff3c4" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".4" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#00130c" stop-opacity=".4"/></radialGradient>
+<linearGradient id="g-sky" x2="0" y2="1"><stop offset="0" stop-color="#5fb4e6"/><stop offset=".6" stop-color="#b7e2f5"/><stop offset="1" stop-color="#eefaf6"/></linearGradient>
+<linearGradient id="g-grass" x2="0" y2="1"><stop offset="0" stop-color="#a5d67d"/><stop offset="1" stop-color="#4c9147"/></linearGradient>
+</defs></svg>
+<main class="lab" id="lab">
+<section class="view"><svg class="scene" id="sc" role="img" data-aria="viewA"></svg></section>
+  <section class="side">
+    <button type="button" class="opt lv" data-k="sun" style="--n1:6;--n2:4;--n3:6"></button><button type="button" class="opt lv" data-k="foil" style="--n1:6;--n2:4;--n3:6"></button>
+    <button type="button" class="main step" id="b1" style="--n2:6"></button><button type="button" class="main step" id="b2" style="--n2:6"></button>
+    <div class="res card"><table id="res"></table></div>
+    <span class="gap"></span>
+    <button type="button" class="sec" id="reset" style="--n2:4"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button>
+  </section>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+/* ---------- 11개 언어 ---------- */
+const I18N = {
+  ko: {
+    title: "잎의 광합성 아이오딘 반응 실험실",
+    viewA: "햇빛을 받은 잎과 은박지로 가린 잎, 에탄올 중탕 장치와 페트리 접시",
+    sun: "햇빛 받은 잎",
+    foil: "은박지로 가린 잎",
+    s1: "에탄올에 넣고 중탕하기",
+    s2: "아이오딘 용액 떨어뜨리기",
+    run: "실험하는 중…",
+    h0: "처음",
+    h1: "탈색 뒤",
+    h2: "아이오딘 뒤",
+    reset: "초기화",
+    first: "잎을 고르고 1단계부터 해 봐요. 어느 잎에 녹말이 있을까요?",
+    hot: "에탄올은 불이 잘 붙어요. 직접 가열하지 않고 뜨거운 물에 담가 데워요!",
+    pale: "초록색 색소가 에탄올로 빠져나와 잎이 연해졌어요. 이제 아이오딘 용액을 떨어뜨려요!",
+    dropping: "아이오딘 용액이 잎에 퍼지고 있어요…",
+    dSun: "청람색으로 변했어요! 햇빛을 받은 잎에서 녹말이 만들어졌어요.",
+    dFoil: "청람색으로 변하지 않았어요. 빛을 못 받은 잎에는 녹말이 없어요.",
+    all: "햇빛을 받은 잎만 청람색이 됐어요! 잎은 빛을 이용해 녹말 같은 양분을 만들어요. 이것이 광합성이에요.",
+    needB: "초록색을 먼저 빼야 색 변화가 잘 보여요. 1단계부터 해요!",
+    doneB: "이 잎은 이미 탈색했어요. 2단계로 넘어가요!",
+    doneI: "이 잎은 실험이 끝났어요. 다른 잎도 해 봐요!",
+    eth: "에탄올",
+    water: "뜨거운 물",
+    starch: "녹말 있음",
+    none: "녹말 없음"
+  },
+  en: {
+    title: "Photosynthesis Iodine Test Lab",
+    viewA: "A sunlit leaf and a foil-covered leaf, an ethanol hot-water bath and petri dishes",
+    sun: "Leaf in sunlight",
+    foil: "Leaf under foil",
+    s1: "Warm in ethanol",
+    s2: "Drop iodine solution",
+    run: "Testing…",
+    h0: "Before",
+    h1: "Bleached",
+    h2: "After iodine",
+    reset: "Reset",
+    first: "Pick a leaf and start at step 1. Which leaf has starch?",
+    hot: "Ethanol catches fire easily. Never heat it directly: warm it in hot water!",
+    pale: "The green color moved into the ethanol and the leaf turned pale. Now drop on iodine solution!",
+    dropping: "The iodine solution is spreading over the leaf…",
+    dSun: "It turned blue-black! The sunlit leaf made starch.",
+    dFoil: "No blue-black color. The leaf without light has no starch.",
+    all: "Only the sunlit leaf turned blue-black! Leaves use light to make food such as starch. This is photosynthesis.",
+    needB: "Take out the green color first so the change is easy to see. Start at step 1!",
+    doneB: "This leaf is already bleached. Go on to step 2!",
+    doneI: "This leaf is finished. Try the other one!",
+    eth: "Ethanol",
+    water: "Hot water",
+    starch: "Starch",
+    none: "No starch"
+  },
+  zh: {
+    title: "叶的光合作用碘液反应实验室",
+    viewA: "晒到阳光的叶、用铝箔遮住的叶、酒精水浴装置和培养皿",
+    sun: "晒太阳的叶",
+    foil: "铝箔遮住的叶",
+    s1: "放入酒精水浴加热",
+    s2: "滴加碘液",
+    run: "实验中…",
+    h0: "开始",
+    h1: "脱色后",
+    h2: "滴碘液后",
+    reset: "重置",
+    first: "选择叶子，从第1步开始。哪片叶里有淀粉？",
+    hot: "酒精容易着火。不能直接加热，要用热水来加热！",
+    pale: "绿色色素溶进酒精，叶子变浅了。现在滴加碘液！",
+    dropping: "碘液正在叶子上扩散…",
+    dSun: "变成蓝黑色了！晒到阳光的叶子制造了淀粉。",
+    dFoil: "没有变成蓝黑色。没有光的叶子里没有淀粉。",
+    all: "只有晒太阳的叶变成蓝黑色！叶利用光制造淀粉等养分，这就是光合作用。",
+    needB: "先去掉绿色，颜色变化才看得清。从第1步开始！",
+    doneB: "这片叶已经脱色了。进入第2步吧！",
+    doneI: "这片叶做完了。试试另一片吧！",
+    eth: "酒精",
+    water: "热水",
+    starch: "有淀粉",
+    none: "没有淀粉"
+  },
+  vi: {
+    title: "Phòng thí nghiệm quang hợp và i-ốt",
+    viewA: "Lá được chiếu nắng, lá bọc giấy bạc, bộ đun cách thủy cồn và đĩa petri",
+    sun: "Lá có nắng",
+    foil: "Lá bọc giấy bạc",
+    s1: "Đun cách thủy trong cồn",
+    s2: "Nhỏ dung dịch i-ốt",
+    run: "Đang làm…",
+    h0: "Ban đầu",
+    h1: "Đã tẩy màu",
+    h2: "Sau i-ốt",
+    reset: "Làm lại",
+    first: "Chọn một chiếc lá và bắt đầu từ bước 1. Lá nào có tinh bột?",
+    hot: "Cồn rất dễ cháy. Không đun trực tiếp, chỉ làm nóng bằng nước nóng!",
+    pale: "Màu xanh đã tan vào cồn, lá nhạt đi. Giờ hãy nhỏ dung dịch i-ốt!",
+    dropping: "Dung dịch i-ốt đang lan trên lá…",
+    dSun: "Lá chuyển màu xanh đen! Lá có nắng đã tạo ra tinh bột.",
+    dFoil: "Không có màu xanh đen. Lá không có ánh sáng không có tinh bột.",
+    all: "Chỉ lá có nắng chuyển xanh đen! Lá dùng ánh sáng để tạo chất dinh dưỡng như tinh bột. Đó là quang hợp.",
+    needB: "Phải tẩy màu xanh trước thì mới thấy rõ. Bắt đầu từ bước 1!",
+    doneB: "Lá này đã tẩy màu rồi. Sang bước 2 nhé!",
+    doneI: "Lá này đã xong. Hãy thử lá còn lại!",
+    eth: "Cồn",
+    water: "Nước nóng",
+    starch: "Có tinh bột",
+    none: "Không có"
+  },
+  ja: {
+    title: "葉の光合成 ヨウ素反応実験室",
+    viewA: "日光を当てた葉とアルミはくでおおった葉、エタノールの湯せん装置とペトリ皿",
+    sun: "日光を当てた葉",
+    foil: "アルミはくの葉",
+    s1: "エタノールで湯せんする",
+    s2: "ヨウ素液をたらす",
+    run: "実験中…",
+    h0: "はじめ",
+    h1: "脱色後",
+    h2: "ヨウ素液後",
+    reset: "リセット",
+    first: "葉を選んで、ステップ1から始めましょう。でんぷんがあるのはどちらの葉？",
+    hot: "エタノールは火がつきやすいです。直接熱さず、お湯につけて温めます！",
+    pale: "緑の色素がエタノールにとけ出し、葉の色がうすくなりました。ヨウ素液をたらしましょう！",
+    dropping: "ヨウ素液が葉に広がっています…",
+    dSun: "青むらさき色に変わりました！日光を当てた葉ででんぷんが作られました。",
+    dFoil: "青むらさき色になりません。光が当たらない葉にはでんぷんがありません。",
+    all: "日光を当てた葉だけ青むらさき色！葉は光を使ってでんぷんなどの養分を作ります。これが光合成です。",
+    needB: "先に緑色をぬくと、色の変化がよく見えます。ステップ1から！",
+    doneB: "この葉はもう脱色しました。ステップ2へ進みましょう！",
+    doneI: "この葉は終わりました。もう一方もためしましょう！",
+    eth: "エタノール",
+    water: "お湯",
+    starch: "でんぷんあり",
+    none: "でんぷんなし"
+  },
+  ru: {
+    title: "Лаборатория фотосинтеза: проба йодом",
+    viewA: "Лист на свету, лист под фольгой, водяная баня со спиртом и чашки Петри",
+    sun: "Лист на свету",
+    foil: "Лист под фольгой",
+    s1: "Нагреть в спирте",
+    s2: "Капнуть йодом",
+    run: "Идёт опыт…",
+    h0: "Вначале",
+    h1: "Без цвета",
+    h2: "После йода",
+    reset: "Сброс",
+    first: "Выбери лист и начни с шага 1. В каком листе есть крахмал?",
+    hot: "Спирт легко загорается. Не грей его на огне — только в горячей воде!",
+    pale: "Зелёный цвет перешёл в спирт, лист побледнел. Теперь капни раствор йода!",
+    dropping: "Раствор йода растекается по листу…",
+    dSun: "Лист стал сине-чёрным! На свету в нём образовался крахмал.",
+    dFoil: "Сине-чёрного цвета нет. Без света крахмал не образовался.",
+    all: "Посинел только лист на свету! Листья с помощью света создают крахмал. Это фотосинтез.",
+    needB: "Сначала убери зелёный цвет, чтобы увидеть изменение. Начни с шага 1!",
+    doneB: "Этот лист уже обесцвечен. Переходи к шагу 2!",
+    doneI: "С этим листом всё готово. Попробуй другой!",
+    eth: "Спирт",
+    water: "Горячая вода",
+    starch: "Крахмал есть",
+    none: "Крахмала нет"
+  },
+  th: {
+    title: "ห้องทดลองการสังเคราะห์ด้วยแสงกับไอโอดีน",
+    viewA: "ใบที่ได้รับแสง ใบที่หุ้มฟอยล์ ชุดอุ่นเอทานอลในน้ำร้อน และจานเพาะเชื้อ",
+    sun: "ใบที่ได้รับแสง",
+    foil: "ใบที่หุ้มฟอยล์",
+    s1: "แช่เอทานอลในน้ำร้อน",
+    s2: "หยดสารละลายไอโอดีน",
+    run: "กำลังทดลอง…",
+    h0: "เริ่มต้น",
+    h1: "หลังฟอกสี",
+    h2: "หลังหยดไอโอดีน",
+    reset: "เริ่มใหม่",
+    first: "เลือกใบไม้แล้วเริ่มจากขั้นที่ 1 ใบไหนมีแป้งนะ?",
+    hot: "เอทานอลติดไฟง่าย ห้ามให้ความร้อนโดยตรง ต้องอุ่นในน้ำร้อน!",
+    pale: "สีเขียวละลายออกมาในเอทานอล ใบจึงซีดลง หยดสารละลายไอโอดีนได้เลย!",
+    dropping: "สารละลายไอโอดีนกำลังแผ่บนใบ…",
+    dSun: "เปลี่ยนเป็นสีน้ำเงินเข้ม! ใบที่ได้รับแสงสร้างแป้งขึ้นมา",
+    dFoil: "ไม่เปลี่ยนเป็นสีน้ำเงินเข้ม ใบที่ไม่ได้รับแสงไม่มีแป้ง",
+    all: "มีแต่ใบที่ได้รับแสงที่เปลี่ยนเป็นสีน้ำเงินเข้ม! ใบใช้แสงสร้างอาหารเช่นแป้ง นี่คือการสังเคราะห์ด้วยแสง",
+    needB: "ต้องเอาสีเขียวออกก่อนจึงจะเห็นสีเปลี่ยนชัด เริ่มจากขั้นที่ 1!",
+    doneB: "ใบนี้ฟอกสีแล้ว ไปขั้นที่ 2 ได้เลย!",
+    doneI: "ใบนี้ทดลองเสร็จแล้ว ลองอีกใบสิ!",
+    eth: "เอทานอล",
+    water: "น้ำร้อน",
+    starch: "มีแป้ง",
+    none: "ไม่มีแป้ง"
+  },
+  tl: {
+    title: "Laboratoryo ng Photosynthesis at Iodine",
+    viewA: "Dahong naarawan at dahong may foil, ethanol sa mainit na tubig, at petri dish",
+    sun: "Dahong naarawan",
+    foil: "Dahong may foil",
+    s1: "Painitin sa ethanol",
+    s2: "Patakan ng iodine",
+    run: "Sinusubok…",
+    h0: "Simula",
+    h1: "Naalis ang kulay",
+    h2: "Pagkatapos ng iodine",
+    reset: "Ulitin",
+    first: "Pumili ng dahon at magsimula sa hakbang 1. Aling dahon ang may starch?",
+    hot: "Madaling magliyab ang ethanol. Huwag itong direktang initin: ilubog sa mainit na tubig!",
+    pale: "Lumipat ang berde sa ethanol at namutla ang dahon. Patakan na ng iodine!",
+    dropping: "Kumakalat ang iodine sa dahon…",
+    dSun: "Naging bughaw-itim! Gumawa ng starch ang dahong naarawan.",
+    dFoil: "Hindi naging bughaw-itim. Walang starch ang dahong walang liwanag.",
+    all: "Dahong naarawan lang ang naging bughaw-itim! Gumagamit ng liwanag ang dahon para gumawa ng pagkain. Ito ang photosynthesis.",
+    needB: "Alisin muna ang berde para makita ang pagbabago. Magsimula sa hakbang 1!",
+    doneB: "Naalis na ang kulay ng dahong ito. Pumunta sa hakbang 2!",
+    doneI: "Tapos na ang dahong ito. Subukan ang isa pa!",
+    eth: "Ethanol",
+    water: "Mainit na tubig",
+    starch: "May starch",
+    none: "Walang starch"
+  },
+  km: {
+    title: "មន្ទីរពិសោធន៍រស្មីសំយោគ និងអ៊ីយ៉ូត",
+    viewA: "ស្លឹកត្រូវពន្លឺ ស្លឹករុំក្រដាសអាលុយមីញ៉ូម អាល់កុលត្រាំទឹកក្ដៅ និងចានប៉េទ្រី",
+    sun: "ស្លឹកត្រូវពន្លឺ",
+    foil: "ស្លឹករុំក្រដាសអាលុយមីញ៉ូម",
+    s1: "ត្រាំក្នុងអាល់កុលក្ដៅ",
+    s2: "បន្តក់អ៊ីយ៉ូត",
+    run: "កំពុងពិសោធ…",
+    h0: "ដំបូង",
+    h1: "ក្រោយដកពណ៌",
+    h2: "ក្រោយអ៊ីយ៉ូត",
+    reset: "សាជាថ្មី",
+    first: "ជ្រើសស្លឹក ហើយចាប់ពីជំហានទី 1។ ស្លឹកណាមានម្សៅ?",
+    hot: "អាល់កុលងាយឆេះ។ កុំដុតផ្ទាល់ ត្រូវកម្ដៅដោយទឹកក្ដៅ!",
+    pale: "ពណ៌បៃតងចូលទៅក្នុងអាល់កុល ស្លឹកក៏ស្លេក។ ឥឡូវបន្តក់អ៊ីយ៉ូត!",
+    dropping: "អ៊ីយ៉ូតកំពុងរាលលើស្លឹក…",
+    dSun: "ប្រែជាពណ៌ខៀវខ្មៅ! ស្លឹកត្រូវពន្លឺបានបង្កើតម្សៅ។",
+    dFoil: "មិនប្រែជាពណ៌ខៀវខ្មៅទេ។ ស្លឹកគ្មានពន្លឺ គ្មានម្សៅ។",
+    all: "មានតែស្លឹកត្រូវពន្លឺប្រែពណ៌! ស្លឹកប្រើពន្លឺបង្កើតម្សៅ។ នេះជារស្មីសំយោគ។",
+    needB: "ដកពណ៌បៃតងសិន ទើបឃើញច្បាស់។ ចាប់ពីជំហានទី 1!",
+    doneB: "ស្លឹកនេះដកពណ៌រួចហើយ។ ទៅជំហានទី 2!",
+    doneI: "ស្លឹកនេះចប់ហើយ។ សាកស្លឹកមួយទៀត!",
+    eth: "អាល់កុល",
+    water: "ទឹកក្ដៅ",
+    starch: "មានម្សៅ",
+    none: "គ្មានម្សៅ"
+  },
+  mn: {
+    title: "Навчны фотосинтез ба иодын урвалын лаборатори",
+    viewA: "Нар тусгасан ба тугалган цаасаар ороосон навч, халуун усан дахь спирт, петрийн аяга",
+    sun: "Нар тусгасан навч",
+    foil: "Тугалган цаастай навч",
+    s1: "Спиртэнд халаах",
+    s2: "Иодын уусмал дусаах",
+    run: "Туршиж байна…",
+    h0: "Эхлээд",
+    h1: "Өнгө арилсан",
+    h2: "Иодын дараа",
+    reset: "Дахин эхлэх",
+    first: "Навчаа сонгоод 1-р алхмаас эхэл. Аль навчинд цардуул байгаа бол?",
+    hot: "Спирт амархан авалцдаг. Шууд халаахгүй, халуун усанд хийж бүлээсгэнэ!",
+    pale: "Ногоон өнгө спиртэнд гарч, навч цайрлаа. Одоо иодын уусмал дусаа!",
+    dropping: "Иодын уусмал навчаар тархаж байна…",
+    dSun: "Хар хөх болов! Нар тусгасан навч цардуул үүсгэжээ.",
+    dFoil: "Хар хөх болсонгүй. Гэрэлгүй навчинд цардуул байхгүй.",
+    all: "Зөвхөн нар тусгасан навч хар хөх боллоо! Навч гэрлээр цардуул мэтийн шим бодис хийдэг. Энэ бол фотосинтез.",
+    needB: "Эхлээд ногоон өнгийг арилгавал өөрчлөлт тод харагдана. 1-р алхмаас эхэл!",
+    doneB: "Энэ навчны өнгө арилсан. 2-р алхам руу ор!",
+    doneI: "Энэ навч дууссан. Нөгөөг нь турш!",
+    eth: "Спирт",
+    water: "Халуун ус",
+    starch: "Цардуултай",
+    none: "Цардуулгүй"
+  },
+  uz: {
+    title: "Fotosintez va yod tajribasi laboratoriyasi",
+    viewA: "Quyosh tushgan barg, folga o‘ralgan barg, issiq suvdagi spirt va petri idishlari",
+    sun: "Quyosh tushgan barg",
+    foil: "Folgali barg",
+    s1: "Spirtda isitish",
+    s2: "Yod eritmasi tomizish",
+    run: "Tajriba ketmoqda…",
+    h0: "Boshida",
+    h1: "Rangsiz",
+    h2: "Yoddan keyin",
+    reset: "Qaytadan",
+    first: "Bargni tanlab, 1-bosqichdan boshlang. Qaysi bargda kraxmal bor?",
+    hot: "Spirt tez yonadi. Uni to‘g‘ridan-to‘g‘ri qizdirmang, issiq suvda isiting!",
+    pale: "Yashil rang spirtga o‘tdi, barg oqardi. Endi yod eritmasi tomizing!",
+    dropping: "Yod eritmasi bargga yoyilmoqda…",
+    dSun: "To‘q ko‘k rangga kirdi! Quyosh tushgan bargda kraxmal hosil bo‘lgan.",
+    dFoil: "To‘q ko‘k bo‘lmadi. Yorug‘lik tushmagan bargda kraxmal yo‘q.",
+    all: "Faqat quyosh tushgan barg to‘q ko‘k bo‘ldi! Barg yorug‘lik yordamida kraxmal hosil qiladi. Bu fotosintez.",
+    needB: "Avval yashil rangni chiqaring, shunda o‘zgarish aniq ko‘rinadi. 1-bosqichdan boshlang!",
+    doneB: "Bu barg rangsizlangan. 2-bosqichga o‘ting!",
+    doneI: "Bu barg tayyor. Boshqasini sinab ko‘ring!",
+    eth: "Spirt",
+    water: "Issiq suv",
+    starch: "Kraxmal bor",
+    none: "Kraxmal yo‘q"
+  }
+};
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { a: '●', b: '▲', c: '◆' }, sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e); const r = range.getBoundingClientRect(), box = e.closest('[data-box]') || e;
+      return r.width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1 || r.height - parseFloat(c.fontSize) * .5 > e.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+/* 장면 틀: 최소 W×H가 늘 보이고, 남는 자리에는 하늘·바닥이 더 보인다. --u는 1rem의 장면 길이 */
+function frame(svg, W, H, cx, base) {
+  const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return null;
+  const s = Math.min(w / W, h / H), v = { s, x: cx - w / s / 2, y: base - h / s, w: w / s, h: h / s };
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  svg.style.setProperty('--u', parseFloat(getComputedStyle(document.documentElement).fontSize) / s); return v;
+}
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) { busy = b; $('lab').classList.toggle('busy', b); document.querySelectorAll('.main, .opt').forEach(e => e.setAttribute('aria-disabled', b)); }
+
+/* ---------- 움직임과 그림 부품 ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const seg01 = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+const f1 = v => +v.toFixed(1), put = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+/* 씨앗이 같은 난수: 다시 그려도 같은 무늬 */
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const mix = (a, b, p) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+/* 초기화를 누르면 gen이 바뀌어 진행 중이던 움직임이 모두 끝난다 */
+let gen = 0;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const g = gen; let t = 0, was = performance.now();
+  (function step() { if (g !== gen) return; const n = performance.now(); t += Math.min(60, n - was); was = n; const p = Math.min(1, t / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+/* 늘 도는 작은 움직임(잎 흔들림, 김): 화면에 보일 때만 돈다 */
+const idle = f => { if (calm) return f(0); let seen = true; new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe($('sc')); (function step(n) { if (seen) f(n / 1000); requestAnimationFrame(step); })(performance.now()); };
+const shadow = (x, y, rx, ry = 6) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#g-sh)"/>`;
+const at = (x, y, s, r, g) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r)}) scale(${s})">${g}</g>`;
+const tag = (x, y, text, col = 'var(--ink)', anchor = 'middle') => `<text class="t w" x="${x}" y="${y}" text-anchor="${anchor}" fill="${col}" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${text}</text>`;
+/* 창가 과학실: 실험대 뒤 모서리가 y=0, 기구는 y=40~70에 선다 */
+const bottle = (x, col, h = 34) => `<g transform="translate(${x} 0)"><path d="M-9 0V-${h - 10}Q-9 -${h - 5} -4 -${h - 4}V-${h}H4V-${h - 4}Q9 -${h - 5} 9 -${h - 10}V0Z" fill="${col}"/><path d="M-9 0V-${h - 10}Q-9 -${h - 5} -4 -${h - 4}V-${h}H4V-${h - 4}Q9 -${h - 5} 9 -${h - 10}V0Z" fill="url(#g-round)"/><rect x="-5" y="-${h + 5}" width="10" height="6" rx="1.500" fill="#3c4a44"/><rect x="-7" y="-${h - 14}" width="14" height="10" fill="#fff" opacity=".8"/></g>`;
+const sprig = (x, s = 1) => `<g transform="translate(${x} 0) scale(${s})"><path d="M-11 0L-14 -20H14L11 0Z" fill="url(#g-pot)"/><rect x="-16" y="-24" width="32" height="6" rx="2" fill="url(#g-pot)"/>${[-62, -34, -8, 20, 48, 70].map((r, i) => `<g transform="translate(0 -23) rotate(${r - 90})"><path d="M0 0C10 -9 24 -8 ${34 - i % 2 * 6} 0C24 8 10 9 0 0Z" fill="${i % 2 ? '#5f9f54' : '#7fb867'}"/></g>`).join('')}</g>`;
+function room(win = 60) {
+  const r = rnd(11), grain = (n, y0, y1) => many(n, () => { const x = -900 + r() * 2300, y = y0 + (y1 - y0) * r() ** 1.3, l = 60 + r() * 220; return `M${f1(x)} ${f1(y)}q${f1(l / 2)} ${f1(r() * 5 - 2.5)} ${f1(l)} 0`; });
+  return `<rect x="-900" y="-1100" width="2300" height="1101" fill="url(#g-wall)"/>
+  <g transform="translate(${win} 0)"><rect x="-8" y="-262" width="176" height="204" rx="4" fill="#fff"/><rect x="0" y="-254" width="160" height="188" fill="url(#g-pane)"/><g opacity=".75"><circle cx="22" cy="-78" r="26" fill="#8fc98a"/><circle cx="62" cy="-70" r="20" fill="#a9d88f"/><circle cx="118" cy="-84" r="34" fill="#83bd84"/><circle cx="150" cy="-66" r="22" fill="#9ed08c"/></g><rect x="0" y="-66" width="160" height="12" fill="#cfe5bd"/><path d="M80 -254V-60M0 -160H160" stroke="#fff" stroke-width="7"/><path d="M80 -254V-60M0 -160H160" stroke="#b8c8ba" stroke-width="1.200" transform="translate(4 3)"/><path d="M12 -160L58 -254H82L32 -160Z" fill="#fff" opacity=".35"/><rect x="-16" y="-62" width="192" height="11" rx="3" fill="#f7f7ee"/><rect x="-16" y="-52" width="192" height="4" fill="#94a48f" opacity=".4"/></g>
+  ${[-1, 1].map(k => `<g transform="translate(${win + 80 + k * 210} -100)" opacity=".72"><rect x="-92" y="0" width="184" height="8" rx="2" fill="#b98a56"/><rect x="-92" y="8" width="184" height="6" fill="#4d3a22" opacity=".18"/>${bottle(-70, '#b0743a')}${bottle(-44, '#6fa7a0', 28)}${sprig(-8, .8)}${bottle(30, '#8a5a2c', 40)}<rect x="48" y="-36" width="9" height="36" fill="#4f8f79"/><rect x="58" y="-32" width="8" height="32" fill="#d9b25a"/><rect x="67" y="-38" width="10" height="38" fill="#7c93b5"/></g>`).join('')}
+  <path d="M${win} -254H${win + 160}L${win + 330} 150H${win + 70}Z" fill="url(#g-beam)" opacity=".55" id="beam"/>
+  <rect x="-900" y="0" width="2300" height="150" fill="url(#g-wood)"/><path d="${grain(150, 3, 148)}" fill="none" stroke="#8a5a2a" stroke-opacity=".28" stroke-width="1.100"/><path d="${grain(60, 3, 148)}" fill="none" stroke="#fff0d0" stroke-opacity=".35" stroke-width="1"/>
+  <path d="M${win + 95} 0H${win + 262}L${win + 330} 150H${win + 70}Z" fill="#fff3cf" opacity=".28"/><rect x="-900" y="-3" width="2300" height="7" fill="#5b3a17" opacity=".16"/>
+  <rect x="-900" y="150" width="2300" height="14" fill="url(#g-edge)"/><rect x="-900" y="164" width="2300" height="900" fill="#dfe5da"/><path d="${many(12, i => `M${-880 + i * 190} 176h176v150h-176z`)}" fill="#eef2ea" stroke="#b9c4b6" stroke-width="2"/>`;
+}
+/* 유리 기구: 원점은 바닥 가운데. 뒤(glassB) → 액체·내용물 → 앞(glassF) 순서로 겹친다 */
+const E = .16;   // 입구 타원의 납작한 정도
+const tube = (w, h, y = 0) => `M${-w} ${-h}V${-y}A${w} ${f1(w * E)} 0 0 0 ${w} ${-y}V${-h}`;
+const glassB = (w, h) => `<path d="${tube(w, h)}A${w} ${f1(w * E)} 0 0 0 ${-w} ${-h}Z" fill="#eaf6f5" opacity=".38"/><path d="M${-w} ${-h}A${w} ${f1(w * E)} 0 0 1 ${w} ${-h}" fill="none" stroke="#86a5a8" stroke-width="1.400"/>`;
+const liquid = (w, lv, col, op = .8, bottom = 3) => { const a = w - 2, e = f1(a * E); return lv <= bottom ? '' : `<path d="M${-a} ${-lv}V${-bottom}A${a} ${e} 0 0 0 ${a} ${-bottom}V${-lv}Z" fill="${col}" opacity="${op}"/><path d="M${-a} ${-lv}V${-bottom}A${a} ${e} 0 0 0 ${a} ${-bottom}V${-lv}Z" fill="url(#g-round)" opacity=".4"/><ellipse cy="${-lv}" rx="${a}" ry="${e}" fill="${col}"/><ellipse cy="${-lv}" rx="${a}" ry="${e}" fill="#fff" opacity=".38"/><path d="M${-a} ${-lv}A${a} ${e} 0 0 0 ${a} ${-lv}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.100"/>`; };
+const glassF = (w, h, lip = 1) => `<path d="${tube(w, h)}A${w} ${f1(w * E)} 0 0 1 ${-w} ${-h}Z" fill="url(#g-glass)"/><path d="${tube(w, h)}" fill="none" stroke="#7c9ca0" stroke-width="1.500"/><path d="M${-w} -1A${w} ${f1(w * E)} 0 0 0 ${w} -1" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" transform="translate(0 -2)"/>
+  <path d="M${-w} ${-h}A${w} ${f1(w * E)} 0 0 0 ${w} ${-h}${lip ? `L${w + 7} ${-h - 3}L${w} ${f1(-h - w * .06)}` : ''}" fill="none" stroke="#a9c5c8" stroke-width="2.600" stroke-linejoin="round"/><path d="M${-w} ${-h}A${w} ${f1(w * E)} 0 0 0 ${w} ${-h}" fill="none" stroke="#fff" stroke-width="1"/><path d="M${f1(-w * .72)} ${f1(-h + w * .3)}V${f1(-w * .3)}" stroke="#fff" stroke-opacity=".75" stroke-width="${f1(w * .1)}" stroke-linecap="round"/><path d="M${f1(w * .8)} ${f1(-h * .8)}V${f1(-h * .35)}" stroke="#fff" stroke-opacity=".5" stroke-width="${f1(w * .06)}" stroke-linecap="round"/>`;
+/* 눈금실린더: 100 mL. mlY(v)는 눈금의 높이 */
+const CW = 25, CH = 152, mlY = v => 8 + v * 1.18;
+const cylB = () => `${shadow(6, 4, 54, 11)}<path d="M-40 0L-36 -7H36L40 0Q0 13 -40 0Z" fill="#bcd6d8" opacity=".9"/><path d="M-40 0Q0 13 40 0" fill="none" stroke="#6f9094" stroke-width="1.300"/><path d="M-34 -5Q0 4 34 -5" fill="none" stroke="#fff" stroke-width="1.500"/>${glassB(CW, CH)}`;
+const cylF = () => `${glassF(CW, CH)}${many(11, i => `<path d="M${CW - (i % 2 ? 9 : 15)} ${f1(-mlY(i * 10))}H${CW - 1}" stroke="#24453d" stroke-width="1.200"/>`)}${many(5, i => `<text class="ml" x="${CW + 4}" y="${f1(-mlY(i * 20 + 20) + 4)}" fill="#17302a" stroke="#fff" stroke-width="3" paint-order="stroke">${i * 20 + 20}</text>`)}`;
+/* 물 위에 식용유 막을 띄운다: 물이 저절로 날아가지 않게 한다 */
+const cylWater = v => liquid(CW, mlY(v) + 6, '#e9b93a', .85, mlY(v)) + liquid(CW, mlY(v), '#7cc7e6', .42);
+const steam = (id, w) => many(5, i => `<path class="steam" d="M${f1(-w + i * w / 2)} 0q7 -10 0 -20t0 -20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0"/>`);
+const steamUp = (el, t, on) => el.querySelectorAll('.steam').forEach((s, i) => { const p = (t * .45 + i * .23) % 1; s.setAttribute('transform', `translate(${f1(Math.sin(t + i) * 4)} ${f1(-p * 34)})`); s.setAttribute('opacity', f1(on * Math.sin(p * Math.PI) * .55 * 10) / 10); });
+/* 스포이트: 원점은 끝. sq 0~1은 고무 꼭지를 누른 정도, fill은 남은 액체 */
+const dropper = (col, sq = 0, fill = 1) => `<path d="M-1.500 0L-4 -18V-62H4V-18L1.500 0Z" fill="#eef8f8" opacity=".75"/><path d="M-1.200 -1L-3 -18V${f1(-18 - 34 * fill)}H3V-18L1.200 -1Z" fill="${col}"/><path d="M-1.500 0L-4 -18V-62H4V-18L1.500 0Z" fill="none" stroke="#7c9ca0" stroke-width="1"/><path d="M-2 -20V-58" stroke="#fff" stroke-width="1.300"/><rect x="-6" y="-66" width="12" height="6" rx="2" fill="#26352f"/><path d="M-6 -66C${f1(-9 + sq * 5)} -78 ${f1(-7 + sq * 4)} -88 0 -90C${f1(7 - sq * 4)} -88 ${f1(9 - sq * 5)} -78 6 -66Z" fill="#c8443a"/><path d="M-3 -70C-5 -78 -3 -85 0 -86" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.600"/>`;
+const DROP = 'M0 -6C3 -1 4 1 4 3.500A4 4 0 0 1 -4 3.500C-4 1 -3 -1 0 -6Z';
+/* 잎: 원점은 잎자루 끝, +x로 뻗는다 */
+const LEAF = { oval: 'M0 0C12 -20 44 -24 72 0C44 24 12 20 0 0Z', long: 'M0 0C16 -11 52 -13 84 0C52 13 16 11 0 0Z' };
+const veins = (L, W, n) => `M0 0H${L * .96}${many(n, i => { const x = L * (.1 + .72 * i / n), h = W * Math.sin(Math.PI * (x / L * .8 + .16)); return `M${f1(x)} 0q${f1(L * .06)} ${f1(-h * .7)} ${f1(L * .13)} ${f1(-h)}M${f1(x)} 0q${f1(L * .06)} ${f1(h * .7)} ${f1(L * .13)} ${f1(h)}`; })}`;
+const leaf = (kind = 'oval', col = '#5da04a', vein = '#d6ebaf') => { const [L, W] = kind === 'oval' ? [72, 14] : [84, 8]; return `<path d="${LEAF[kind]}" fill="${col}"/><path d="${LEAF[kind]}" fill="url(#g-leafsh)"/><path d="${veins(L, W, 7)}" fill="none" stroke="${vein}" stroke-width="1" stroke-opacity=".75"/><path d="${LEAF[kind]}" fill="none" stroke="#173f1c" stroke-opacity=".35" stroke-width="1"/>`; };
+/* 뿌리: 가운데에서 점점 가늘어지며 가지를 친다 */
+function rootPath(seed, n, len, wide, hairs) {
+  const r = rnd(seed); let thin = '', hair = '';
+  for (let i = 0; i < n; i++) {
+    const a = (n === 1 ? 0 : (i / (n - 1) - .5) * 2) * wide + (r() - .5) * .15; let x = 0, y = 0; const L = len * (.75 + r() * .25), k = 14; thin += `M0 0`;
+    for (let j = 1; j <= k; j++) { const b = a * (1 - j / k * .75) + Math.sin(j * 1.3 + i * 2) * .22, nx = x + Math.sin(b) * L / k, ny = y + Math.cos(b) * L / k; thin += `L${f1(nx)} ${f1(ny)}`;
+      if (hairs && j > 2) for (let h = 0; h < 5; h++) { const t = h / 5, px = x + (nx - x) * t, py = y + (ny - y) * t, s = h % 2 ? 1 : -1, l = 3 + r() * 3.5; hair += `M${f1(px)} ${f1(py)}l${f1(s * l)} ${f1(l * .45 - 1)}`; }
+      x = nx; y = ny; }
+  }
+  return [thin, hair];
+}
+
+/* ---------- 실험 ---------- */
+const GROUPS = ['.lv', '.step span', '.res th', '.res td:first-child', '.res small', '.sec', '.msg'];
+const GREEN = '#4f9a45', PALE = '#ece7bd', NAVY = '#1f2a5e', BROWN = '#cf8f35', ETH = '#eef6ee';
+const HOME = { sun: [48, -48, -158], foil: [58, -44, -24] }, BATH = [164, -4, 84], DISH = { sun: [272, 40], foil: [360, 40] };
+let pick = 'sun', st, eth = 0, heat = 0;
+const fresh0 = () => ({ sun: { c: GREEN, at: 'home', io: 0, step: 0 }, foil: { c: GREEN, at: 'home', io: 0, step: 0, foil: 1 } });
+st = fresh0();
+
+/* 잎: 원점은 가운데. io는 아이오딘 용액이 번진 정도 */
+const FOIL = 'M-3 0C8 -23 46 -27 77 0C46 27 8 23 -3 0Z';
+const foilArt = `<path d="${FOIL}" fill="#c9d1d6" stroke="#7f8c94" stroke-width="1"/><path d="M4 -8L18 -14L26 -6L40 -18L50 -8L62 -11L70 0L56 6L48 16L36 8L26 17L16 7L6 8Z" fill="#eef3f5"/><path d="M18 -14L22 2L26 17M40 -18L38 0L48 16M50 -8L38 0L22 2L6 8M62 -11L56 6" fill="none" stroke="#9aa7af" stroke-width="1"/><path d="${FOIL}" fill="url(#g-leafsh)" opacity=".7"/>`;
+let uid = 0;
+function blade(k, s = st[k]) {
+  const id = 'i' + (++uid), end = k === 'sun' ? NAVY : BROWN, n = s.io;
+  return `<g transform="translate(-36 0)">${leaf('oval', s.c, mix('#d6ebaf', '#cfc48c', s.step ? 1 : 0))}${n ? `<clipPath id="${id}"><path d="${LEAF.oval}"/></clipPath><g clip-path="url(#${id})">${[[22, -4], [40, 6], [56, -3]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${f1(seg01(n, i * .22, .56 + i * .22) * 34)}" fill="${BROWN}" opacity=".9"/><circle cx="${x}" cy="${y}" r="${f1(seg01(n, .1 + i * .22, .56 + i * .22) * 36)}" fill="${end}" opacity="${k === 'sun' ? .9 : .35}"/>`).join('')}<path d="${veins(72, 14, 7)}" fill="none" stroke="${k === 'sun' ? '#7d86b8' : '#f0cf8e'}" stroke-width="1"/><path d="${LEAF.oval}" fill="url(#g-leafsh)" opacity=".8"/></g>` : ''}${s.foil ? `<g opacity="${s.foil}" transform="translate(0 ${f1((1 - s.foil) * -26)})">${foilArt}</g>` : ''}</g>`;
+}
+const pot = `${shadow(54, 66, 50, 10)}<path d="M26 20H82L75 64Q54 70 33 64Z" fill="url(#g-pot)"/><path d="M21 8H87V22Q54 29 21 22Z" fill="url(#g-pot)"/><ellipse cx="54" cy="9" rx="33" ry="7" fill="#4a3019"/><path d="M54 10C52 -20 55 -60 53 -96" stroke="#3d7334" stroke-width="6" fill="none"/><path d="M53 10C51 -20 54 -60 52 -96" stroke="#a5cf78" stroke-width="2" fill="none"/>${[[-20, 200, .6], [-26, -14, .6], [-74, 210, .66], [-78, -34, .68], [-94, 236, .62], [-96, -66, .64], [-92, 268, .5]].map(([y, r, s], i) => `<g transform="translate(53 ${y}) rotate(${r}) scale(${s})">${leaf('oval', i % 2 ? '#57a04a' : '#6fb258')}</g>`).join('')}`;
+const thermo = `<g transform="translate(206 -70) rotate(6)"><rect x="-3.500" y="0" width="7" height="108" rx="3.500" fill="#f4fbfb" stroke="#8ba6a8" stroke-width="1"/><rect id="merc" x="-1.200" width="2.400" fill="#d2342b"/><circle cy="106" r="4.500" fill="#d2342b"/><path d="${many(12, i => `M-3 ${8 + i * 7}h3`)}" stroke="#5f7678" stroke-width=".7"/></g>`;
+const bottleI = `<g transform="translate(316 14)">${shadow(3, 1, 24, 6)}<path d="M-15 0V-32Q-15 -40 -7 -42V-48H7V-42Q15 -40 15 -32V0Q0 5 -15 0Z" fill="#8a4b12"/><path d="M-15 0V-32Q-15 -40 -7 -42V-48H7V-42Q15 -40 15 -32V0Q0 5 -15 0Z" fill="url(#g-round)"/><rect x="-12" y="-28" width="24" height="17" rx="2" fill="#fffbea"/><text y="-16" text-anchor="middle" font-size="11" fill="#6b3a0c">I₂</text><rect x="-8" y="-54" width="16" height="7" rx="2" fill="#26352f"/></g>`;
+const dishArt = (x, y) => `${shadow(x + 3, y + 8, 50, 26)}<ellipse cx="${x}" cy="${y + 5}" rx="42" ry="25" fill="#cfe3e2" stroke="#86a5a8" stroke-width="1"/><ellipse cx="${x}" cy="${y}" rx="42" ry="25" fill="#fbfefd" stroke="#86a5a8" stroke-width="1.500"/><ellipse cx="${x}" cy="${y + 1}" rx="37" ry="21" fill="#eef6f4"/><path d="M${x - 38} ${y - 4}A40 23 0 0 1 ${x - 10} ${y - 23}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+$('sc').innerHTML = `${room(20)}${pot}${bottleI}
+  <g transform="translate(164 62)">${shadow(6, 3, 76, 14)}<rect x="-56" y="-6" width="112" height="12" rx="4" fill="url(#g-darkx)"/><rect x="-52" y="-9" width="104" height="5" rx="2" fill="#5b686d"/><circle cx="40" cy="0" r="3" id="led" fill="#7a2a22"/></g>
+  <g transform="translate(164 52)">${glassB(50, 92)}<g id="hotw"></g><g transform="translate(-4 -9)">${glassB(28, 92)}<g id="eth"></g></g></g><g id="inbath"></g><g transform="translate(160 43)">${glassF(28, 92)}</g>${thermo}<g transform="translate(164 52)">${glassF(50, 92)}</g><g id="steam" transform="translate(164 -44)">${steam('s', 34)}</g>
+  <g id="lbl"></g>${dishArt(...DISH.sun)}${dishArt(...DISH.foil)}<g id="lvs"></g><g id="top"></g>`;
+const layout = () => frame($('sc'), 422, 300, 201, 100);
+const pose = k => { const s = st[k], h = HOME[k]; if (s.at === 'home') return at(h[0] + Math.cos(h[2] / 57.3) * 32, h[1] + Math.sin(h[2] / 57.3) * 32, .8, h[2], (pick === k && !busy ? `<ellipse rx="46" ry="30" fill="none" stroke="#fff" stroke-width="7" opacity=".9"/><ellipse rx="46" ry="30" fill="none" stroke="var(--p-deep)" stroke-width="3" stroke-dasharray="7 5"/>` : '') + blade(k)); if (s.at === 'dish') return `<g transform="translate(${DISH[k][0]} ${DISH[k][1]}) scale(.94 .74) rotate(-14)">${blade(k)}</g>`; return ''; };
+function draw() {
+  $('hotw').innerHTML = liquid(50, 66, '#8fd0e8', .42); $('eth').innerHTML = liquid(28, 58, mix(ETH, '#5cab4c', eth), .62);
+  $('lvs').innerHTML = pose('sun') + pose('foil'); $('merc').setAttribute('y', f1(62 - heat * 34)); $('merc').setAttribute('height', f1(42 + heat * 34)); $('led').setAttribute('fill', heat > .3 ? '#ff5a3c' : '#7a2a22');
+}
+const thumb = (k, i) => { const s = st[k], v = i === 0 ? { c: GREEN, io: 0, step: 0 } : i === 1 ? (s.step > 0 ? { c: PALE, io: 0, step: 1 } : null) : (s.step > 1 ? { c: PALE, io: 1, step: 2 } : null); return `<svg viewBox="-40 -21 80 42" aria-hidden="true">${v ? blade(k, v) : `<path transform="translate(-36 0)" d="${LEAF.oval}" fill="none" stroke="#a9cbbb" stroke-width="2" stroke-dasharray="5 4"/>`}</svg>`; };
+function render() {
+  document.querySelectorAll('.lv').forEach(b => { b.textContent = T[b.dataset.k]; b.setAttribute('aria-pressed', b.dataset.k === pick); });
+  const s = st[pick]; [['b1', 's1', 0], ['b2', 's2', 1]].forEach(([id, t, n]) => { $(id).innerHTML = `<b>${n + 1}</b><span>${T[t]}</span>${s.step > n ? ico('check-circle') : ''}`; $(id).classList.toggle('off', s.step !== n && !busy); });
+  $('res').innerHTML = `<tr><th></th><th>${T.h0}</th><th>${T.h1}</th><th>${T.h2}</th></tr>` + ['sun', 'foil'].map(k => `<tr><td>${T[k]}</td>${[0, 1, 2].map(i => `<td>${thumb(k, i)}${i === 2 && st[k].step > 1 ? `<small>${cvd ? (k === 'sun' ? '● ' : '▲ ') : ''}${T[k === 'sun' ? 'starch' : 'none']}</small>` : ''}</td>`).join('')}</tr>`).join('');
+  $('lbl').innerHTML = tag(164, 84, `${T.water}`, '#0b5f80') + tag(160, -56, T.eth, '#2f6b3c') + tag(DISH.sun[0], 84, (cvd ? '● ' : '') + T.sun, '#17302a') + tag(DISH.foil[0], 84, (cvd ? '▲ ' : '') + T.foil, '#17302a'); squeeze(); draw();
+}
+/* 장면 속 이름표가 서로 겹치지 않게, 길면 두 줄로 나누고 그래도 길면 줄인다 */
+const squeeze = () => $('lbl').querySelectorAll('text').forEach((t, i) => {
+  const w = [92, 90, 82, 86][i], words = t.textContent.split(' '), x = t.getAttribute('x'); if (t.getComputedTextLength() <= w) return;
+  if (i > 1 && words.length > 1) { const cut = words.map((_, k) => k).slice(1).sort((p, q) => Math.abs(words.slice(0, p).join(' ').length - words.slice(p).join(' ').length) - Math.abs(words.slice(0, q).join(' ').length - words.slice(q).join(' ').length))[0]; t.innerHTML = [words.slice(0, cut), words.slice(cut)].map((l, k) => `<tspan x="${x}" dy="${k ? '1em' : '-.25em'}">${l.join(' ')}</tspan>`).join(''); }
+  const n = Math.max(...[...(t.children.length ? t.children : [t])].map(e => e.getComputedTextLength())); if (n > w) t.style.fontSize = `calc(var(--u) * ${f1(Math.max(.68, w / n) * 100) / 100}px)`;
+});
+const fly = (k, a, b, ms, end) => tween(ms, p => { const q = io(p), s = a.map((v, i) => v + (b[i] - v) * q); $('top').innerHTML = at(s[0], s[1] - Math.sin(q * Math.PI) * 58, .8 - (end || 0) * q, s[2], blade(k)); });
+async function bleach() {
+  const k = pick, s = st[k], h = HOME[k]; if (s.step > 0) return say(() => s.step > 1 ? T.doneI : T.doneB, 'bad', 'arrow-next');
+  setBusy(true); render(); refit(); say(() => T.hot, '', 'shield-alert'); eth = 0; const a = [h[0] + Math.cos(h[2] / 57.3) * 32, h[1] + Math.sin(h[2] / 57.3) * 32, h[2]];
+  if (s.foil) await tween(800, p => { s.foil = 1 - io(p); draw(); }); s.foil = 0; s.at = 'move'; draw();
+  const r = k === 'sun' ? -276 : 84;
+  await fly(k, a, [160, -48, r], 900, .15); $('top').innerHTML = '';
+  const dip = p => { $('inbath').innerHTML = at(160, -48 + 58 * p, .65, 84, blade(k)); };
+  await tween(500, p => dip(io(p)));
+  await tween(4600, p => { heat = Math.min(1, p * 3); eth = io(p); s.c = mix(GREEN, PALE, io(p)); dip(1 + Math.sin(p * 26) * .025); draw(); });
+  s.c = PALE; s.step = 1; await tween(500, p => dip(1 - io(p))); $('inbath').innerHTML = '';
+  await fly(k, [160, -48, 84], [DISH[k][0], DISH[k][1], -14], 900, 0); $('top').innerHTML = ''; s.at = 'dish'; heat = 0;
+  setBusy(false); render(); refit(); say(() => T.pale, 'good', 'leaf');
+}
+async function iodine() {
+  const k = pick, s = st[k]; if (s.step !== 1) return say(() => s.step ? T.doneI : T.needB, 'bad', s.step ? 'arrow-next' : 'flask');
+  setBusy(true); render(); refit(); say(() => T.dropping, '', 'droplet'); const [x, y] = DISH[k], X = i => x - 14 + i * 14;
+  await tween(700, p => { const q = io(p); $('top').innerHTML = at(316 + (X(0) - 316) * q, -40 + (y - 46 + 40) * q, .85, 12, dropper('#a9621a', 0, q)); });
+  for (let i = 0; i < 3; i++) await tween(850, p => { const a = seg01(p, 0, .45), b = seg01(p, .3, .62); $('top').innerHTML = (b > 0 && b < 1 ? at(X(i), y - 44 + b * b * 42, .8, 0, `<path d="${DROP}" fill="#a9621a"/>`) : '') + (p > .6 ? `<ellipse cx="${X(i)}" cy="${y}" rx="${f1(seg01(p, .6, 1) * 16)}" ry="${f1(seg01(p, .6, 1) * 9)}" fill="none" stroke="#fff" stroke-width="1.500" opacity="${f1((1 - p) * 20) / 10}"/>` : '') + at(X(i) + (i < 2 ? seg01(p, .75, 1) * 14 : 0), y - 46, .85, 12, dropper('#a9621a', Math.sin(a * Math.PI), 1 - (i + a) * .2)); s.io = Math.max(.001, (i + seg01(p, .6, 1)) * .16); draw(); });
+  await tween(2000, p => { s.io = .48 + p * .52; draw(); $('top').innerHTML = p < .3 ? at(X(2) + p * 100, y - 46 - p * 220, .85, 12, dropper('#a9621a', 0, .4)) : ''; });
+  s.io = 1; s.step = 2; $('top').innerHTML = ''; setBusy(false); render(); refit(); const all = st.sun.step + st.foil.step === 4;
+  say(() => T[k === 'sun' ? 'dSun' : 'dFoil'], 'good', 'check-circle'); if (all) { await tween(2600, () => {}); if (!busy) say(() => T.all, 'good', 'sparkle'); }
+}
+function fresh() { gen++; st = fresh0(); eth = 0; heat = 0; $('top').innerHTML = ''; $('inbath').innerHTML = ''; pick = 'sun'; setBusy(false); render(); refit(); say(() => T.first, '', 'bulb'); }
+let puff = 0; idle(t => { puff += ((heat > 0 ? 1 : .25) - puff) * .04; steamUp($('steam'), t, puff); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'reset') fresh();
+  else if (busy) return;
+  else if (b.dataset.k) { pick = b.dataset.k; render(); refit(); }
+  else if (b.id === 'b1') bleach(); else if (b.id === 'b2') iodine();
+});
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { layout(); render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = l; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 장면과 글자 크기를 다시 맞춘다
+new ResizeObserver(() => { layout(); render(); refit(); }).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+last = [() => T.first, '', 'bulb']; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

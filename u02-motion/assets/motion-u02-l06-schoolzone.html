@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안전한 통학로 설계 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    --p: #0EA5E9; --p-deep: #0369A1; --p-soft: #E0F2FE; --paper: #F6FAFD; --ink: #16283a; --sub: #44586b; --line: #cfe0ec;
+    --a: #0284C7; --b: #E4632A; --c: #7B4FB3; --good: #11623a; --bad: #B4322B; --ico-fill: #BAE6FD; --disp: var(--font); }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  /* 색약 모드: Okabe-Ito 고대비 + 기호 */
+  .cvd-mode { --a: #0072B2; --b: #D55E00; --c: #CC79A7; --good: #005f46; --bad: #a84300; }
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  :is(:root[lang=zh], :root[lang=ja], html:lang(th), html:lang(km)) body { word-break: normal; } :root[lang=ja] body { word-break: auto-phrase; }
+  html:lang(th) :is(p, b, button, th, td, span, small, label) { line-height: 1.4; } html:lang(km) :is(p, b, button, th, td, span, small, label) { line-height: 1.55; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+  button:focus-visible, input:focus-visible { outline: .2rem solid #b45309; outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .lab > * > * { min-width: 0; min-height: 0; }
+  .view { grid-area: view; position: relative; border: .1rem solid #a9c6d8; border-radius: .9rem; overflow: hidden; background: #cfe8f6; box-shadow: inset 0 0 0 .1rem rgba(255,255,255,.5); }
+  .view > svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene text { font-family: Outfit, var(--font); font-weight: 700; } .scene .w { font-family: var(--font); }
+  .main { background: linear-gradient(#0a86c4, var(--p-deep)); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.2rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); box-shadow: 0 .15rem 0 #02486f; }
+  .main:active { transform: translateY(.1rem); } .main .ico { width: 1.6rem; height: 1.6rem; }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .98rem; line-height: 1.15; font-weight: 700; padding: 0 .5rem; } .sec:hover { background: #c9e8fb; }
+  .opt { background: #fff; border: .1rem solid var(--line); border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.15; padding: .2rem .4rem; } .opt:hover { border-color: var(--p); }
+  .opt[aria-pressed=true] { background: var(--p-soft); border-color: var(--p-deep); box-shadow: inset 0 0 0 .1rem var(--p-deep); color: var(--p-deep); }
+  .busy :is(.main, .opt) { opacity: .55; cursor: default; } .busy .opt[aria-pressed=true] { opacity: 1; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: #075483; font-size: 1.05rem; line-height: 1.22; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; } .msg.good { background: #DDF5E6; color: var(--good); --ico-fill: #b5e6c8; } .msg.bad { background: #FDEBDD; color: #8a3a10; --ico-fill: #ffd3b0; } .msg.mid { background: #FFF3C4; color: #5f4300; --ico-fill: #ffe07a; }
+  .cvd-mode .msg.good { background: #d9f0ea; } .card { background: #fff; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; }
+  .watch { position: absolute; width: 6.6rem; top: .5rem; right: .6rem; filter: drop-shadow(0 .2rem .25rem rgba(10,30,50,.35)); } .watch svg { display: block; width: 100%; } .watch text { font-family: Outfit, sans-serif; font-weight: 700; }
+  .fast { position: absolute; top: .6rem; left: .6rem; background: rgba(9,30,48,.78); color: #fff; border-radius: 1rem; padding: .15rem .6rem; font: 700 1rem/1.4 Outfit, sans-serif; --ico-fill: rgba(255,255,255,.25); } .fast[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+html { font-size: min(calc(100vw / 50), calc(100vh / 42), 22px); }
+  .lab { grid-template: "view view view" minmax(0, 1fr) "tray tray tray" 5.6rem "go score reset" 3.4rem "msg msg msg" 4.6rem / minmax(0, 1fr) 15.5rem 8.4rem; }
+  .tray { grid-area: tray; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; } .dev { display: grid; grid-template: minmax(0, 1fr) / 3.4rem minmax(0, 1fr); align-items: center; gap: .3rem; } .dev svg { width: 100%; height: 100%; min-height: 0; } .dev b { font-size: .98rem; line-height: 1.15; } .dev { position: relative; } .dev i { position: absolute; top: -.3rem; right: -.2rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--p-deep); color: #fff; font: 800 .95rem/1.5rem Outfit, sans-serif; text-align: center; }
+  #go { grid-area: go; } #reset { grid-area: reset; } .score { grid-area: score; display: flex; align-items: center; justify-content: center; gap: .6rem; padding: 0 .6rem; } .score small { min-width: 0; text-align: center; font-size: 1rem; font-weight: 700; color: var(--sub); line-height: 1.15; } .score strong { flex: none; font: 800 1.5rem/1.2 Outfit, sans-serif; color: var(--p-deep); white-space: nowrap; }
+  .pin { position: absolute; transform: translate(-50%, -100%); width: 2.9rem; height: 2.9rem; border-radius: 50% 50% 50% 6%; background: none; } .pin::before { content: ""; position: absolute; inset: 0; border-radius: 50% 50% 50% 8%; transform: rotate(-45deg); background: linear-gradient(135deg, rgba(255,255,255,.35), transparent 60%), var(--pc, #c2412d); border: .16rem solid #fff; box-shadow: -.15rem .2rem .3rem rgba(10,30,50,.4); } .pin span { position: relative; color: #fff; font: 800 1.35rem/2.9rem Outfit, sans-serif; } .pin .ico { width: 1.8rem; height: 1.8rem; vertical-align: middle; --ico-fill: rgba(255,255,255,.3); }
+  .pin[aria-pressed=true] { z-index: 2; animation: hop 1s ease-in-out infinite; } .pin[aria-pressed=true]::before { box-shadow: 0 0 0 .25rem rgba(255,226,122,.95); } .pin.ok { --pc: #12805c; } .pin.no { --pc: #b4322b; } .pin.mid { --pc: #f5a80c; } .pin.mid span { color: #3a2600; } .pin.mid .ico { --ico-fill: rgba(255,255,255,.65); } .pin.set { --pc: var(--p-deep); } .cvd-mode .pin.ok { --pc: #007355; } .cvd-mode .pin.no { --pc: #D55E00; } .cvd-mode .pin.mid { --pc: #F0E442; } @keyframes hop { 50% { margin-top: -.4rem; } }
+  .busy .pin { transform: translate(-50%, -100%) scale(.62); transform-origin: 50% 100%; animation: none; } .cap { position: absolute; left: .6rem; top: .5rem; max-width: 46%; background: rgba(255,255,255,.92); border-radius: .6rem; padding: .2rem .7rem; font-size: 1.05rem; line-height: 1.3; font-weight: 800; color: var(--p-deep); box-shadow: 0 .1rem .3rem rgba(10,30,50,.25); }
+  .gauge { position: absolute; top: .5rem; right: .6rem; background: linear-gradient(#25323d, #0d151c); border: .16rem solid #8fa1ae; border-radius: .7rem; padding: .1rem .7rem; color: #7df0c4; font: 800 1.6rem/1.35 Outfit, sans-serif; min-width: 8rem; text-align: right; } .gauge small { font-size: .95rem; color: #fff; } .gauge.hot { color: #ffb35c; }
+  @media (min-aspect-ratio: 3/2) { html { font-size: min(calc(100vw / 66), calc(100vh / 40), 22px); } }
+  @media (max-aspect-ratio: 6/5) { html { font-size: min(calc(100vw / 44), calc(100vh / 46), 22px); }  }   /* 책 속 크기: 글자를 키운다 */
+  @media (max-aspect-ratio: 4/5) { html { font-size: min(calc(100vw / 34), calc(100vh / 58), 22px); } .lab { grid-template: "view view" minmax(0, 1fr) "tray tray" 10.6rem "go go" 3.8rem "score reset" 3rem "msg msg" 7.6rem / minmax(0, 1fr) 11rem; } .tray { grid-template: 1fr 1fr / 1fr 1fr; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g-shade" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".38" stop-color="#fff" stop-opacity=".08"/><stop offset=".56" stop-color="#001a30" stop-opacity="0"/><stop offset="1" stop-color="#001a30" stop-opacity=".42"/></linearGradient>
+<linearGradient id="g-win" x1=".1" x2=".7" y2="1"><stop offset="0" stop-color="#e9f8ff"/><stop offset=".45" stop-color="#8fbdd6"/><stop offset=".47" stop-color="#5f8fab"/><stop offset="1" stop-color="#36576d"/></linearGradient>
+<radialGradient id="g-tire"><stop offset=".6" stop-color="#1b232b"/><stop offset=".82" stop-color="#3a454f"/><stop offset="1" stop-color="#12181d"/></radialGradient>
+<linearGradient id="g-rim" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b9c6d0"/><stop offset="1" stop-color="#74838f"/></linearGradient>
+<radialGradient id="g-sh"><stop offset="0" stop-color="#0a1620" stop-opacity=".6"/><stop offset=".55" stop-color="#0a1620" stop-opacity=".32"/><stop offset="1" stop-color="#0a1620" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-metal" x2="0" y2="1"><stop offset="0" stop-color="#f7fafc"/><stop offset=".3" stop-color="#c4d0d9"/><stop offset=".55" stop-color="#8d9ca8"/><stop offset="1" stop-color="#5f6e7a"/></linearGradient>
+<linearGradient id="g-dark" x2="0" y2="1"><stop offset="0" stop-color="#4d5c69"/><stop offset=".2" stop-color="#26323c"/><stop offset="1" stop-color="#111a22"/></linearGradient>
+<linearGradient id="g-sky" x2="0" y2="1"><stop offset="0" stop-color="#4fa9de"/><stop offset=".6" stop-color="#a9dbf5"/><stop offset="1" stop-color="#eaf7fd"/></linearGradient>
+<linearGradient id="g-cat" x2="0" y2="1"><stop offset="0" stop-color="#e2a548"/><stop offset=".6" stop-color="#d08b32"/><stop offset="1" stop-color="#f5e3bd"/></linearGradient>
+<radialGradient id="g-leaf" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#a9d77a"/><stop offset=".55" stop-color="#5c9f4d"/><stop offset="1" stop-color="#2f6b3c"/></radialGradient>
+<radialGradient id="g-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#fff3c4" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-red"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="#ff5a48" stop-opacity=".85"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<main class="lab" id="lab">
+<section class="view" id="view">
+    <svg class="scene" id="sc" role="img" data-aria="viewA"></svg>
+    <button type="button" class="pin" data-s="0"></button><button type="button" class="pin" data-s="1"></button><button type="button" class="pin" data-s="2"></button><button type="button" class="pin" data-s="3"></button>
+    <p class="cap" id="cap"></p><div class="gauge" id="gauge"><span id="kmh">0</span> <small>km/h</small></div>
+  </section>
+  <section class="tray" id="tray"><button type="button" class="opt dev" data-d="0"></button><button type="button" class="opt dev" data-d="1"></button><button type="button" class="opt dev" data-d="2"></button><button type="button" class="opt dev" data-d="3"></button></section>
+  <button type="button" class="main" id="go"></button>
+  <div class="score card"><small data-i="score"></small><strong id="score"></strong></div>
+  <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+/* ---------- 11개 언어 + 쉬운 한국어 ---------- */
+const I18N = {
+  ko: {
+    title: "안전한 통학로 설계 실험실",
+    viewA: "학교 앞 통학로를 위에서 비스듬히 본 지도",
+    dev: ["과속방지턱","도로 반사경","어린이 보호구역 30 표지판","신호등·횡단보도"],
+    spot: ["길게 뻗은 직선 길","건물에 가려진 모퉁이","학교 앞이 시작되는 곳","아이들이 길을 건너는 곳"],
+    why: ["차들이 쌩쌩 달려요. 차가 지나갈 때 덜컹해서 속도를 줄이게 하려면?","건물 때문에 돌아 나오는 차가 안 보여요. 모퉁이 너머를 비춰 보려면?","운전자가 학교 앞인 줄 몰라요. 제한 속도를 알려 주려면?","건널 곳이 없어 위험해요. 차를 멈추게 하고 안전하게 건너려면?"],
+    good: ["방지턱 앞에서 속도를 줄이고 천천히 넘었어요!","거울로 모퉁이 너머를 살피고 천천히 돌았어요!","표지판을 보고 시속 30 km 아래로 달렸어요!","빨간불에 차가 멈춰서 아이들이 안전하게 건넜어요!"],
+    test: "안전 테스트 주행",
+    run: "주행 중…",
+    score: "안전 점수",
+    reset: "초기화",
+    first: "위험한 곳 A~D를 살펴보고 알맞은 안전장치를 골라 놓아 보세요.",
+    ready: "네 곳에 모두 놓았어요! [안전 테스트 주행]을 눌러 확인해 보세요.",
+    full: "100점! 모든 곳에서 차가 안전하게 지나갔어요. A~D를 누르면 해설을 볼 수 있어요.",
+    part: "{n}점! {s} 지점을 다시 살펴보세요. 지점을 누르면 힌트가 나와요.",
+    miss: "아직 위험해요.",
+    mid: "도움이 돼요! 차가 속력을 줄였지만, 이곳에 더 알맞은 시설도 찾아보세요."
+  },
+  "ko-easy": {
+    title: "안전한 학교 길 만들기",
+    viewA: "학교 앞 길을 위에서 비스듬히 본 지도",
+    dev: ["과속방지턱","도로 반사경","어린이 보호구역 30 표지판","신호등·횡단보도"],
+    spot: ["길고 곧은 길","건물에 가려진 모퉁이","학교 앞이 시작되는 곳","아이들이 길을 건너는 곳"],
+    why: ["차들이 빨리 달려요. 차가 덜컹해서 천천히 가게 하려면 무엇이 좋을까요?","건물에 가려서 돌아 나오는 차가 안 보여요. 모퉁이 너머를 보려면 무엇이 좋을까요?","운전하는 사람이 학교 앞인 줄 몰라요. 얼마나 천천히 가야 하는지 알려 주려면?","건너는 곳이 없어서 위험해요. 차를 멈추고 안전하게 건너려면 무엇이 좋을까요?"],
+    good: ["방지턱 앞에서 속도를 줄이고 천천히 넘었어요!","거울로 모퉁이 너머를 보고 천천히 돌았어요!","표지판을 보고 시속 30 km보다 천천히 달렸어요!","빨간불에 차가 멈췄어요. 아이들이 안전하게 건넜어요!"],
+    test: "안전한지 달려 보기",
+    run: "달리고 있어요…",
+    score: "안전 점수",
+    reset: "처음부터",
+    first: "위험한 곳 A~D를 보고, 알맞은 안전 장치를 골라 놓아 보세요.",
+    ready: "네 곳에 다 놓았어요! [안전한지 달려 보기]를 눌러 보세요.",
+    full: "100점! 모든 곳에서 차가 안전하게 지나갔어요. A~D를 누르면 설명이 나와요.",
+    part: "{n}점! {s}를 다시 살펴보세요. 그곳을 누르면 힌트가 나와요.",
+    miss: "아직 위험해요.",
+    mid: "도움이 돼요! 차가 느려졌어요. 하지만 이곳에 더 잘 맞는 것도 찾아보세요."
+  },
+  en: {
+    title: "Safe School Route Design Lab",
+    viewA: "A slanted bird’s-eye map of the road to school",
+    dev: ["Speed bump","Road mirror","School zone 30 sign","Traffic light and crosswalk"],
+    spot: ["Long straight road","Corner hidden by a building","Where the school zone begins","Where children cross"],
+    why: ["Cars rush by. What makes drivers slow down because the car would jolt?","The building hides cars coming around. What lets you see past the corner?","Drivers do not know a school is near. What tells them the speed limit?","There is no safe place to cross. What stops the cars so children can cross?"],
+    good: ["The car slowed down and rolled gently over the bump!","The driver checked around the corner in the mirror and turned slowly!","The driver saw the sign and stayed under 30 km/h!","The car stopped at the red light and the children crossed safely!"],
+    test: "Safety test drive",
+    run: "Driving…",
+    score: "Safety score",
+    reset: "Reset",
+    first: "Check danger spots A–D and place the right safety device at each one.",
+    ready: "All four are placed! Press [Safety test drive] to check.",
+    full: "100 points! The car passed every spot safely. Tap A–D to read why.",
+    part: "{n} points! Look again at {s}. Tap a spot to see its hint.",
+    miss: "Still dangerous.",
+    mid: "This helps! The car slowed down, but look for a device that suits this spot even better."
+  },
+  zh: {
+    title: "安全上学路线设计实验室",
+    viewA: "斜向俯瞰的学校门前道路地图",
+    dev: ["减速带","道路反光镜","学校区域限速30标志","红绿灯和人行横道"],
+    spot: ["又长又直的路","被建筑挡住的拐角","学校区域的起点","孩子们过马路的地方"],
+    why: ["车开得飞快。什么会让车颠一下，使司机减速？","建筑挡住了拐过来的车。用什么能照见拐角另一边？","司机不知道前面有学校。用什么告诉他们限速？","没有过马路的地方，很危险。什么能让车停下，让孩子安全通过？"],
+    good: ["车在减速带前减速，慢慢通过了！","司机从镜子里看清拐角后慢慢转弯！","司机看到标志，车速保持在30 km/h以下！","红灯亮时车停下，孩子们安全过了马路！"],
+    test: "安全测试行驶",
+    run: "行驶中…",
+    score: "安全得分",
+    reset: "重置",
+    first: "看看危险地点A～D，选择合适的安全设施放上去。",
+    ready: "四处都放好了！按[安全测试行驶]检查一下。",
+    full: "100分！车在每一处都安全通过。点A～D可以看说明。",
+    part: "{n}分！请再看看{s}。点该地点会出现提示。",
+    miss: "这里还很危险。",
+    mid: "有帮助！车减速了，不过再找找更适合这里的设施吧。"
+  },
+  vi: {
+    title: "Thiết kế đường đến trường an toàn",
+    viewA: "Bản đồ nhìn nghiêng từ trên cao của con đường trước trường",
+    dev: ["Gờ giảm tốc","Gương cầu giao thông","Biển khu vực trường học 30","Đèn tín hiệu và vạch sang đường"],
+    spot: ["Đoạn đường thẳng dài","Góc cua bị tòa nhà che khuất","Nơi bắt đầu khu vực trường học","Nơi các bạn sang đường"],
+    why: ["Xe chạy rất nhanh. Cái gì làm xe xóc để tài xế giảm tốc?","Tòa nhà che mất xe đang rẽ tới. Cái gì giúp nhìn thấy phía bên kia góc cua?","Tài xế không biết phía trước có trường học. Cái gì báo tốc độ giới hạn?","Không có chỗ sang đường nên nguy hiểm. Cái gì làm xe dừng để các bạn qua an toàn?"],
+    good: ["Xe giảm tốc và đi chậm qua gờ!","Tài xế nhìn gương để quan sát góc cua rồi rẽ chậm!","Tài xế thấy biển báo và chạy dưới 30 km/h!","Xe dừng khi đèn đỏ và các bạn sang đường an toàn!"],
+    test: "Chạy thử an toàn",
+    run: "Đang chạy…",
+    score: "Điểm an toàn",
+    reset: "Làm lại",
+    first: "Hãy xem các điểm nguy hiểm A–D và đặt thiết bị an toàn phù hợp.",
+    ready: "Đã đặt đủ bốn nơi! Bấm [Chạy thử an toàn] để kiểm tra.",
+    full: "100 điểm! Xe đi qua mọi nơi an toàn. Chạm A–D để xem giải thích.",
+    part: "{n} điểm! Hãy xem lại {s}. Chạm vào điểm đó để xem gợi ý.",
+    miss: "Vẫn còn nguy hiểm.",
+    mid: "Có ích đấy! Xe đã giảm tốc, nhưng hãy tìm thiết bị hợp với nơi này hơn."
+  },
+  ja: {
+    title: "安全な通学路設計実験室",
+    viewA: "学校前の通学路をななめ上から見た地図",
+    dev: ["減速用ハンプ","カーブミラー","スクールゾーン30の標識","信号機と横断歩道"],
+    spot: ["長くまっすぐな道","建物でかくれた曲がり角","学校前が始まる場所","子どもたちが道をわたる場所"],
+    why: ["車がびゅんびゅん走ります。車がガタンとゆれて速さを落とすようにするには？","建物のせいで曲がってくる車が見えません。角の向こうを映して見るには？","運転手は学校の前だと気づきません。制限速度を知らせるには？","わたる場所がなくて危険です。車を止めて安全にわたるには？"],
+    good: ["ハンプの手前で速さを落とし、ゆっくり通りました！","ミラーで角の向こうを確かめ、ゆっくり曲がりました！","標識を見て時速30 km以下で走りました！","赤信号で車が止まり、子どもたちが安全にわたりました！"],
+    test: "安全テスト走行",
+    run: "走行中…",
+    score: "安全スコア",
+    reset: "リセット",
+    first: "危険な場所A～Dを調べて、合う安全装置を置きましょう。",
+    ready: "4か所すべてに置きました！[安全テスト走行]で確かめましょう。",
+    full: "100点！どの場所も安全に通れました。A～Dを押すと解説が見られます。",
+    part: "{n}点！{s}をもう一度調べましょう。場所を押すとヒントが出ます。",
+    miss: "まだ危険です。",
+    mid: "役に立っています！車は速さを落としましたが、この場所にもっと合う設備もさがしましょう。"
+  },
+  ru: {
+    title: "Лаборатория безопасного пути в школу",
+    viewA: "Карта дороги к школе, вид сверху под углом",
+    dev: ["Лежачий полицейский","Дорожное зеркало","Знак школьной зоны 30","Светофор и переход"],
+    spot: ["Длинная прямая дорога","Поворот, закрытый зданием","Начало школьной зоны","Место, где дети переходят дорогу"],
+    why: ["Машины мчатся. Что заставит водителя притормозить, чтобы машину не тряхнуло?","Здание закрывает машины за углом. Что поможет увидеть, что за поворотом?","Водитель не знает, что рядом школа. Что сообщит ему об ограничении скорости?","Перейти негде, это опасно. Что остановит машины, чтобы дети перешли?"],
+    good: ["Машина притормозила и медленно проехала неровность!","Водитель посмотрел в зеркало и медленно повернул!","Водитель увидел знак и ехал медленнее 30 км/ч!","Машина остановилась на красный, и дети спокойно перешли!"],
+    test: "Тестовая поездка",
+    run: "Едем…",
+    score: "Баллы безопасности",
+    reset: "Сброс",
+    first: "Осмотри опасные места A–D и поставь в каждом подходящее устройство.",
+    ready: "Все четыре места заполнены! Нажми [Тестовая поездка] для проверки.",
+    full: "100 баллов! Машина везде проехала безопасно. Нажми A–D, чтобы узнать почему.",
+    part: "{n} баллов! Проверь ещё раз: {s}. Нажми на место, чтобы увидеть подсказку.",
+    miss: "Здесь пока опасно.",
+    mid: "Это помогает! Машина замедлилась, но поищи устройство, которое подходит сюда ещё лучше."
+  },
+  th: {
+    title: "ออกแบบทางไปโรงเรียนที่ปลอดภัย",
+    viewA: "แผนที่ถนนหน้าโรงเรียนมองเฉียงจากด้านบน",
+    dev: ["ลูกระนาด","กระจกโค้งจราจร","ป้ายเขตโรงเรียน 30","สัญญาณไฟและทางม้าลาย"],
+    spot: ["ถนนตรงยาว","หัวมุมที่ถูกอาคารบัง","จุดเริ่มเขตโรงเรียน","จุดที่เด็ก ๆ ข้ามถนน"],
+    why: ["รถวิ่งเร็วมาก อะไรทำให้รถสะเทือนจนคนขับต้องชะลอ?","อาคารบังรถที่กำลังเลี้ยวมา อะไรช่วยให้มองเห็นอีกฝั่งของหัวมุม?","คนขับไม่รู้ว่าอยู่หน้าโรงเรียน อะไรบอกความเร็วที่กำหนด?","ไม่มีที่ข้ามจึงอันตราย อะไรทำให้รถหยุดเพื่อให้เด็ก ๆ ข้ามได้?"],
+    good: ["รถชะลอก่อนถึงลูกระนาดแล้วค่อย ๆ ผ่านไป!","คนขับดูกระจกตรงหัวมุมแล้วเลี้ยวช้า ๆ!","คนขับเห็นป้ายและขับไม่เกิน 30 km/h!","รถหยุดเมื่อไฟแดงและเด็ก ๆ ข้ามถนนได้อย่างปลอดภัย!"],
+    test: "ขับทดสอบความปลอดภัย",
+    run: "กำลังขับ…",
+    score: "คะแนนความปลอดภัย",
+    reset: "เริ่มใหม่",
+    first: "สำรวจจุดอันตราย A–D แล้ววางอุปกรณ์ความปลอดภัยที่เหมาะสม",
+    ready: "วางครบสี่จุดแล้ว! กด [ขับทดสอบความปลอดภัย] เพื่อตรวจสอบ",
+    full: "100 คะแนน! รถผ่านทุกจุดอย่างปลอดภัย แตะ A–D เพื่ออ่านคำอธิบาย",
+    part: "{n} คะแนน! ลองดูจุด {s} อีกครั้ง แตะที่จุดเพื่อดูคำใบ้",
+    miss: "จุดนี้ยังอันตราย",
+    mid: "ช่วยได้! รถชะลอความเร็วแล้ว แต่ลองหาอุปกรณ์ที่เหมาะกับจุดนี้มากกว่านี้"
+  },
+  tl: {
+    title: "Laboratoryo ng Ligtas na Daan sa Paaralan",
+    viewA: "Pahilis na mapa mula sa itaas ng daan papuntang paaralan",
+    dev: ["Hump","Salamin sa kalsada","Karatulang 30 ng school zone","Ilaw-trapiko at tawiran"],
+    spot: ["Mahabang tuwid na daan","Kantong natatakpan ng gusali","Simula ng school zone","Tawiran ng mga bata"],
+    why: ["Matulin ang mga kotse. Ano ang magpapabagal sa kanila dahil maaalog ang kotse?","Natatakpan ng gusali ang paparating na kotse. Ano ang tutulong para makita ang kabila ng kanto?","Hindi alam ng drayber na may paaralan. Ano ang magsasabi ng takdang bilis?","Walang matawiran kaya delikado. Ano ang magpapahinto sa kotse para makatawid ang mga bata?"],
+    good: ["Bumagal ang kotse at dahan-dahang dumaan sa hump!","Tiningnan ng drayber ang salamin at dahan-dahang lumiko!","Nakita ng drayber ang karatula at hindi lumampas sa 30 km/h!","Huminto ang kotse sa pulang ilaw at ligtas na nakatawid ang mga bata!"],
+    test: "Subok na biyahe",
+    run: "Umaandar…",
+    score: "Iskor sa kaligtasan",
+    reset: "Ulitin",
+    first: "Suriin ang mapanganib na lugar A–D at ilagay ang tamang kagamitan.",
+    ready: "Nailagay na ang apat! Pindutin ang [Subok na biyahe] para suriin.",
+    full: "100 puntos! Ligtas ang kotse sa lahat ng lugar. Pindutin ang A–D para sa paliwanag.",
+    part: "{n} puntos! Tingnan muli ang {s}. Pindutin ang lugar para sa pahiwatig.",
+    miss: "Mapanganib pa rito.",
+    mid: "Nakatulong ito! Bumagal ang kotse, pero humanap pa ng mas bagay sa lugar na ito."
+  },
+  km: {
+    title: "រៀបចំផ្លូវទៅសាលាប្រកបដោយសុវត្ថិភាព",
+    viewA: "ផែនទីផ្លូវមុខសាលាមើលពីលើបញ្ឆិត",
+    dev: ["ទួលបន្ថយល្បឿន","កញ្ចក់ផ្លូវ","ស្លាកតំបន់សាលា 30","ភ្លើងចរាចរណ៍ និងគំនូសឆ្លងផ្លូវ"],
+    spot: ["ផ្លូវត្រង់វែង","កាច់ជ្រុងដែលអគារបាំង","កន្លែងចាប់ផ្ដើមតំបន់សាលា","កន្លែងក្មេងៗឆ្លងផ្លូវ"],
+    why: ["ឡានបើកលឿនណាស់។ អ្វីធ្វើឱ្យឡានរំញ័រ ហើយអ្នកបើកត្រូវបន្ថយល្បឿន?","អគារបាំងឡានដែលកំពុងបត់មក។ អ្វីជួយឱ្យមើលឃើញខាងក្រោយជ្រុង?","អ្នកបើកមិនដឹងថាមានសាលា។ អ្វីប្រាប់ល្បឿនកំណត់?","គ្មានកន្លែងឆ្លង ដូច្នេះគ្រោះថ្នាក់។ អ្វីធ្វើឱ្យឡានឈប់ ដើម្បីក្មេងៗឆ្លងបាន?"],
+    good: ["ឡានបន្ថយល្បឿន ហើយឆ្លងទួលយឺតៗ!","អ្នកបើកមើលកញ្ចក់ រួចបត់យឺតៗ!","អ្នកបើកឃើញស្លាក ហើយបើកក្រោម 30 km/h!","ឡានឈប់ពេលភ្លើងក្រហម ហើយក្មេងៗឆ្លងដោយសុវត្ថិភាព!"],
+    test: "បើកសាកល្បងសុវត្ថិភាព",
+    run: "កំពុងបើក…",
+    score: "ពិន្ទុសុវត្ថិភាព",
+    reset: "សាជាថ្មី",
+    first: "ពិនិត្យកន្លែងគ្រោះថ្នាក់ A–D ហើយដាក់ឧបករណ៍ឱ្យត្រូវ។",
+    ready: "ដាក់គ្រប់ទាំងបួនហើយ! ចុច [បើកសាកល្បងសុវត្ថិភាព] ដើម្បីពិនិត្យ។",
+    full: "100 ពិន្ទុ! ឡានឆ្លងគ្រប់កន្លែងដោយសុវត្ថិភាព។ ចុច A–D ដើម្បីអានការពន្យល់។",
+    part: "{n} ពិន្ទុ! សូមពិនិត្យ {s} ម្ដងទៀត។ ចុចលើកន្លែងនោះដើម្បីមើលតម្រុយ។",
+    miss: "នៅតែគ្រោះថ្នាក់។",
+    mid: "វាជួយបាន! ឡានបានបន្ថយល្បឿន ប៉ុន្តែសូមរកឧបករណ៍ដែលសមនឹងកន្លែងនេះជាង។"
+  },
+  mn: {
+    title: "Аюулгүй сургууль хүрэх замын лаборатори",
+    viewA: "Сургуулийн өмнөх замын дээрээс харсан зураг",
+    dev: ["Хурд сааруулагч","Замын толь","Сургуулийн бүсийн 30 тэмдэг","Гэрлэн дохио, явган гарц"],
+    spot: ["Урт шулуун зам","Барилгад халхлагдсан булан","Сургуулийн бүс эхлэх газар","Хүүхдүүд зам гардаг газар"],
+    why: ["Машинууд хурдтай давхина. Машин донсолдог тул хурдаа хасуулдаг зүйл юу вэ?","Барилга эргэж ирэх машиныг халхална. Булангийн цаадахыг юугаар харах вэ?","Жолооч сургууль ойрхныг мэдэхгүй. Хурдны хязгаарыг юу мэдээлэх вэ?","Зам гарах газаргүй тул аюултай. Машиныг зогсоож хүүхдүүдийг гаргах зүйл юу вэ?"],
+    good: ["Машин хурдаа хасаж, саадыг аажим давлаа!","Жолооч толиор буланг хараад аажим эргэлээ!","Жолооч тэмдгийг хараад 30 км/ц-аас доош явлаа!","Улаан гэрлээр машин зогсож, хүүхдүүд аюулгүй гарлаа!"],
+    test: "Аюулгүй байдлын туршилт",
+    run: "Явж байна…",
+    score: "Аюулгүйн оноо",
+    reset: "Дахин эхлэх",
+    first: "A–D аюултай газрыг ажиглаад тохирох хэрэгслийг байрлуул.",
+    ready: "Дөрвүүлээ байрлууллаа! [Аюулгүй байдлын туршилт]-ыг дарж шалга.",
+    full: "100 оноо! Машин бүх газраар аюулгүй өнгөрлөө. A–D-г дарж тайлбарыг унш.",
+    part: "{n} оноо! {s} газрыг дахин хараарай. Газрыг дарвал зөвлөгөө гарна.",
+    miss: "Энд аюултай хэвээр байна.",
+    mid: "Тус боллоо! Машин хурдаа хассан ч энд илүү тохирох хэрэгслийг хайгаарай."
+  },
+  uz: {
+    title: "Maktabga xavfsiz yo‘l laboratoriyasi",
+    viewA: "Maktab oldidagi yo‘lning yuqoridan qiya ko‘rinishi",
+    dev: ["Sun’iy notekislik","Yo‘l ko‘zgusi","Maktab hududi 30 belgisi","Svetofor va o‘tish joyi"],
+    spot: ["Uzun to‘g‘ri yo‘l","Bino to‘sgan burilish","Maktab hududi boshlanadigan joy","Bolalar yo‘lni kesib o‘tadigan joy"],
+    why: ["Mashinalar juda tez yuradi. Mashina silkinishi uchun haydovchini sekinlatadigan narsa nima?","Bino burilib kelayotgan mashinani to‘sib qo‘ygan. Burchak ortini nima ko‘rsatadi?","Haydovchi maktab yaqinligini bilmaydi. Tezlik chegarasini nima bildiradi?","O‘tish joyi yo‘q, bu xavfli. Mashinani to‘xtatib, bolalarni nima o‘tkazadi?"],
+    good: ["Mashina sekinlashib, notekislikdan asta o‘tdi!","Haydovchi ko‘zguga qarab, burchakdan sekin burildi!","Haydovchi belgini ko‘rib, 30 km/h dan past tezlikda yurdi!","Qizil chiroqda mashina to‘xtadi va bolalar xavfsiz o‘tdi!"],
+    test: "Xavfsizlik sinovi",
+    run: "Yurmoqda…",
+    score: "Xavfsizlik bali",
+    reset: "Qaytadan",
+    first: "A–D xavfli joylarni ko‘rib, mos xavfsizlik vositasini qo‘ying.",
+    ready: "To‘rttasi ham qo‘yildi! [Xavfsizlik sinovi] tugmasini bosib tekshiring.",
+    full: "100 ball! Mashina hamma joydan xavfsiz o‘tdi. Izoh uchun A–D ni bosing.",
+    part: "{n} ball! {s} joyini yana ko‘ring. Maslahat uchun joyni bosing.",
+    miss: "Bu yer hali xavfli.",
+    mid: "Bu yordam beradi! Mashina sekinlashdi, lekin bu joyga yanada mos qurilmani ham toping."
+  }
+};
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { a: '●', b: '▲', c: '◆' }, sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e); const r = range.getBoundingClientRect(), box = e.closest('[data-box]') || e;
+      return r.width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1 || r.height - parseFloat(c.fontSize) * .5 > e.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+/* 장면 틀: 최소 W×H가 늘 보이고, 남는 자리에는 하늘·바닥이 더 보인다. --u는 1rem의 장면 길이 */
+function frame(svg, W, H, cx, base) {
+  const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return null;
+  const s = Math.min(w / W, h / H), v = { s, x: cx - w / s / 2, y: base - h / s, w: w / s, h: h / s };
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  svg.style.setProperty('--u', parseFloat(getComputedStyle(document.documentElement).fontSize) / s); return v;
+}
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) { busy = b; $('lab').classList.toggle('busy', b); document.querySelectorAll('.main, .opt').forEach(e => e.setAttribute('aria-disabled', b)); }
+
+/* ---------- 움직임과 그림 부품 ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const f1 = v => +v.toFixed(1), put = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+/* 씨앗이 같은 난수: 다시 그려도 같은 무늬 */
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const specks = (x0, x1, y0, y1, n, seed, len = 1.6) => { const r = rnd(seed); return many(n, () => `M${f1(x0 + (x1 - x0) * r())} ${f1(y0 + (y1 - y0) * r())}h${len}`); };
+/* 멈춤 단추를 누르면 gen이 바뀌어 진행 중이던 움직임이 모두 끝난다 */
+let gen = 0;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const g = gen; let t = 0, was = performance.now();
+  (function step() { if (g !== gen) return; const n = performance.now(); t += Math.min(60, n - was); was = n; const p = Math.min(1, t / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+/* 물리 계산용: f(dt)가 참을 돌려줄 때까지 반복한다 */
+const loop = f => new Promise(done => {
+  if (calm) { while (!f(1 / 60)); return done(); }
+  const g = gen; let was = performance.now();
+  (function step() { if (g !== gen) return; const n = performance.now(), dt = Math.min(.06, (n - was) / 1000); was = n; f(dt) ? done() : requestAnimationFrame(step); })();
+});
+const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="url(#g-tire)"/><g class="wh" data-r="${r}"><circle r="${f1(r * .68)}" fill="url(#g-rim)"/><path d="${many(5, i => { const a = i * 1.2566; return `M0 0L${f1(Math.sin(a) * r * .6)} ${f1(-Math.cos(a) * r * .6)}`; })}" stroke="#53626e" stroke-width="${f1(r * .16)}"/><circle r="${f1(r * .17)}" fill="#e9eff3" stroke="#53626e" stroke-width=".6"/></g><path d="M${f1(-r * .75)} ${f1(-r * .42)}A${r * .86} ${r * .86} 0 0 1 ${f1(-r * .1)} ${f1(-r * .85)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="${f1(r * .1)}"/></g>`;
+const roll = (el, d) => el.querySelectorAll('.wh').forEach(w => w.setAttribute('transform', `rotate(${f1(d / w.dataset.r * 57.3 % 360)})`));
+const shadow = (rx, ry = 5) => `<ellipse class="sh" rx="${rx}" ry="${ry}" cy="1" fill="url(#g-sh)"/>`;
+
+/* ---------- 실험 ---------- */
+const GROUPS = ['.dev b', '.main', '.sec', '.score small', '.cap', '.msg'];
+/* 아이소메트릭 좌표: x는 오른쪽 아래, y는 왼쪽 아래, z는 위 */
+const U = 26, iso = (x, y, z = 0) => [f1((x - y) * .866 * U), f1((x + y) * .5 * U - z * U)], at = (x, y, z) => iso(x, y, z).join(' ');
+const poly = (P, c, more = '') => `<path d="M${P.map(p => at(...p)).join('L')}Z" fill="${c}" ${more}/>`;
+const flat = (x, y, w, d, c, more, z = 0) => poly([[x, y, z], [x + w, y, z], [x + w, y + d, z], [x, y + d, z]], c, more);
+const box = (x, y, w, d, h, [t, l, r], z = 0) => poly([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]], l) + poly([[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]], r) + flat(x, y, w, d, t, '', z + h);
+/* 벽 창문: 왼쪽 면(y 고정)과 오른쪽 면(x 고정) */
+const winL = (x, y, z, w, h, c = 'url(#g-win)') => poly([[x, y, z], [x + w, y, z], [x + w, y, z + h], [x, y, z + h]], c, 'stroke="#fff" stroke-opacity=".7" stroke-width=".8"');
+const winR = (x, y, z, w, h, c = 'url(#g-win)') => poly([[x, y, z], [x, y + w, z], [x, y + w, z + h], [x, y, z + h]], c, 'stroke="#fff" stroke-opacity=".7" stroke-width=".8"');
+const drop = (x, y, w, d, s) => poly([[x, y + d, 0], [x + w, y + d, 0], [x + w, y, 0], [x + w + s, y + s * .15, 0], [x + w + s, y + d + s * .3, 0], [x + s * .4, y + d + s * .3, 0]], '#16351f', 'opacity=".22"');
+const bush = (x, y, s = 1) => { const [X, Y] = iso(x, y); return `<g transform="translate(${X} ${Y}) scale(${s})"><ellipse cx="7" cy="1" rx="17" ry="7" fill="#16351f" opacity=".28"/><path d="M-2 0V-13H2V0Z" fill="#7a5638"/><circle cy="-22" r="13" fill="url(#g-leaf)"/><circle cx="-7" cy="-16" r="8" fill="url(#g-leaf)"/><circle cx="8" cy="-15" r="8" fill="url(#g-leaf)"/></g>`; };
+/* 방향이 도는 물체: 바닥 모양을 돌려 앞에서 보이는 옆면만 그린다 */
+function prism(cx, cy, th, P, z, h, top, side) {
+  const c = Math.cos(th), s = Math.sin(th), Q = P.map(([a, b]) => [cx + a * c - b * s, cy + a * s + b * c]); let o = '';
+  Q.forEach((p, i) => { const q = Q[(i + 1) % Q.length], nx = q[1] - p[1], ny = p[0] - q[0]; if (nx + ny > 0) o += poly([[...p, z], [...q, z], [...q, z + h], [...p, z + h]], side(nx / Math.hypot(nx, ny), i)); });
+  return o + poly(Q.map(p => [...p, z + h]), top);
+}
+const rr = (l, w, k) => [[l - k, -w], [l, -w + k], [l, w - k], [l - k, w], [-l + k, w], [-l, w - k], [-l, -w + k], [-l + k, -w]];
+function autoCar(x, y, th, z, brake) {
+  const side = (a, b) => n => n > .5 ? a : b, [X, Y] = iso(x, y), c = Math.cos(th), s = Math.sin(th), pt = (a, b, h) => iso(x + a * c - b * s, y + a * s + b * c, z + h);
+  const dots = [[.86, .27], [.86, -.27]].map(([a, b]) => { const [u, v] = pt(a, b, .26); return `<ellipse cx="${u}" cy="${v}" rx="2.600" ry="2" fill="#fffbd6"/>`; }).join('') + (brake ? [[-.86, .27], [-.86, -.27]].map(([a, b]) => { const [u, v] = pt(a, b, .28); return `<circle cx="${u}" cy="${v}" r="6" fill="url(#g-red)"/>`; }).join('') : '');
+  const wheels = [[.5, .42], [-.5, .42], [.5, -.42], [-.5, -.42]].map(([a, b]) => { const [u, v] = pt(a, b, .13 - z); return `<ellipse cx="${u}" cy="${v}" rx="4.200" ry="4.800" fill="#1b232b"/><ellipse cx="${u}" cy="${v}" rx="1.800" ry="2.200" fill="#c6d2da"/>`; }).join('');
+  return `<ellipse cx="${X}" cy="${f1(Y + 2)}" rx="27" ry="13" fill="url(#g-sh)"/>${wheels}${prism(x, y, th, rr(.86, .42, .14), z + .1, .26, '#38b6f0', side('#0b6ea6', '#1488c6'))}${prism(x - .08 * c, y - .08 * s, th, rr(.5, .36, .1), z + .36, .24, '#7fd3f7', side('#2f5269', '#5d8aa5'))}${prism(x - .1 * c, y - .1 * s, th, rr(.36, .3, .1), z + .6, .02, '#bfeaff', () => '#38b6f0')}${dots}`;
+}
+const kid = (x, y, c, step = 0) => { const [X, Y] = iso(x, y), b = f1(-Math.abs(Math.sin(step)) * 1.5), l = f1(Math.sin(step) * 2.4); return `<g transform="translate(${X} ${Y})"><ellipse rx="6" ry="2.600" fill="#0a1620" opacity=".3"/><path d="M-1.500 -6L${-1.5 + +l} 0M1.500 -6L${1.5 - +l} 0" stroke="#2c4157" stroke-width="2.600" stroke-linecap="round"/><g transform="translate(0 ${b})"><path d="M-3.800 -6V-13A3.800 3.800 0 0 1 3.800 -13V-6Z" fill="${c}"/><rect x="-6" y="-13.500" width="3.400" height="6.500" rx="1.400" fill="#ffcf4a"/><circle cy="-19" r="4.300" fill="#e8b088"/><path d="M-4.500 -19A4.500 4.500 0 0 1 4.500 -20Z" fill="#33241c"/></g></g>`; };
+
+/* 안전장치 그림: 세워 놓는 것은 정면, 바닥에 까는 것은 길 방향에 맞춘다 */
+const poleArt = h => `<ellipse cx="3" cy="1" rx="8" ry="3" fill="#0a1620" opacity=".3"/><path d="M0 0V${-h}" stroke="#55636e" stroke-width="3.400" stroke-linecap="round"/><path d="M-.700 0V${-h}" stroke="#dfe8ee" stroke-width="1.100"/>`;
+const mirrorArt = `${poleArt(44)}<circle cy="-48" r="13" fill="#f07a1f"/><circle cy="-48" r="13" fill="url(#g-shade)"/><circle cy="-48" r="10" fill="#cfeaf6"/><path d="M-10 -46Q0 -40 10 -46A10 10 0 0 1 -10 -46Z" fill="#6d7d88"/><path d="M-4 -40L-1.500 -46H1.500L4 -40Z" fill="#fff" opacity=".8"/><path d="M-7 -53A9 9 0 0 1 0 -57L-1 -53A7 7 0 0 0 -5 -50Z" fill="#fff"/>`;
+const signArt = `${poleArt(40)}<circle cy="-48" r="13" fill="#d8322a"/><circle cy="-48" r="9.500" fill="#fff"/><text y="-43.500" text-anchor="middle" font-size="12.500" style="font-family:Outfit,sans-serif;font-weight:800" fill="#17212a">30</text><rect x="-13" y="-34" width="26" height="12" rx="2" fill="#ffd23f" stroke="#a87b00" stroke-width=".8"/><circle cx="-4" cy="-30.500" r="1.700" fill="#17212a"/><path d="M-4 -29V-25M4 -28.500V-25" stroke="#17212a" stroke-width="2.400"/><circle cx="4" cy="-30" r="1.500" fill="#17212a"/>`;
+const lightArt = on => `${poleArt(40)}<rect x="-7.500" y="-66" width="15" height="30" rx="4" fill="url(#g-dark)"/><circle cy="-58" r="4.600" fill="${on === 'r' ? '#ff4b3a' : '#54211d'}"/><circle cy="-45" r="4.600" fill="${on === 'g' ? '#37dd85' : '#1c4432'}"/>${on === 'r' ? '<circle cy="-58" r="12" fill="url(#g-red)" opacity=".8"/>' : ''}`;
+const SPOTS = [{ x: 3.4, y: 3, o: 'x', side: [3.4, 1.55] }, { x: 9.6, y: 3.4, o: 'y', side: [11.5, 1.6], at: 4.6 }, { x: 10, y: 6.6, o: 'y', side: [11.5, 6.6] }, { x: 10, y: 10.2, o: 'y', side: [11.5, 9] }];
+function device(d, i, light) {
+  const s = SPOTS[i], c = s.at || (s.o === 'x' ? s.x : s.y), strip = (a, w, b, l, col, z = 0, m = '') => s.o === 'x' ? flat(c + a, 1.95 + b, w, l, col, m, z) : flat(8.95 + b, c + a, l, w, col, m, z);
+  if (d === 0) return strip(-.34, .74, 0, 2.1, '#0a1620', 0, 'opacity=".3"') + many(7, k => strip(-.28, .28, k * .3, .3, k % 2 ? '#2a3036' : '#ffcf33', .05) + strip(0, .28, k * .3, .3, k % 2 ? '#3a424a' : '#f0b400', .05)) + strip(-.08, .1, 0, 2.1, '#fff', .07, 'opacity=".5"');
+  const [X, Y] = iso(...s.side), up = a => `<g transform="translate(${X} ${Y})">${a}</g>`;
+  if (d === 1) return up(mirrorArt);
+  if (d === 2) return strip(-.75, 1.5, 0, 2.1, '#c8493a', 0, 'opacity=".8"') + `<text transform="matrix(.866 .5 -.866 .5 ${iso(s.o === 'x' ? c : 10, s.o === 'x' ? 3 : c).join(' ')})" text-anchor="middle" y="9" font-size="27" fill="#fff" style="font-family:Outfit,sans-serif">30</text>` + up(signArt);
+  return many(6, k => strip(-.55, 1.1, .12 + k * .33, .2, '#fff', 0, 'opacity=".95"')) + strip(-1, .12, 0, 1.05, '#fff') + up(lightArt(light));
+}
+const devIcon = [`<svg viewBox="-24 -20 48 34" aria-hidden="true"><path d="M-24 6H24V12H-24Z" fill="#59656f"/><path d="M-19 6C-12 -9 12 -9 19 6Z" fill="#ffcf33"/><path d="M-13 0L-8 -4L-3 6H-10Z M2 -5H8L13 6H6Z" fill="#2a3036"/><path d="M-19 6C-12 -9 12 -9 19 6Z" fill="url(#g-shade)"/></svg>`, `<svg viewBox="-20 -66 40 70" aria-hidden="true">${mirrorArt}</svg>`, `<svg viewBox="-20 -66 40 70" aria-hidden="true">${signArt}</svg>`, `<svg viewBox="-24 -70 48 76" aria-hidden="true">${many(4, i => `<path d="M${-21 + i * 11} -6h7l-3 9h-7Z" fill="#8fa2b0"/>`)}${lightArt('g')}</svg>`];
+
+let plan = [-1, -1, -1, -1], sel = 0, res = null, light = 'g', pos = null, kids = 0, V, shown = null;   // plan[지점] = 놓인 장치, res[지점] = 'ok'(가장 알맞음) | 'mid'(도움이 됨) | 'no'(효과 작음)
+const GROUND = (() => {
+  const TA = '#5d6b77', WK = '#dcd7cc', r = rnd(11);
+  const roadX = (x, w) => flat(x, 1.95, w, 2.1, TA), roadY = (y, d) => flat(8.95, y, 2.1, d, TA);
+  let o = flat(-40, -40, 90, 90, '#a6d191') + many(90, () => { const [X, Y] = iso(-14 + 42 * r(), -14 + 42 * r()); return `<path d="M${X} ${Y}l1.500 -4l1.500 4" fill="none" stroke="#5f9e55" stroke-width="1.200" opacity=".7"/>`; });
+  o += flat(-40, 1.2, 52, 3.6, WK) + flat(8.2, 1.2, 3.6, 42, WK) + `<path d="${many(70, i => `M${at(-30 + i * .55, 1.2)}L${at(-30 + i * .55, 4.8)}`)}${many(60, i => `M${at(8.2, 4.8 + i * .55)}L${at(11.8, 4.8 + i * .55)}`)}" stroke="#b7b1a4" stroke-width=".8"/>`;
+  o += roadX(-40, 51.05) + roadY(1.95, 42) + `<path d="M${at(-40, 1.95)}L${at(11.05, 1.95)}L${at(11.05, 40)}M${at(-40, 4.05)}L${at(8.95, 4.05)}L${at(8.95, 40)}" fill="none" stroke="#f3f1ea" stroke-width="2"/><path d="M${at(-40, 3)}L${at(8.6, 3)}Q${at(10, 3)} ${at(10, 4.4)}L${at(10, 40)}" fill="none" stroke="#ffd45a" stroke-width="2" stroke-dasharray="13 9"/>`;
+  return o + `<path d="${many(260, () => { const q = r() < .5, [X, Y] = q ? iso(-12 + 23 * r(), 2 + 2 * r()) : iso(9 + 2 * r(), 2 + 20 * r()); return `M${X} ${Y}h1.400`; })}" stroke="#2c3740" stroke-opacity=".5"/>`;
+})();
+const BACK = (() => {   // 길 뒤쪽
+  let o = '';
+  const home = (x, y, w, d, h, W, R) => drop(x, y, w, d, .9) + box(x, y, w, d, h, ['#c9d2d8', W[0], W[1]]) + many(Math.floor(w / .8), i => winL(x + .25 + i * .8, y + d, h * .45, .42, h * .3)) + many(Math.floor(d / .8), i => winR(x + w, y + .25 + i * .8, h * .45, .42, h * .3)) + poly([[x - .12, y + d + .12, h], [x + w + .12, y + d + .12, h], [x + w + .12, y + d / 2, h + .75], [x - .12, y + d / 2, h + .75]], R[0]) + poly([[x + w + .12, y - .12, h], [x + w + .12, y + d + .12, h], [x + w + .12, y + d / 2, h + .75]], W[1]) + poly([[x - .12, y - .12, h], [x + w + .12, y - .12, h], [x + w + .12, y + d / 2, h + .75], [x - .12, y + d / 2, h + .75]], R[1], 'opacity="0"');
+  o += bush(-3.6, .3) + home(-2.6, -1.9, 2.4, 1.9, 1.3, ['#f2dcc0', '#dcbf9b'], ['#c9624a', '#a94a33']) + bush(.7, .4) + home(1.6, -2, 2.2, 2, 1.5, ['#e4ebef', '#c3d0d8'], ['#4f7f9c', '#3b657e']) + bush(4.7, .4, 1.1) + home(5.6, -1.9, 2.4, 1.9, 1.2, ['#f3e6c4', '#dccb9f'], ['#5e946c', '#467653']) + bush(8.9, .1) + bush(10.6, -.2, 1.1) + bush(13, 1.2, 1.2);
+  return o;
+})();
+const FRONT = (() => {   // 길 안쪽: 모퉁이를 가리는 건물, 학교
+  let o = '';
+  const W = ['#e8d5bb', '#cdb28f'];
+  o += flat(-1.5, 5, 9.6, 2.5, '#94c67f') + bush(.6, 5.6) + bush(2.4, 5.4, .9) + drop(4.5, 5.1, 3.3, 2.1, .8) + box(4.5, 5.1, 3.3, 2.1, 1.55, ['#d5dde2', '#d9805f', '#b9613f']) + many(4, i => winL(4.75 + i * .78, 7.2, .85, .45, .45)) + many(2, i => winR(7.8, 5.4 + i * .9, .85, .5, .45)) + winL(5.5, 7.2, 0, .5, .62, '#5b4030') + flat(4.7, 5.3, 2.9, 1.7, '#bcc8cf', '', 1.55) + box(5.2, 5.6, .7, .7, .35, ['#eef3f6', '#a9b7c0', '#8d9ca6'], 1.55);
+  o += flat(1.2, 8, 7, 5.6, '#e6cf9f') + flat(1.2, 8, 7, 5.6, 'none', 'stroke="#c9ac73" stroke-width="1.500"') + poly([[5.6, 9, 0], [7.6, 9, 0], [7.6, 12.6, 0], [5.6, 12.6, 0]], 'none', 'stroke="#fff" stroke-width="1.500" opacity=".8"');
+  o += drop(1.5, 8.3, 3.4, 4.6, 1.1) + box(1.5, 8.3, 3.4, 4.6, 2.3, ['#c6d3db', W[0], W[1]]) + many(2, f => many(3, i => winL(1.75 + i * 1.05, 12.9, .5 + f * .95, .65, .5)) + many(5, i => f === 0 && i === 2 ? winR(4.9, 10.25, 0, .7, .85, '#6b4c34') : winR(4.9, 8.55 + i * .87, .5 + f * .95, .55, .5))) + flat(1.7, 8.5, 3, 4.2, '#aebdc7', '', 2.3) + box(3.3, 9.9, 1.2, 1.4, .8, ['#c9624a', '#ecdcc4', '#d8c0a0'], 2.3);
+  const [cx, cy] = iso(4.5, 10.6, 2.72); o += `<circle cx="${cx}" cy="${cy}" r="6.500" fill="#fff" stroke="#6b4c34" stroke-width="1.500"/><path d="M${cx} ${cy}v-4M${cx} ${cy}l3 1.500" stroke="#17212a" stroke-width="1.200"/>`;
+  const [fx, fy] = iso(7.1, 12.4); o += `<g transform="translate(${fx} ${fy})"><path d="M0 0V-52" stroke="#8d9ca6" stroke-width="2"/><path d="M0 -52C8 -55 12 -49 21 -52V-39C12 -36 8 -42 0 -39Z" fill="#0ea5e9"/><circle cx="10" cy="-45.500" r="3.500" fill="#fff"/></g>`;
+  o += box(7.9, 8, .22, 1.3, .5, ['#f3e8d2', '#d8c5a3', '#c4ae88']) + box(7.9, 11.4, .22, 2.2, .5, ['#f3e8d2', '#d8c5a3', '#c4ae88']) + bush(7.4, 8.4, .8) + bush(7.3, 13, .9) + bush(5.6, 13.3, .9);
+  return o;
+})();
+const NEAR = bush(13.4, 5.2, 1.1) + bush(13.2, 8.2) + bush(13.3, 11.8, 1.15) + bush(12.9, 14.6) + bush(7, 15.4, 1.1) + bush(4, 15, 1) + bush(-2.4, 9, 1.1) + bush(-1.4, 12, 1);
+$('sc').innerHTML = `${GROUND}<g id="devF"></g>${BACK}<g id="ring"></g><g id="devB"></g><g id="car1"></g>${FRONT}<g id="car2"></g><g id="kids"></g><g id="devN"></g>${NEAR}`;
+
+const layout = () => { V = frame($('sc'), 470, 330, 26, 345); };
+/* 자동차 길: 직선 → 모퉁이 원호 → 직선 (오른쪽 차로) */
+const RAD = .95, S1 = 8.52 - RAD + 5, ARC = RAD * Math.PI / 2, path = s => s < S1 ? [-5 + s, 3.52, 0] : s < S1 + ARC ? (a => [8.52 + 1 - RAD + RAD * Math.sin(a) - .05, 3.52 + RAD - RAD * Math.cos(a), a])((s - S1) / RAD) : [9.47, 3.52 + RAD + s - S1 - ARC, Math.PI / 2];
+const SP = [3.4 + 5, S1 + ARC / 2, S1 + ARC + 6.6 - 3.52 - RAD, S1 + ARC + 10.2 - 3.52 - RAD], END = S1 + ARC + 15;
+function draw() {
+  const P = pos === null ? null : path(pos.s), art = P ? autoCar(P[0], P[1], P[2], pos.z, pos.brake) : '', first = P && pos.s < S1 + ARC * .4;
+  $('car1').innerHTML = first ? art : ''; $('car2').innerHTML = first ? '' : art;
+  const w = kids, C = ['#e4632a', '#7b4fb3', '#12805c'];
+  $('kids').innerHTML = C.map((c, i) => { const q = clamp(w * 1.5 - i * .22, 0, 1); return kid(8.55 + 3 * q, 9.95 + i * .32, c, q > 0 && q < 1 ? w * 40 + i : 0); }).join('');
+  $('kmh').textContent = pos ? Math.round(pos.v * 10) : 0; $('gauge').className = 'gauge' + (pos && pos.v > 3.6 ? ' hot' : '');
+}
+function devices() {   // 바닥 표시는 차 아래, 길 뒤쪽 기둥은 차 뒤, 길 앞쪽 기둥은 차 앞
+  const f = [], n = []; plan.forEach((d, i) => { if (d < 0) return; const a = device(d, i, light), k = a.lastIndexOf('<g transform="translate('); d === 0 ? f.push(a) : (d > 1 && f.push(a.slice(0, k)), (i === 0 ? n[1] = (n[1] || '') + a.slice(k) : n[0] = (n[0] || '') + a.slice(k))); });
+  $('devF').innerHTML = f.join(''); $('devN').innerHTML = n[0] || ''; $('devB').innerHTML = n[1] || '';
+}
+function render() {
+  if (!V) return;
+  devices();
+  const [rx, ry] = iso(SPOTS[sel].x, SPOTS[sel].at || SPOTS[sel].y); $('ring').innerHTML = busy ? '' : `<ellipse cx="${rx}" cy="${ry}" rx="34" ry="19" fill="#ffe27a" fill-opacity=".35" stroke="#ffe27a" stroke-width="3" stroke-dasharray="8 5"/>`;
+  document.querySelectorAll('.pin').forEach((b, i) => { const s = SPOTS[i], [X, Y] = iso(s.x, s.at || s.y, 1), r = shown && shown[i]; b.style.left = f1((X - V.x) * V.s) + 'px'; b.style.top = f1((Y - V.y) * V.s) + 'px'; b.className = 'pin' + (r ? ' ' + r : plan[i] >= 0 ? ' set' : ''); b.setAttribute('aria-pressed', !busy && i === sel); b.setAttribute('aria-label', 'ABCD'[i] + ' ' + T.spot[i]); b.innerHTML = `<span>${r === 'ok' ? ico('check-circle') : r === 'mid' ? ico('bulb') : r === 'no' ? '!' : 'ABCD'[i]}</span>`; });
+  document.querySelectorAll('.dev').forEach((b, d) => { const i = plan.indexOf(d); b.setAttribute('aria-pressed', i >= 0 && i === sel); b.innerHTML = devIcon[d] + `<b>${T.dev[d]}</b>` + (i >= 0 ? `<i>${'ABCD'[i]}</i>` : ''); });
+  $('cap').textContent = 'ABCD'[sel] + ' · ' + T.spot[sel]; $('score').textContent = res ? plan.reduce((a, d, i) => a + (d < 0 ? 0 : PTS[i][d]), 0) + ' / 100' : '— / 100';
+  $('go').innerHTML = ico('motion') + `<span>${busy ? T.run : T.test}</span>`; draw();
+}
+function tell(i) { const L = 'ABCD'[i]; const r = res && res[i]; if (r === 'ok') say(() => `${L}. ${T.good[i]}`, 'good', 'check-circle'); else if (r === 'mid') say(() => `${L}. ${T.mid}`, 'mid', 'bulb'); else if (r === 'no') say(() => `${L}. ${T.miss} ${T.why[i]}`, 'bad', 'shield-alert'); else say(() => `${L}. ${T.why[i]}`, '', 'search'); }
+function put1(d) {   // 고른 지점에 장치를 놓고, 비어 있는 다음 지점으로 넘어간다
+  const was = plan.indexOf(d); if (was >= 0) plan[was] = -1; plan[sel] = d; res = shown = null; const at = sel, next = [1, 2, 3].map(k => (sel + k) % 4).find(i => plan[i] < 0); if (next !== undefined) sel = next;
+  light = 'g'; kids = 0; render(); refit(); if (next === undefined) say(() => T.ready, '', 'sparkle'); else tell(sel);
+  if (!calm) { const [X, Y] = iso(SPOTS[at].x, SPOTS[at].at || SPOTS[at].y); const e = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse'); Object.entries({ cx: X, cy: Y, fill: 'none', stroke: '#fff', 'stroke-width': 3 }).forEach(a => e.setAttribute(...a)); $('ring').append(e); tween(500, p => { e.setAttribute('rx', 10 + 40 * p); e.setAttribute('ry', 5 + 23 * p); e.setAttribute('opacity', 1 - p); }); }
+}
+const PTS = [[25, 5, 15, 10], [10, 25, 10, 10], [15, 5, 25, 10], [15, 5, 15, 25]];
+const grade = p => p === 25 ? 'ok' : p >= 10 ? 'mid' : 'no';
+async function test() {
+  const pts = plan.map((d, i) => d < 0 ? 0 : PTS[i][d]), ok = pts.map(grade), g = gen; res = null; shown = [null, null, null, null]; kids = 0; light = plan[3] === 3 ? 'g' : light; pos = { s: 0, v: 5, z: 0, brake: false }; let wait = 0, walking = false;
+  setBusy(true); render(); refit();
+  const mark = i => { shown[i] = ok[i]; sel = i; render(); refit(); };
+  await loop(dt => {
+    const s = pos.s; let v = s > S1 - 1 && s < S1 + ARC + .3 ? 3.5 : 5;                         // 모퉁이는 누구나 조금 줄인다
+    let bumpZ = 0;
+    SP.forEach((q, i) => {
+      const d = plan[i];
+      if (d === 0 && s > q - 2.4 && s < q + .9) { v = Math.min(v, 1.8); const b = pos.s - q; bumpZ = Math.max(bumpZ, .1 * (Math.exp(-((b - .5) ** 2) * 14) + Math.exp(-((b + .5) ** 2) * 14))); }
+      if (d === 1 && s > q - 2 && s < q + 1.2) v = Math.min(v, i === 1 ? 1.5 : 2.6);
+      if (d === 2 && s > q - 1.3) v = Math.min(v, 2.9);
+      if (d === 3 && i !== 3 && s > q - 2.2 && s < q + .9) v = Math.min(v, 1.6);
+    });
+    if (plan[3] === 3 && !walking && s > SP[3] - 3.6) { if (light !== 'r') { light = 'r'; devices(); } const left = SP[3] - 2 - s; v = left < .04 ? 0 : Math.min(v, Math.sqrt(2 * 4 * left)); }
+    if (plan[3] === 3 && light === 'r' && pos.v < .15 && s > SP[3] - 2.4) { wait += dt; if (wait > .4) kids = Math.min(1.2, kids + dt / 2.1); if (kids >= 1.2) { walking = true; light = 'g'; devices(); } }
+    const was = pos.v; pos.v += clamp(v - pos.v, -(plan[3] === 3 && v === 0 ? 60 : 9) * dt, 4 * dt); if (v === 0 && pos.v < .1) pos.v = 0; pos.brake = pos.v < was - .001 || pos.v === 0;
+    pos.s += pos.v * dt; pos.z = bumpZ;
+    SP.forEach((q, i) => { if (s < q + .8 && pos.s >= q + .8) mark(i); });
+    draw(); return pos.s >= END;
+  });
+  if (g !== gen) return;
+  res = ok; shown = [...ok]; pos = null; sel = Math.max(0, ok.includes('no') ? ok.indexOf('no') : ok.indexOf('mid')); setBusy(false); render(); refit();
+  const n = pts.reduce((a, b) => a + b, 0), bad = ok.map((v, i) => v === 'ok' ? '' : 'ABCD'[i]).filter(Boolean).join(', ');
+  $('score').textContent = n + ' / 100';
+  say(() => n === 100 ? T.full : put(T.part, { n, s: bad }), n === 100 ? 'good' : ok.includes('no') ? 'bad' : 'mid', n === 100 ? 'sparkle' : ok.includes('no') ? 'shield-alert' : 'bulb');
+  if (!calm) tween(700, p => { $('score').textContent = Math.round(n * io(p)) + ' / 100'; });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'reset') { gen++; plan = [-1, -1, -1, -1]; sel = 0; res = shown = pos = null; kids = 0; light = 'g'; setBusy(false); render(); refit(); say(() => T.first, '', 'bulb'); }
+  else if (busy) return;
+  else if (b.dataset.s) { sel = +b.dataset.s; render(); refit(); tell(sel); }
+  else if (b.dataset.d) put1(+b.dataset.d);
+  else if (b.id === 'go') test();
+});
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { layout(); render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 장면과 글자 크기를 다시 맞춘다
+new ResizeObserver(() => { layout(); render(); refit(); }).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+last = [() => T.first, '', 'bulb']; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

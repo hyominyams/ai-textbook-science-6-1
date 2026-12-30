@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생활 속 산과 염기 해결사 [6과09-03]</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  :root[lang=zh] body, :root[lang=ja] body { word-break: normal; }
+  :root[lang=ja] body { word-break: auto-phrase; }
+  :root[lang=ja] :is(th, dt, button, b) { word-break: keep-all; }   /* 낱말 안의 끊을 자리는 폭 없는 공백으로 표시 */
+  /* 태국어·크메르어: 전용 글꼴, 위아래 부호가 잘리지 않는 줄간격 */
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) body, html:lang(km) body { word-break: normal; }
+  html:lang(th) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.45; }
+  html:lang(km) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.6; }
+  /* 색약 모드에서만 보이는 기호 */
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  :root {
+    --p: #7C5DFA; --p-soft: #ECE6FF; --p-deep: #4C2DB8; --paper: #FAFAF9;
+    --ink: #1e2433; --sub: #475066; --line: #dcd8eb; --acid: #C2334A; --base: #2B62B4; --neu: #6B3FB5; --ico-fill: #d8ccff;
+    --disp: var(--font);
+  }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  .cvd-mode { --acid: #b84a00; --base: #005587; --neu: #8f2d63; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* 화면 비율별 최소 설계 크기(rem)를 항상 담는다, 스크롤 없음 */
+  html { font-size: min(calc(100vw / 43), calc(100vh / 39), 22px); }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  button:focus-visible { outline: .18rem solid var(--p-deep); outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .view > *, .side > * { min-width: 0; min-height: 0; }
+  .tabs { grid-area: tabs; display: grid; grid-auto-rows: minmax(0, 1fr); gap: .4rem; }
+  .tabs button { background: #fff; border: .1rem solid var(--line); border-radius: .65rem; font-size: .98rem; font-weight: 700; line-height: 1.1; padding: 0 .25rem; transition: background .2s, color .2s; min-width: 0; }
+  .tabs button:hover { border-color: var(--p); }
+  .tabs button[aria-pressed=true] { background: var(--p); border-color: var(--p); color: #fff; }
+  .busy button { opacity: .5; } .busy .tabs button[aria-pressed=true] { opacity: 1; }
+  .view { position: relative; border: .1rem solid var(--line); border-radius: .9rem; overflow: hidden; background: linear-gradient(#fff, #F6F2FF); }
+  .view svg.scene { width: 100%; height: 100%; display: block; }
+  .main { background: var(--p); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.1rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); transition: background .2s; min-width: 0; min-height: 0; }
+  .main .ico { width: 1.8rem; height: 1.8rem; } .main:hover:enabled { background: var(--p-deep); }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .95rem; line-height: 1.15; font-weight: 700; padding: 0 .4rem; min-width: 0; min-height: 0; }
+  .sec:hover:enabled { background: #ddd3ff; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: 1rem; line-height: 1.2; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; }
+  .msg.good { background: #DDF5E6; color: #11623a; --ico-fill: #b5e6c8; }
+  .log { grid-area: log; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; background: #fff; }
+  .t-acid { color: var(--acid); } .t-base { color: var(--base); } .t-neutral { color: var(--neu); }
+  .bub { animation: rise 1.9s linear infinite; }
+  @keyframes rise { from { transform: translateY(0); opacity: 0; } 15%, 85% { opacity: 1; } to { transform: translateY(-88px); opacity: 0; } }
+  @keyframes pop { from { transform: scale(.6); } }
+
+  .lab { grid-template: "top" 2.2rem "cards" minmax(0, 1fr) "tools" 7.4rem "msg" 3.4rem / minmax(0, 1fr); }
+  .top { grid-area: top; display: grid; grid-template-columns: minmax(0, 1fr) 3rem 7rem; gap: .7rem; align-items: stretch; }
+  .prog { align-self: center; height: .9rem; border-radius: 1rem; background: #E6E0F8; overflow: hidden; } .prog i { display: block; height: 100%; width: 0; border-radius: 1rem; background: var(--p); transition: width .5s; }
+  .num { font: 800 1.2rem/2.2rem Outfit, var(--disp); color: var(--p-deep); text-align: center; }
+  .cards { grid-area: cards; display: grid; grid: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .card { position: relative; min-width: 0; min-height: 0; background: #fff; border: .12rem solid var(--line); border-radius: .9rem; display: grid; grid-template-rows: minmax(0, 1fr) 2.7rem; padding: .3rem .4rem .3rem; transition: background .2s, border-color .2s; }
+  .card svg.pic { width: 100%; height: 100%; min-height: 0; display: block; } .card b { font-size: .92rem; font-weight: 700; line-height: 1.15; display: flex; align-items: center; justify-content: center; text-align: center; min-width: 0; min-height: 0; }
+  .card:hover { border-color: var(--p); } .card[aria-pressed=true] { border-color: var(--p); box-shadow: inset 0 0 0 .12rem var(--p); background: #F7F4FF; }
+  .prob, .fix { transition: opacity .6s; } .fix { opacity: 0; } .ok .fix { opacity: 1; } .ok .prob { opacity: 0; }
+  .tag { position: absolute; top: .35rem; right: .35rem; border-radius: 1rem; padding: .08rem .5rem; font-size: .82rem; font-weight: 800; line-height: 1.35; color: #fff; white-space: nowrap; animation: pop .35s cubic-bezier(.2,1.6,.4,1); --ico-fill: rgba(255,255,255,.3); }
+  .tag.acid { background: var(--acid); } .tag.base { background: var(--base); }
+  .tools { grid-area: tools; display: grid; grid-template: 1.5rem minmax(0, 1fr) 1.4rem / repeat(2, minmax(0, 1fr)); gap: .3rem .6rem; }
+  .tools h2 { grid-column: 1 / -1; font-family: var(--disp); font-size: 1rem; line-height: 1.5rem; font-weight: 800; color: var(--p-deep); text-align: center; white-space: nowrap; }
+  .pickb { min-width: 0; min-height: 0; background: #fff; border: .14rem solid; border-radius: .9rem; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: .5rem; padding: .2rem .7rem; text-align: left; }
+  .pickb svg { width: 2.5rem; height: 3.1rem; } .pickb.acid { color: var(--acid); --liq: #fbd3d9; } .pickb.base { color: var(--base); --liq: #cfe0fa; }
+  .cvd-mode .pickb.acid { --liq: #f8c9a4; } .cvd-mode .pickb.base { --liq: #a9d6f2; }
+  .pickb b { display: block; font-size: 1.02rem; font-weight: 800; line-height: 1.15; color: var(--ink); } .pickb small { display: block; font-size: .88rem; font-weight: 700; line-height: 1.2; }
+  .pickb:hover:enabled { background: var(--p-soft); } .pickb.no { animation: shake .35s; } .pickb.yes { background: #EFFAF3; border-color: #1f8a53; } .pickb:disabled { opacity: 1; }
+  @keyframes shake { 25% { transform: translateX(-.3rem); } 75% { transform: translateX(.3rem); } }
+  .tools .main { font-size: 1.05rem; }
+  .safe { grid-column: 1 / -1; font-size: .82rem; line-height: 1.4rem; font-weight: 600; color: #8a3b12; text-align: center; --ico-fill: #ffe0c7; white-space: nowrap; }
+  @media (min-aspect-ratio: 3/2) {
+    html { font-size: min(calc(100vw / 66), calc(100vh / 34), 22px); }
+    .lab { grid-template: "top tools" 2.2rem "cards tools" minmax(0, 1fr) "msg msg" 3rem / minmax(0, 1fr) 20rem; }
+    .tools { grid-template: 3.4rem repeat(2, minmax(0, 1fr)) 4.4rem / minmax(0, 1fr); gap: .6rem; } .tools h2, .safe { white-space: normal; line-height: 1.3; display: grid; align-items: center; } .tools h2 { font-size: 1.15rem; }
+    .safe { display: block; align-self: center; } .pickb { grid-template-columns: 5rem minmax(0, 1fr); } .pickb svg { width: 4.6rem; height: 6rem; } .pickb b { font-size: 1.15rem; } .pickb small { font-size: 1rem; }
+  }
+  @media (max-aspect-ratio: 4/5) {
+    html { font-size: min(calc(100vw / 34), calc(100vh / 56), 22px); }
+    .lab { grid-template: "top" 2.4rem "cards" minmax(0, 1fr) "tools" 10.4rem "msg" 5.4rem / minmax(0, 1fr); }
+    .cards { grid: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+    .tools { grid-template-rows: 1.6rem minmax(0, 1fr) 2.4rem; } .safe { white-space: normal; line-height: 1.2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="b-bottle" viewBox="0 0 40 52"><path d="M15 4H25V13Q33 17 33 26V44Q33 49 28 49H12Q7 49 7 44V26Q7 17 15 13Z" fill="var(--liq)" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 4H26" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="11" y="27" width="18" height="13" rx="2.5" fill="#fff" stroke="currentColor" stroke-width="1.8"/></symbol></svg>
+<main class="lab" id="lab">
+  <header class="top"><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="6" id="prog" data-aria="barA"><i></i></div><span class="num" id="num"></span>
+    <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button></header>
+  <section class="cards" id="cards" role="group" data-aria="cardsA">
+    <button type="button" class="card" data-c="fish"><svg class="pic" viewBox="0 0 120 72" aria-hidden="true"><ellipse cx="60" cy="56" rx="50" ry="11" fill="#fff" stroke="#8B93A8" stroke-width="2"/><ellipse cx="60" cy="54" rx="37" ry="6.5" fill="#EEF0F6"/><path d="M22 46Q40 28 66 33Q82 36 88 45L101 35Q99 47 102 57L88 48Q78 59 58 58Q36 58 22 46Z" fill="#D9A066" stroke="#7D4F22" stroke-width="2.2" stroke-linejoin="round"/><path d="M46 38L52 53M57 36L63 54M68 37L73 52" stroke="#7D4F22" stroke-width="2.4" stroke-linecap="round"/><circle cx="33" cy="44" r="2.2" fill="#3b2a18"/><g class="prob"><path d="M42 26q-5 -5 0 -10t0 -10" fill="none" stroke="#8C9A5B" stroke-width="2.4" stroke-linecap="round"/><path d="M60 24q-5 -5 0 -10t0 -10" fill="none" stroke="#8C9A5B" stroke-width="2.4" stroke-linecap="round"/><path d="M78 26q-5 -5 0 -10t0 -10" fill="none" stroke="#8C9A5B" stroke-width="2.4" stroke-linecap="round"/></g><g class="fix"><path d="M92 18a12 12 0 0 1 20 9l-20 -9Z" fill="#F6DC62" stroke="#A98312" stroke-width="2" stroke-linejoin="round" transform="rotate(20 100 22)"/><path d="M48 9Q48 16 55 16Q48 16 48 23Q48 16 41 16Q48 16 48 9Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/><path d="M68 17Q68 22 73 22Q68 22 68 27Q68 22 63 22Q68 22 68 17Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/></g></svg><b></b><span class="slot"></span></button>
+    <button type="button" class="card" data-c="tap"><svg class="pic" viewBox="0 0 120 72" aria-hidden="true"><path d="M12 66H108" stroke="#B9C3D6" stroke-width="3" stroke-linecap="round"/><path d="M36 66V38Q36 20 56 20H72Q88 20 88 36V42H74V37Q74 33 69 33H58Q52 33 52 39V66Z" fill="#C9D5E6" stroke="#5d6b86" stroke-width="2.4" stroke-linejoin="round"/><path d="M56 20V11M46 10H68" stroke="#5d6b86" stroke-width="4.5" stroke-linecap="round"/><path d="M42 60V40Q42 27 55 26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g class="prob" fill="#fff" stroke="#8D93A3" stroke-width="1.5"><path d="M38 44q5 -5 9 0t2 8t-10 1t-1 -9Z"/><path d="M62 22q6 -4 10 1t-2 7t-9 -1t1 -7Z"/><path d="M76 33q6 -3 10 1t-2 7t-9 -1Z"/><circle cx="45" cy="60" r="3.4"/><circle cx="58" cy="30" r="2.4"/></g><g class="fix"><path d="M98 10Q98 18 106 18Q98 18 98 26Q98 18 90 18Q98 18 98 10Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/><path d="M28 22Q28 28 34 28Q28 28 28 34Q28 28 22 28Q28 28 28 22Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/><path d="M66 41Q66 46 71 46Q66 46 66 51Q66 46 61 46Q66 46 66 41Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/></g></svg><b></b><span class="slot"></span></button>
+    <button type="button" class="card" data-c="stove"><svg class="pic" viewBox="0 0 120 72" aria-hidden="true"><rect x="12" y="40" width="96" height="28" rx="5" fill="#C9D0DE" stroke="#5d6b86" stroke-width="2.4"/><path d="M12 48H108" stroke="#5d6b86" stroke-width="1.8"/><circle cx="34" cy="58" r="5" fill="#fff" stroke="#5d6b86" stroke-width="2"/><circle cx="86" cy="58" r="5" fill="#fff" stroke="#5d6b86" stroke-width="2"/><path d="M34 58V54M86 58V54" stroke="#5d6b86" stroke-width="2"/><path d="M24 40V34H52V40M68 40V34H96V40M38 34V30M82 34V30" fill="none" stroke="#3F4A61" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="prob" fill="#C08A2E" stroke="#7A5210" stroke-width="1.6"><path d="M52 40q8 -6 16 0t2 9t-8 3t-9 0t-1 -12Z"/><path d="M14 44q6 -5 10 0t-1 8t-9 0Z"/><path d="M97 44q6 -4 9 1t-3 7t-7 -2Z"/><path d="M58 52v9" stroke-width="4" stroke-linecap="round"/></g><g class="fix"><path d="M60 12Q60 20 68 20Q60 20 60 28Q60 20 52 20Q60 20 60 12Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/><path d="M104 20Q104 26 110 26Q104 26 104 32Q104 26 98 26Q104 26 104 20Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/><path d="M17 20Q17 25 22 25Q17 25 17 30Q17 25 12 25Q17 25 17 20Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/></g></svg><b></b><span class="slot"></span></button>
+    <button type="button" class="card" data-c="sink"><svg class="pic" viewBox="0 0 120 72" aria-hidden="true"><path d="M10 28H110L102 54Q99 66 86 66H34Q21 66 18 54Z" fill="#fff" stroke="#5d6b86" stroke-width="2.4" stroke-linejoin="round"/><path d="M52 28V14Q52 7 60 7H68V13" fill="none" stroke="#7F8CA6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="60" cy="58" rx="11" ry="3.6" fill="#7F8CA6" stroke="#3F4A61" stroke-width="1.6"/><g class="prob"><path d="M15 38H105L101 53Q98 63 86 63H34Q22 63 19 53Z" fill="#A9C1B9" opacity=".9"/><path d="M44 54q7 -9 13 -1t12 -4q6 3 3 9M48 60q12 -8 24 0" fill="none" stroke="#3b2a18" stroke-width="2.2" stroke-linecap="round"/><circle cx="36" cy="45" r="3.4" fill="#E2C46A" stroke="#8d6d18"/><circle cx="86" cy="47" r="4" fill="#E2C46A" stroke="#8d6d18"/></g><g class="fix"><path d="M68 17V52" stroke="#58A9E0" stroke-width="4" stroke-linecap="round"/><path d="M30 37Q30 44 37 44Q30 44 30 51Q30 44 23 44Q30 44 30 37Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/><path d="M90 38Q90 44 96 44Q90 44 90 50Q90 44 84 44Q90 44 90 38Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/></g></svg><b></b><span class="slot"></span></button>
+    <button type="button" class="card" data-c="bite"><svg class="pic" viewBox="0 0 120 72" aria-hidden="true"><path d="M4 34Q34 24 66 30L96 33Q112 35 112 45T96 56L64 58Q30 62 4 56Z" fill="#F6CFAE" stroke="#8F5B36" stroke-width="2.4" stroke-linejoin="round"/><path d="M96 40H108M97 47H109" stroke="#8F5B36" stroke-width="1.8" stroke-linecap="round"/><g class="prob"><circle cx="46" cy="42" r="8.5" fill="#EE8F86"/><circle cx="46" cy="42" r="4.2" fill="#C2334A"/><g transform="translate(66 14)" stroke="#3F4A61" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="0" cy="0" rx="8" ry="3.4" fill="#7A849B"/><path d="M-8 0L-16 7M-2 3L-5 10M3 3L4 10M7 2L12 8" fill="none"/><path d="M-1 -3Q3 -13 12 -11Q9 -4 2 -3Z" fill="#DDE7F5"/></g></g><g class="fix"><g fill="#fff" stroke="#8FA6C8" stroke-width="1.6"><circle cx="38" cy="40" r="6"/><circle cx="48" cy="36" r="7"/><circle cx="56" cy="43" r="5.4"/><circle cx="46" cy="47" r="5"/></g><path d="M76 9Q76 16 83 16Q76 16 76 23Q76 16 69 16Q76 16 76 9Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/><path d="M24 13Q24 18 29 18Q24 18 24 23Q24 18 19 18Q24 18 24 13Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/></g></svg><b></b><span class="slot"></span></button>
+    <button type="button" class="card" data-c="salad"><svg class="pic" viewBox="0 0 120 72" aria-hidden="true"><g class="prob" fill="#A79AB8" stroke="#5E5370" stroke-width="1.8"><path d="M24 40q4 -17 18 -12t14 -6t18 5t22 13Z"/><path d="M36 38q8 -7 14 -1M58 36q8 -9 15 0" fill="none"/></g><g class="fix"><path d="M24 40q4 -17 18 -12t14 -6t18 5t22 13Z" fill="#E0457F" stroke="#8E1F4C" stroke-width="1.8"/><path d="M36 38q8 -7 14 -1M58 36q8 -9 15 0" fill="none" stroke="#FFD3E2" stroke-width="2.2" stroke-linecap="round"/><path d="M100 11Q100 18 107 18Q100 18 100 25Q100 18 93 18Q100 18 100 11Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/><path d="M20 14Q20 20 26 20Q20 20 20 26Q20 20 14 20Q20 20 20 14Z" fill="#FFD85C" stroke="#B98A12" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M14 40H106Q102 66 78 68H42Q18 66 14 40Z" fill="#fff" stroke="#5d6b86" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 48Q28 60 42 62" fill="none" stroke="#D5DBE8" stroke-width="3.4" stroke-linecap="round"/></svg><b></b><span class="slot"></span></button>
+  </section>
+  <section class="tools"><h2 id="ask"></h2><div style="display:contents" id="tools"></div><p class="safe"><svg class="ico" aria-hidden="true"><use href="#ico-shield-alert"></use></svg> <span data-i="safe"></span></p></section>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { acid: '▲', neutral: '◆', base: '●', none: '—' };
+const sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+
+/* ---------- 11개 언어 ---------- */
+const I18N = {
+  ko: {
+    acid: "산성",
+    base: "염기성",
+    lemon: "레몬즙",
+    vinegar: "식초",
+    baking: "베이킹소다수",
+    soap: "비눗물",
+    reset: "초기화",
+    title: "생활 속 산과 염기 해결사",
+    cardsA: "생활 속 문제 6가지",
+    barA: "진행률",
+    fish: "생선 구이의 비린내",
+    tap: "수도꼭지의 하얀 물때",
+    stove: "가스레인지의 기름때",
+    sink: "머리카락·기름으로 막힌 세면대",
+    bite: "벌레에 물려 가려운 팔",
+    salad: "붉은 양배추 샐러드 색 살리기",
+    drain: "배수구 세정제",
+    dress: "식초 드레싱",
+    ask: "어떤 도구로 해결할까요?",
+    next: "다음 문제",
+    safe: "세제는 절대 섞지 말고, 배수구 세정제는 어른만 다뤄요.",
+    start: "문제 카드를 고르고 알맞은 도구를 찾아 주세요!",
+    wrong: "다시 생각해 봐요! 성질이 다른 도구가 더 잘 어울려요.",
+    why: ["비린내를 내는 물질은 염기성이에요. 산성인 레몬즙이 비린내를 줄여 줘요.","하얀 물때는 산에 녹아요. 산성인 식초로 닦으면 잘 지워져요.","염기성 용액은 기름때를 떼어 내는 데 도움이 돼요.","강한 염기성 세정제가 머리카락과 기름 찌꺼기를 녹여요. 꼭 어른이 사용해요.","약한 염기성인 비눗물로 깨끗이 씻어요. 많이 붓거나 아프면 어른에게 알려요.","붉은 양배추 색소는 산성에서 붉은색이 돼요. 식초를 넣으면 색이 선명해져요."],
+    done: "6가지 문제를 모두 해결했어요! 용액의 성질을 알면 생활이 편리해져요."
+  },
+  'ko-easy': {
+    acid: "산성",
+    base: "염기성",
+    lemon: "레몬즙",
+    vinegar: "식초",
+    baking: "베이킹소다수",
+    soap: "비눗물",
+    reset: "처음부터",
+    title: "생활 속 산과 염기 해결사",
+    cardsA: "생활 속 문제 6가지",
+    barA: "푼 문제 수",
+    fish: "구운 생선의 비린 냄새",
+    tap: "수도꼭지의 하얀 얼룩",
+    stove: "가스레인지의 기름때",
+    sink: "머리카락·기름으로 막힌 세면대",
+    bite: "벌레에 물려 가려운 팔",
+    salad: "붉은 양배추 샐러드 색 살리기",
+    drain: "배수구 세정제",
+    dress: "식초 드레싱",
+    ask: "무엇을 쓰면 좋을까요?",
+    next: "다음 문제",
+    safe: "세제는 절대 섞지 않아요. 배수구 세정제는 어른만 써요.",
+    start: "문제 카드를 고르고 알맞은 것을 찾아보세요!",
+    wrong: "다시 생각해 보세요! 어떤 성질이 도움이 될지 떠올려 봐요.",
+    why: ["비린 냄새가 나게 하는 것은 염기성이에요. 산성인 레몬즙이 냄새를 줄여 줘요.","하얀 얼룩은 산에 녹아요. 산성인 식초로 닦으면 잘 지워져요.","염기성 용액을 쓰면 기름때가 잘 떨어져요.","강한 염기성 세정제가 머리카락과 기름을 녹여요. 꼭 어른이 써야 해요.","약한 염기성인 비눗물로 깨끗이 씻어요. 많이 붓거나 아프면 어른에게 말해요.","붉은 양배추의 색은 산성에서 붉은색이 돼요. 식초를 넣으면 색이 더 예뻐져요."],
+    done: "문제 6가지를 다 풀었어요! 용액의 성질을 알면 생활이 편해져요."
+  },
+  en: {
+    acid: "Acidic",
+    base: "Basic",
+    lemon: "Lemon juice",
+    vinegar: "Vinegar",
+    baking: "Baking soda solution",
+    soap: "Soapy water",
+    reset: "Reset",
+    title: "Acid and Base Problem Solvers",
+    cardsA: "Six everyday problems",
+    barA: "Progress",
+    fish: "Fishy smell of grilled fish",
+    tap: "White scale on the tap",
+    stove: "Grease on the stove",
+    sink: "Sink clogged with hair and grease",
+    bite: "Itchy insect bite",
+    salad: "Brighten red cabbage salad",
+    drain: "Drain cleaner",
+    dress: "Vinegar dressing",
+    ask: "Which one will help?",
+    next: "Next",
+    safe: "Never mix cleaners. Only adults use drain cleaner.",
+    start: "Pick a problem card and find the right helper!",
+    wrong: "Think again! The one with the other property works better.",
+    why: ["Fishy smells come from basic substances. Acidic lemon juice reduces them.","White scale dissolves in acid, so acidic vinegar cleans it well.","A basic solution helps lift off grease.","Strong basic cleaner breaks down hair and grease. Only adults may use it.","Wash it gently with soapy water, a weak base. Tell an adult if it swells or hurts.","Red cabbage pigment turns red in acid, so vinegar makes it bright."],
+    done: "All six solved! Knowing acids and bases makes life easier."
+  },
+  zh: {
+    acid: "酸性",
+    base: "碱性",
+    lemon: "柠檬汁",
+    vinegar: "醋",
+    baking: "小苏打溶液",
+    soap: "肥皂水",
+    reset: "重置",
+    title: "生活中的酸碱小帮手",
+    cardsA: "六个生活问题",
+    barA: "进度",
+    fish: "烤鱼的腥味",
+    tap: "水龙头上的白色水垢",
+    stove: "炉灶上的油污",
+    sink: "被头发和油污堵住的洗手池",
+    bite: "被虫咬后发痒的手臂",
+    salad: "让紫甘蓝沙拉更鲜艳",
+    drain: "管道清洁剂",
+    dress: "醋汁",
+    ask: "用哪种工具解决呢？",
+    next: "下一题",
+    safe: "绝不要混合清洁剂，管道清洁剂只能由大人使用。",
+    start: "选择问题卡片，找出合适的工具吧！",
+    wrong: "再想一想！另一种性质的工具更合适。",
+    why: ["腥味来自碱性物质，酸性的柠檬汁能减轻腥味。","白色水垢能溶于酸，用酸性的醋很容易擦掉。","碱性溶液有助于去除油污。","强碱性清洁剂能分解头发和油污。必须由大人使用。","用弱碱性的肥皂水洗干净。如果肿痛，要告诉大人。","紫甘蓝色素遇酸变红，加醋后颜色更鲜艳。"],
+    done: "六个问题全部解决！了解酸碱，生活更方便。"
+  },
+  vi: {
+    acid: "Axit",
+    base: "Bazơ",
+    lemon: "Nước chanh",
+    vinegar: "Giấm",
+    baking: "Dung dịch baking soda",
+    soap: "Nước xà phòng",
+    reset: "Làm lại",
+    title: "Axit và bazơ giải quyết vấn đề",
+    cardsA: "Sáu vấn đề hằng ngày",
+    barA: "Tiến độ",
+    fish: "Mùi tanh của cá nướng",
+    tap: "Cặn trắng trên vòi nước",
+    stove: "Dầu mỡ trên bếp",
+    sink: "Bồn rửa bị tắc vì tóc và dầu mỡ",
+    bite: "Tay ngứa vì côn trùng đốt",
+    salad: "Làm salad bắp cải tím tươi màu",
+    drain: "Chất thông cống",
+    dress: "Nước xốt giấm",
+    ask: "Dùng loại nào để giải quyết?",
+    next: "Tiếp theo",
+    safe: "Không trộn các chất tẩy. Chỉ người lớn dùng chất thông cống.",
+    start: "Chọn một thẻ vấn đề và tìm thứ phù hợp!",
+    wrong: "Nghĩ lại nhé! Loại có tính chất kia phù hợp hơn.",
+    why: ["Mùi tanh do chất có tính bazơ gây ra. Nước chanh có tính axit làm giảm mùi.","Cặn trắng tan trong axit nên giấm lau rất sạch.","Dung dịch bazơ giúp làm bong dầu mỡ.","Chất tẩy bazơ mạnh phân hủy tóc và dầu mỡ. Chỉ người lớn được dùng.","Rửa sạch bằng nước xà phòng có tính bazơ yếu. Nếu sưng đau, hãy báo người lớn.","Sắc tố bắp cải tím chuyển đỏ trong axit nên giấm làm màu tươi hơn."],
+    done: "Đã giải quyết cả sáu vấn đề! Hiểu axit và bazơ giúp cuộc sống tiện hơn."
+  },
+  ja: {
+    acid: "酸性",
+    base: "アルカリ性",
+    lemon: "レモン汁",
+    vinegar: "酢",
+    baking: "重そう水",
+    soap: "石けん水",
+    reset: "リセット",
+    title: "暮らしの酸・アルカリ解決隊",
+    cardsA: "暮らしの6つの問題",
+    barA: "進み具合",
+    fish: "焼き魚の生臭さ",
+    tap: "じゃ口の白い水あか",
+    stove: "コンロの油よごれ",
+    sink: "髪の毛や油でつまった洗面台",
+    bite: "虫にさされてかゆい腕",
+    salad: "紫キャベツサラダをあざやかに",
+    drain: "排水口洗浄剤",
+    dress: "酢のドレッシング",
+    ask: "どちらで解決できるかな？",
+    next: "次の問題",
+    safe: "洗剤は絶対に混ぜません。排水口洗浄剤は大人だけが使います。",
+    start: "問題カードを選んで、合うものを見つけましょう！",
+    wrong: "もう一度考えよう！もう一方の性質のものが合います。",
+    why: ["生臭さのもとはアルカリ性です。酸性のレモン汁がにおいをおさえます。","白い水あかは酸にとけるので、酸性の酢でよく落ちます。","アルカリ性の水溶液は油よごれを落とすのに役立ちます。","強いアルカリ性の洗浄剤が髪の毛や油を分解します。必ず大人が使います。","弱いアルカリ性の石けん水で洗います。はれや痛みがあれば大人に伝えましょう。","紫キャベツの色素は酸性で赤くなるので、酢であざやかになります。"],
+    done: "6つの問題をすべて解決！性質を知ると暮らしに役立ちます。"
+  },
+  ru: {
+    acid: "Кислый",
+    base: "Щелочной",
+    lemon: "Лимонный сок",
+    vinegar: "Уксус",
+    baking: "Раствор соды",
+    soap: "Мыльная вода",
+    reset: "Сброс",
+    title: "Кислоты и щёлочи помогают дома",
+    cardsA: "Шесть бытовых задач",
+    barA: "Прогресс",
+    fish: "Рыбный запах",
+    tap: "Белый налёт на кране",
+    stove: "Жир на плите",
+    sink: "Раковина засорилась",
+    bite: "Зудящий укус насекомого",
+    salad: "Сделать капустный салат ярче",
+    drain: "Средство для труб",
+    dress: "Уксусная заправка",
+    ask: "Что поможет?",
+    next: "Дальше",
+    safe: "Не смешивай средства! Средством для труб пользуются только взрослые.",
+    start: "Выбери карточку и найди подходящее средство!",
+    wrong: "Подумай ещё! Лучше подойдёт средство с другим свойством.",
+    why: ["Рыбный запах дают щелочные вещества. Кислый лимонный сок его ослабляет.","Белый налёт растворяется в кислоте, поэтому уксус хорошо его убирает.","Щелочной раствор помогает отмыть жир.","Сильная щёлочь разрушает волосы и жир. Пользуются только взрослые!","Промой слабощелочной мыльной водой. Если опухло или болит, скажи взрослым.","Пигмент капусты краснеет в кислоте, поэтому уксус делает салат ярче."],
+    done: "Все шесть задач решены! Знания о кислотах и щелочах помогают в жизни."
+  },
+  th: {
+    acid: "กรด",
+    base: "เบส",
+    lemon: "น้ำมะนาว",
+    vinegar: "น้ำส้มสายชู",
+    baking: "สารละลาย​เบ⁠กกิ้ง⁠โซดา",
+    soap: "น้ำสบู่",
+    reset: "เริ่มใหม่",
+    title: "กรดและเบสช่วยแก้ปัญหา",
+    cardsA: "ปัญหาในชีวิตประจำวัน 6 ข้อ",
+    barA: "ความคืบหน้า",
+    fish: "กลิ่นคาวปลาย่าง",
+    tap: "คราบขาวบนก๊อกน้ำ",
+    stove: "คราบมันบนเตาแก๊ส",
+    sink: "อ่างตันเพราะผมและไขมัน",
+    bite: "แขนคันเพราะแมลงกัด",
+    salad: "ทำสลัดกะหล่ำปลีม่วงให้สีสด",
+    drain: "น้ำยาล้างท่อ",
+    dress: "น้ำสลัดน้ำส้มสายชู",
+    ask: "ใช้อะไรช่วยดี?",
+    next: "ข้อต่อไป",
+    safe: "ห้ามผสมน้ำยาทำความสะอาด น้ำยาล้างท่อให้ผู้ใหญ่ใช้เท่านั้น",
+    start: "เลือกการ์ดปัญหาแล้วหาตัวช่วยที่เหมาะสม!",
+    wrong: "ลองคิดอีกครั้ง! อีกอย่างที่มีสมบัติต่างกันเหมาะกว่า",
+    why: ["กลิ่นคาวมาจากสารที่เป็นเบส น้ำมะนาวซึ่งเป็นกรดช่วยลดกลิ่นได้","คราบขาวละลายในกรด น้ำส้มสายชูจึงเช็ดออกได้ดี","สารละลายเบสช่วยขจัดคราบมัน","น้ำยาเบสแก่ย่อยเส้นผมและไขมัน ให้ผู้ใหญ่ใช้เท่านั้น","ล้างด้วยน้ำสบู่ซึ่งเป็นเบสอ่อน ๆ ถ้าบวมหรือเจ็บให้บอกผู้ใหญ่","สีของกะหล่ำปลีม่วงเปลี่ยนเป็นแดงในกรด น้ำส้มสายชูจึงทำให้สีสด"],
+    done: "แก้ปัญหาครบ 6 ข้อแล้ว! รู้จักกรดและเบสช่วยให้ชีวิตสะดวกขึ้น"
+  },
+  tl: {
+    acid: "Asidiko",
+    base: "Basiko",
+    lemon: "Katas ng limon",
+    vinegar: "Suka",
+    baking: "Tubig na may baking soda",
+    soap: "Tubig na may sabon",
+    reset: "Ulitin",
+    title: "Asido at Base sa Araw-araw",
+    cardsA: "Anim na problema sa araw-araw",
+    barA: "Pag-usad",
+    fish: "Lansa ng inihaw na isda",
+    tap: "Puting mantsa sa gripo",
+    stove: "Mantika sa kalan",
+    sink: "Baradong lababo",
+    bite: "Makating kagat ng insekto",
+    salad: "Patingkarin ang salad na repolyo",
+    drain: "Panlinis ng tubo",
+    dress: "Dressing na may suka",
+    ask: "Alin ang makatutulong?",
+    next: "Susunod",
+    safe: "Huwag paghaluin ang mga panlinis. Matanda lang ang gagamit ng panlinis ng tubo.",
+    start: "Pumili ng kard at hanapin ang tamang gamit!",
+    wrong: "Isipin muli! Mas bagay ang may ibang katangian.",
+    why: ["Basiko ang sanhi ng lansa. Binabawasan ito ng asidikong katas ng limon.","Natutunaw sa asido ang puting mantsa kaya mabisa ang suka.","Tumutulong ang basikong solusyon sa pag-alis ng mantika.","Tinutunaw ng matapang na base ang buhok at mantika. Matanda lang ang gagamit.","Hugasan ng tubig na may sabon, isang mahinang base. Kung mamaga o sumakit, sabihin sa matanda.","Pumupula sa asido ang kulay ng repolyo kaya pinatitingkad ito ng suka."],
+    done: "Nalutas ang lahat ng anim! Nakatutulong ang kaalaman sa asido at base."
+  },
+  km: {
+    acid: "អាស៊ីត",
+    base: "បាស",
+    lemon: "ទឹកក្រូចឆ្មារ",
+    vinegar: "ទឹកខ្មេះ",
+    baking: "ទឹកលាយម្សៅសូដា",
+    soap: "ទឹកសាប៊ូ",
+    reset: "សាជាថ្មី",
+    title: "អាស៊ីតនិងបាសជួយដោះស្រាយ",
+    cardsA: "បញ្ហា៦ក្នុងជីវិតប្រចាំថ្ងៃ",
+    barA: "វឌ្ឍនភាព",
+    fish: "ក្លិនឆ្អាបត្រីអាំង",
+    tap: "កករសលើក្បាលរ៉ូប៊ីណេ",
+    stove: "ខ្លាញ់លើចង្ក្រាន",
+    sink: "ឡាបូស្ទះដោយសក់និងខ្លាញ់",
+    bite: "ដៃរមាស់ដោយសត្វល្អិតខាំ",
+    salad: "ធ្វើឱ្យសាឡាត់ស្ពៃមានពណ៌ស្រស់",
+    drain: "ទឹកសម្អាតលូ",
+    dress: "ទឹកជ្រលក់ទឹកខ្មេះ",
+    ask: "តើប្រើអ្វីដើម្បីដោះស្រាយ?",
+    next: "បន្ទាប់",
+    safe: "កុំលាយទឹកសម្អាត។ ទឹកសម្អាតលូសម្រាប់តែមនុស្សធំ។",
+    start: "ជ្រើសរើសកាតបញ្ហា រួចរកអ្វីដែលសមស្រប!",
+    wrong: "គិតម្តងទៀត! វត្ថុដែលមានលក្ខណៈផ្សេងសមជាង។",
+    why: ["ក្លិនឆ្អាបមកពីសារធាតុបាស។ ទឹកក្រូចឆ្មារជាអាស៊ីតជួយបន្ថយក្លិន។","កករសរលាយក្នុងអាស៊ីត ដូច្នេះទឹកខ្មេះជូតចេញបានល្អ។","សូលុយស្យុងបាសជួយលាងខ្លាញ់។","បាសខ្លាំងរំលាយសក់និងខ្លាញ់។ សម្រាប់តែមនុស្សធំប្រើ។","លាងដោយទឹកសាប៊ូដែលជាបាសខ្សោយ។ បើហើមឬឈឺ ប្រាប់មនុស្សធំ។","ពណ៌ស្ពៃប្រែជាក្រហមក្នុងអាស៊ីត ដូច្នេះទឹកខ្មេះធ្វើឱ្យពណ៌ស្រស់។"],
+    done: "ដោះស្រាយបានទាំង៦ហើយ! ការស្គាល់អាស៊ីតនិងបាសជួយក្នុងជីវិត។"
+  },
+  mn: {
+    acid: "Хүчиллэг",
+    base: "Шүлтлэг",
+    lemon: "Нимбэгийн шүүс",
+    vinegar: "Цуу",
+    baking: "Содын уусмал",
+    soap: "Савантай ус",
+    reset: "Дахин эхлэх",
+    title: "Хүчил ба шүлт тусална",
+    cardsA: "Өдөр тутмын 6 асуудал",
+    barA: "Явц",
+    fish: "Шарсан загасны үнэр",
+    tap: "Крантны цагаан өнгөр",
+    stove: "Зуухны тос",
+    sink: "Бөглөрсөн угаалтуур",
+    bite: "Шавжинд хазуулж загатнах",
+    salad: "Байцааны салатыг тод болгох",
+    drain: "Хоолой цэвэрлэгч",
+    dress: "Цуутай амтлагч",
+    ask: "Аль нь туслах вэ?",
+    next: "Дараагийн",
+    safe: "Цэвэрлэгчийг бүү холь. Хоолой цэвэрлэгчийг зөвхөн том хүн хэрэглэнэ.",
+    start: "Асуудлын карт сонгоод тохирохыг нь олоорой!",
+    wrong: "Дахин бодоорой! Нөгөө шинжтэй нь илүү тохирно.",
+    why: ["Загасны үнэр шүлтлэг бодисоос гардаг. Хүчиллэг нимбэгийн шүүс үнэрийг багасгана.","Цагаан өнгөр хүчилд уусдаг тул цуугаар сайн арилна.","Шүлтлэг уусмал тосыг арилгахад тусална.","Хүчтэй шүлт үс, тосыг задална. Зөвхөн том хүн хэрэглэнэ.","Сул шүлтлэг савантай усаар угаа. Хавдаж, өвдвөл том хүнд хэлээрэй.","Байцааны будагч хүчилд улаан болдог тул цуу өнгийг тод болгоно."],
+    done: "Зургаан асуудлыг бүгдийг шийдлээ! Хүчил, шүлтийг мэдэх нь амьдралд хэрэгтэй."
+  },
+  uz: {
+    acid: "Kislotali",
+    base: "Ishqoriy",
+    lemon: "Limon sharbati",
+    vinegar: "Sirka",
+    baking: "Soda eritmasi",
+    soap: "Sovunli suv",
+    reset: "Qaytadan",
+    title: "Kislota va ishqor yordamga keladi",
+    cardsA: "Kundalik 6 ta muammo",
+    barA: "Jarayon",
+    fish: "Qovurilgan baliq hidi",
+    tap: "Joʻmrakdagi oq dogʻ",
+    stove: "Plitadagi yogʻ",
+    sink: "Tiqilib qolgan rakovina",
+    bite: "Hasharot chaqqan joy",
+    salad: "Karam salatini yorqin qilish",
+    drain: "Quvur tozalagich",
+    dress: "Sirkali ziravor",
+    ask: "Qaysi biri yordam beradi?",
+    next: "Keyingisi",
+    safe: "Tozalagichlarni aralashtirma. Quvur tozalagichni faqat kattalar ishlatadi.",
+    start: "Kartani tanlab, mos vositani top!",
+    wrong: "Yana oʻylab koʻr! Boshqa xossali vosita mosroq.",
+    why: ["Baliq hidi ishqoriy moddalardan chiqadi. Kislotali limon sharbati uni kamaytiradi.","Oq dogʻ kislotada eriydi, shuning uchun sirka uni yaxshi tozalaydi.","Ishqoriy eritma yogʻni ketkazishga yordam beradi.","Kuchli ishqor soch va yogʻni parchalaydi. Faqat kattalar ishlatadi.","Kuchsiz ishqoriy sovunli suv bilan yuv. Shishsa yoki ogʻrisa, kattalarga ayt.","Karam rangi kislotada qizaradi, shuning uchun sirka uni yorqin qiladi."],
+    done: "Oltita muammo ham hal boʻldi! Kislota va ishqorni bilish hayotda foydali."
+  }
+};
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e);
+      const box = e.closest('[data-box]') || e;   // data-box: 표처럼 함께 높이를 지켜야 하는 상자
+      return e.matches('.over') ? e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1 : range.getBoundingClientRect().width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1
+        || (e.matches("button") && range.getBoundingClientRect().height > e.clientHeight + 1) || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const t0 = performance.now();
+  (function step() { const p = Math.min(1, (performance.now() - t0) / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const blend = (a, b, p) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) {
+  busy = b; $('lab').classList.toggle('busy', b);
+  document.querySelectorAll('button').forEach(e => e.setAttribute('aria-disabled', b));
+}
+
+/* 문제 카드: 산성 도구, 염기성 도구, 알맞은 성질 */
+const CASES = {
+  fish:  { acid: 'lemon', base: 'soap', ok: 'acid' },
+  tap:   { acid: 'vinegar', base: 'baking', ok: 'acid' },
+  stove: { acid: 'vinegar', base: 'baking', ok: 'base' },
+  sink:  { acid: 'vinegar', base: 'drain', ok: 'base' },
+  bite:  { acid: 'vinegar', base: 'soap', ok: 'base' },
+  salad: { acid: 'dress', base: 'baking', ok: 'acid' }
+};
+const IDS = Object.keys(CASES);
+const GROUPS = ['.sec', '.msg', '.card b', '.tag', '.tools h2', '.pickb b', '.pickb small', '.tools .main', '.safe'];
+const FIRST = () => T.start;
+let cur = 'fish', solved = {};
+
+const count = () => Object.keys(solved).length;
+function render() {
+  document.querySelectorAll('.card').forEach(b => {
+    const id = b.dataset.c, k = CASES[id].ok;
+    b.setAttribute('aria-pressed', id === cur); b.classList.toggle('ok', !!solved[id]); b.querySelector('b').textContent = T[id];
+    b.querySelector('.slot').innerHTML = solved[id] ? `<span class="tag ${k}">${sym(k)}${T[k]} ${ico('check-circle')}</span>` : '';
+  });
+  $('num').textContent = count() + '/6'; $('prog').setAttribute('aria-valuenow', count()); $('prog').firstElementChild.style.width = count() / 6 * 100 + '%';
+  const c = CASES[cur], done = solved[cur];
+  $('ask').textContent = done ? T[cur] : T.ask;
+  const btn = k => `<button type="button" class="pickb ${k}${done ? ' yes' : ''}" data-k="${k}"${done ? ' disabled' : ''}><svg aria-hidden="true"><use href="#b-bottle"></use></svg><span style="min-width:0"><b>${T[c[k]]}</b><small>${sym(k)}${T[k]}</small></span></button>`;
+  $('tools').innerHTML = done ? btn(c.ok) + (count() < 6 ? `<button type="button" class="main" id="next"><span>${T.next}</span>${ico('arrow-next')}</button>` : `<button type="button" class="main" id="again">${ico('refresh')}<span>${T.reset}</span></button>`) : btn('acid') + btn('base');
+}
+const whyOf = id => T.why[IDS.indexOf(id)];
+function pick(id) { cur = id; render(); refit(); solved[id] ? say(() => whyOf(id), 'good', 'bulb') : say(() => T[id] + ' — ' + T.ask); }
+function reset() { solved = {}; cur = 'fish'; render(); refit(); say(() => T.start); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.c) return pick(b.dataset.c);
+  if (b.id === 'reset' || b.id === 'again') return reset();
+  if (b.id === 'next') { const i = IDS.indexOf(cur); pick([...IDS.slice(i + 1), ...IDS].find(x => !solved[x])); return document.querySelector('.pickb').focus({ preventScroll: true }); }
+  if (!b.dataset.k) return;
+  if (b.dataset.k !== CASES[cur].ok) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return say(() => T.wrong, '', 'question'); }
+  const id = cur; solved[id] = true; render(); refit();
+  const all = count() === 6; say(() => whyOf(id) + (all ? ' ' + T.done : ''), 'good', all ? 'sparkle' : 'check-circle');
+  document.querySelector('#next, #again').focus({ preventScroll: true });
+});
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = (lang === 'ko-easy' ? 'ko' : lang); document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 글자 크기를 다시 맞춘다
+new ResizeObserver(() => refit()).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+
+last = [() => FIRST()]; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미지의 용액 탐정 랩 [6과09-01~03]</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<script src="icons.js"></script>
+<style>
+  :root { --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; }
+  :root[lang=zh] { --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Pretendard Variable", sans-serif; }
+  :root[lang=ja] { --font: "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", "Pretendard Variable", sans-serif; }
+  :root[lang=zh] body, :root[lang=ja] body { word-break: normal; }
+  :root[lang=ja] body { word-break: auto-phrase; }
+  :root[lang=ja] :is(th, dt, button, b) { word-break: keep-all; }   /* 낱말 안의 끊을 자리는 폭 없는 공백으로 표시 */
+  /* 태국어·크메르어: 전용 글꼴, 위아래 부호가 잘리지 않는 줄간격 */
+  html:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", "Pretendard Variable", Tahoma, sans-serif; }
+  html:lang(km) { --font: "Noto Sans Khmer", "Leelawadee UI", "Khmer UI", "Pretendard Variable", sans-serif; }
+  html:lang(th) body, html:lang(km) body { word-break: normal; }
+  html:lang(th) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.45; }
+  html:lang(km) :is(h2, p, b, button, th, td, dt, dd, .cap, .res, .stamp) { line-height: 1.6; }
+  /* 색약 모드에서만 보이는 기호 */
+  .cvd { display: none; font-family: "Pretendard Variable", Pretendard, sans-serif; } .cvd-mode .cvd { display: inline; }
+  :root {
+    --p: #7C5DFA; --p-soft: #ECE6FF; --p-deep: #4C2DB8; --paper: #FAFAF9;
+    --ink: #1e2433; --sub: #475066; --line: #dcd8eb; --acid: #C2334A; --base: #2B62B4; --neu: #6B3FB5; --ico-fill: #d8ccff;
+    --disp: var(--font);
+  }
+  html:lang(ko) { --disp: "NanumSquareRound", var(--font); }
+  .cvd-mode { --acid: #b84a00; --base: #005587; --neu: #8f2d63; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* 화면 비율별 최소 설계 크기(rem)를 항상 담는다, 스크롤 없음 */
+  html { font-size: min(calc(100vw / 43), calc(100vh / 39), 22px); }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.3; user-select: none; word-break: keep-all; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  button:focus-visible { outline: .18rem solid var(--p-deep); outline-offset: .1rem; }
+  .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; flex: none; }
+  .lab { width: 100vw; height: 100vh; padding: .8rem; display: grid; gap: .6rem; }
+  .lab > *, .view > *, .side > * { min-width: 0; min-height: 0; }
+  .tabs { grid-area: tabs; display: grid; grid-auto-rows: minmax(0, 1fr); gap: .4rem; }
+  .tabs button { background: #fff; border: .1rem solid var(--line); border-radius: .65rem; font-size: .98rem; font-weight: 700; line-height: 1.1; padding: 0 .25rem; transition: background .2s, color .2s; min-width: 0; }
+  .tabs button:hover { border-color: var(--p); }
+  .tabs button[aria-pressed=true] { background: var(--p); border-color: var(--p); color: #fff; }
+  .busy button { opacity: .5; } .busy .tabs button[aria-pressed=true] { opacity: 1; }
+  .view { position: relative; border: .1rem solid var(--line); border-radius: .9rem; overflow: hidden; background: linear-gradient(#fff, #F6F2FF); }
+  .view svg.scene { width: 100%; height: 100%; display: block; }
+  .main { background: var(--p); color: #fff; border-radius: .8rem; font-family: var(--disp); font-size: 1.1rem; font-weight: 800; line-height: 1.2; padding: .2rem .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; --ico-fill: rgba(255,255,255,.3); transition: background .2s; min-width: 0; min-height: 0; }
+  .main .ico { width: 1.8rem; height: 1.8rem; } .main:hover:enabled { background: var(--p-deep); }
+  .sec { border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: .95rem; line-height: 1.15; font-weight: 700; padding: 0 .4rem; min-width: 0; min-height: 0; }
+  .sec:hover:enabled { background: #ddd3ff; }
+  .msg { grid-area: msg; display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; border-radius: .7rem; background: var(--p-soft); color: var(--p-deep); font-size: 1rem; line-height: 1.2; font-weight: 700; padding: 0 .8rem; }
+  .msg .ico { width: 1.6rem; height: 1.6rem; }
+  .msg.good { background: #DDF5E6; color: #11623a; --ico-fill: #b5e6c8; }
+  .log { grid-area: log; border: .1rem solid var(--line); border-radius: .8rem; overflow: hidden; background: #fff; }
+  .t-acid { color: var(--acid); } .t-base { color: var(--base); } .t-neutral { color: var(--neu); }
+  .bub { animation: rise 1.9s linear infinite; }
+  @keyframes rise { from { transform: translateY(0); opacity: 0; } 15%, 85% { opacity: 1; } to { transform: translateY(-88px); opacity: 0; } }
+  @keyframes pop { from { transform: scale(.6); } }
+
+  .lab { gap: .5rem; grid-template: "view" minmax(0, 1fr) "tools" 3.3rem "msg" 2.7rem "log" 14rem "judge" 2.9rem / minmax(0, 1fr); }
+  .view { grid-area: view; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: .3rem; gap: .2rem; }
+  .bk { min-width: 0; min-height: 0; border-radius: .8rem; border: .14rem solid transparent; display: grid; grid-template-rows: minmax(0, 1fr) 2.1rem; } .bk svg { width: 100%; height: 100%; min-height: 0; display: block; }
+  .bk b { font-size: .88rem; line-height: 1.1; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; color: var(--sub); min-width: 0; } .bk:hover { background: #F1ECFF; }
+  .bk[aria-pressed=true] { border-color: var(--p); background: #EFE9FF; } .bk[aria-pressed=true] b { color: var(--p-deep); }
+  .tools { grid-area: tools; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+  .tool { min-width: 0; min-height: 0; background: #fff; border: .12rem solid #cfc6f2; border-radius: .8rem; font-size: .95rem; font-weight: 700; line-height: 1.12; color: var(--p-deep); padding: .1rem .5rem; display: flex; align-items: center; justify-content: center; gap: .4rem; }
+  .tool svg { width: 1.9rem; height: 1.9rem; flex: none; } .tool:hover { background: var(--p-soft); border-color: var(--p); }
+  .tool[data-t=blue] .ico { color: var(--base); --ico-fill: #cfe0fa; } .tool[data-t=red] .ico { color: var(--acid); --ico-fill: #fbd3d9; } .tool[data-t=cab] .ico { color: #6B3FB5; --ico-fill: #dccbf7; }
+  table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; font-size: .86rem; }
+  th, td { text-align: center; padding: 0 .15rem; border-bottom: .07rem solid #ebe7f6; line-height: 1.1; } tr:last-child > * { border-bottom: 0; }
+  thead tr { height: 1.7rem; } tbody tr { height: 17%; } thead th { background: var(--p); color: #fff; font-weight: 700; font-size: .92rem; } thead th:first-child { width: 21%; } thead th.now { background: var(--p-deep); }
+  tbody th { font-weight: 700; } td.now { background: #F5F2FF; } td.none { color: var(--sub); } td .ico { color: #c4bddb; --ico-fill: #f6f3fd; }
+  td i { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .25rem; vertical-align: -.04rem; } .cvd-mode td i { display: none; }
+  .res { font-weight: 700; } .cvd-mode .res { display: inline-block; border: .1rem solid; border-radius: .4rem; padding: 0 .2rem; }
+  .cvd-mode .res.acid { color: #b84a00; background: #fff0e6; } .cvd-mode .res.base { color: #005587; background: #e6f3fb; } .cvd-mode .res.neutral { color: #8f2d63; background: #f9ebf4; }
+  tr.mine > * { background: #FBF9FF; font-weight: 800; } tr.mine td.now { background: #EFE9FF; } tr.mine td.good { background: #DDF5E6; } tr.mine td.bad { background: #FDE6E9; } tr.mine td.good .ico { color: #11623a; --ico-fill: #b5e6c8; } tr.mine td.bad .ico { color: #9c2438; --ico-fill: #f9c3cb; }
+  .judge { grid-area: judge; display: grid; grid-template-columns: 2.9rem repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr) minmax(0, .95fr); gap: .4rem; }
+  .judge > strong { font: 800 1.5rem/2.9rem Outfit, var(--disp); color: #fff; background: var(--p); text-align: center; border-radius: .7rem; }
+  .v { min-width: 0; min-height: 0; background: #fff; border: .14rem solid; border-radius: .7rem; font-size: .98rem; font-weight: 800; line-height: 1.1; padding: 0 .3rem; } .v:hover { background: var(--p-soft); } .v.wait { opacity: .5; }
+  .v[aria-pressed=true] { color: #fff; } .v.acid[aria-pressed=true] { background: var(--acid); border-color: var(--acid); } .v.neutral[aria-pressed=true] { background: var(--neu); border-color: var(--neu); } .v.base[aria-pressed=true] { background: var(--base); border-color: var(--base); }
+  .judge .main { font-size: 1rem; padding: 0 .3rem; gap: .3rem; } .judge .main .ico { width: 1.3rem; height: 1.3rem; } .main.wait { background: #A995F0; }
+  .bub { animation: fizz 1.5s linear infinite; } @keyframes fizz { from { transform: translateY(0); opacity: 0; } 20%, 80% { opacity: 1; } to { transform: translateY(-17px); opacity: 0; } }
+  @media (min-aspect-ratio: 3/2) {
+    html { font-size: min(calc(100vw / 72), calc(100vh / 33), 22px); }
+    .lab { grid-template: "view log" minmax(0, 1fr) "tools log" 3.8rem "judge log" 3.2rem "msg msg" 3rem / minmax(0, 1fr) 33rem; }
+    .judge { grid-template-columns: 2.9rem repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr) minmax(0, 1fr); } .judge > strong { line-height: 3.2rem; } .bk { grid-template-rows: minmax(0, 1fr) 3rem; } .tool { font-size: .9rem; } .v { font-size: .9rem; } .judge .main, .judge .sec { font-size: .88rem; }
+  }
+  @media (max-aspect-ratio: 4/5) {
+    html { font-size: min(calc(100vw / 34), calc(100vh / 57), 22px); }
+    .lab { grid-template: "view" minmax(0, 1fr) "tools" 5rem "msg" 4.6rem "log" 21rem "judge" 5.9rem / minmax(0, 1fr); }
+    .bk { grid-template-rows: minmax(0, 1fr) 3rem; } .tool { flex-direction: column; gap: .15rem; font-size: .88rem; padding: .1rem .2rem; } .tool svg { width: 1.7rem; height: 1.7rem; } table { font-size: .8rem; } thead th:first-child { width: 20%; }
+    .judge { grid-template: repeat(2, minmax(0, 1fr)) / 2.9rem repeat(6, minmax(0, 1fr)); } .judge > strong { line-height: 2.75rem; } .v { grid-column: span 2; } .judge .main { grid-column: 1 / 5; } .judge .sec { grid-column: 5 / 8; }
+  }
+
+  /* 실험실 공간: 벽 타일 + 창가 조명 + 원목 실험대 */
+  .view { --hz: 46%; background: #DCD4EC; }
+  .view::before, .view::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; }
+  .view::before { top: 0; bottom: var(--hz); background:
+    linear-gradient(112deg, transparent 18%, rgba(255,255,255,.38) 18.4% 30%, transparent 30.4% 33%, rgba(255,255,255,.3) 33.4% 45%, transparent 45.4%),
+    radial-gradient(90% 120% at 26% 0, rgba(255,253,245,.85), transparent 70%), linear-gradient(transparent 62%, rgba(74,52,120,.2)),
+    linear-gradient(90deg, rgba(255,255,255,.62) .09rem, rgba(108,88,150,.13) .09rem .16rem, transparent .16rem) 0 0 / 5.2rem 100%,
+    linear-gradient(rgba(255,255,255,.62) .09rem, rgba(108,88,150,.13) .09rem .16rem, transparent .16rem) 0 0 / 100% 3.4rem, linear-gradient(#E9E3F5, #D3C9E7); }
+  .view::after { bottom: 0; height: var(--hz); border-top: .12rem solid #FBEBCF; box-shadow: 0 -.35rem .7rem rgba(70,44,90,.2); background:
+    radial-gradient(70% 90% at 32% 18%, rgba(255,250,235,.62), transparent 70%), linear-gradient(rgba(122,74,30,.24), transparent 22% 58%, rgba(112,64,24,.3)), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22700%22%20height%3D%22300%22%3E%3Cfilter%20id%3D%22a%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.005%20.095%22%20numOctaves%3D%224%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.55%200%200%200%200%20.34%200%200%200%200%20.16%201.9%200%200%200%20-.74%22%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%22b%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.02%20.6%22%20numOctaves%3D%222%22%20seed%3D%224%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.4%200%200%200%200%20.24%200%200%200%200%20.1%20.9%200%200%200%20-.42%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20fill%3D%22%23EBCFA3%22%2F%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20filter%3D%22url(%23a)%22%2F%3E%3Crect%20width%3D%22700%22%20height%3D%22300%22%20filter%3D%22url(%23b)%22%2F%3E%3C%2Fsvg%3E") 0 0 / 46rem 20rem; }
+  .view > * { position: relative; z-index: 1; }
+  .gm { font: 600 9.5px Outfit, sans-serif; fill: #3f5c78; paint-order: stroke; stroke: rgba(255,255,255,.6); stroke-width: 2px; }
+  .view { --hz: 60%; } .bk:hover { background: rgba(255,255,255,.28); } .bk[aria-pressed=true] { background: rgba(255,255,255,.42); box-shadow: 0 0 .9rem rgba(124,93,250,.35); }
+  .bk b { background: rgba(255,255,255,.9); border-radius: .5rem; margin: 0 .25rem .2rem; } .busy .bk { opacity: 1; }
+  .bub { transform-box: fill-box; transform-origin: center; animation: fz7 1.1s ease-out infinite; } @keyframes fz7 { from { transform: scale(.2); opacity: 0; } 30% { opacity: 1; } 85% { transform: translateY(-3.5px) scale(1); opacity: 1; } to { transform: translateY(-4.5px) scale(1.25); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="k-sh" ><stop offset="0" stop-color="#3a2412" stop-opacity="0.55"/><stop offset="0.55" stop-color="#3a2412" stop-opacity="0.28"/><stop offset="1" stop-color="#3a2412" stop-opacity="0"/></radialGradient><linearGradient id="k-glass"><stop offset="0" stop-color="#8fb0cc" stop-opacity="0.55"/><stop offset="0.05" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.14" stop-color="#e6f1fa" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.86" stop-color="#d8e8f5" stop-opacity="0.2"/><stop offset="0.95" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#84a5c2" stop-opacity="0.55"/></linearGradient><linearGradient id="k-lx"><stop offset="0" stop-color="#160a40" stop-opacity="0.34"/><stop offset="0.07" stop-color="#160a40" stop-opacity="0.08"/><stop offset="0.15" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.04"/><stop offset="0.7" stop-color="#160a40" stop-opacity="0"/><stop offset="0.9" stop-color="#fff" stop-opacity="0.2"/><stop offset="1" stop-color="#160a40" stop-opacity="0.3"/></linearGradient><linearGradient id="k-ly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.6" stop-color="#160a40" stop-opacity="0.02"/><stop offset="1" stop-color="#160a40" stop-opacity="0.34"/></linearGradient><radialGradient id="k-ca" ><stop offset="0" stop-color="#fff" stop-opacity="0.62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="k-top"><stop offset="0" stop-color="#fff" stop-opacity="0.15"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.6" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#160a40" stop-opacity="0.16"/></linearGradient><linearGradient id="k-spec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.62"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient><linearGradient id="k-rub"><stop offset="0" stop-color="#3f239f" stop-opacity="1"/><stop offset="0.22" stop-color="#7C5DFA" stop-opacity="1"/><stop offset="0.4" stop-color="#c9bbff" stop-opacity="1"/><stop offset="0.56" stop-color="#7C5DFA" stop-opacity="1"/><stop offset="1" stop-color="#351c8c" stop-opacity="1"/></linearGradient><linearGradient id="k-col"><stop offset="0" stop-color="#2b1575" stop-opacity="1"/><stop offset="0.35" stop-color="#8b72ea" stop-opacity="1"/><stop offset="1" stop-color="#2b1575" stop-opacity="1"/></linearGradient><linearGradient id="k-tube"><stop offset="0" stop-color="#7c98b3" stop-opacity="0.75"/><stop offset="0.2" stop-color="#fff" stop-opacity="0.85"/><stop offset="0.45" stop-color="#eaf3fa" stop-opacity="0.3"/><stop offset="0.8" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#7c98b3" stop-opacity="0.75"/></linearGradient><linearGradient id="k-steel"><stop offset="0" stop-color="#77859a" stop-opacity="1"/><stop offset="0.3" stop-color="#f7fafd" stop-opacity="1"/><stop offset="0.55" stop-color="#b4c0cf" stop-opacity="1"/><stop offset="0.8" stop-color="#eef3f8" stop-opacity="1"/><stop offset="1" stop-color="#66748a" stop-opacity="1"/></linearGradient><radialGradient id="k-bub" fx=".36" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.8" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#4f7396" stop-opacity="0.9"/></radialGradient><linearGradient id="k-pap"><stop offset="0" stop-color="#000" stop-opacity="0.16"/><stop offset="0.18" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/></linearGradient><radialGradient id="k-she" cx=".36" cy=".34" r=".78"><stop offset="0" stop-color="#FFEBD3" stop-opacity="1"/><stop offset="0.45" stop-color="#F0C598" stop-opacity="1"/><stop offset="0.85" stop-color="#C98D5B" stop-opacity="1"/><stop offset="1" stop-color="#A66B3C" stop-opacity="1"/></radialGradient><linearGradient id="k-shi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9BD9C" stop-opacity="1"/><stop offset="0.45" stop-color="#FFF6E8" stop-opacity="1"/><stop offset="1" stop-color="#EAD5B9" stop-opacity="1"/></linearGradient><radialGradient id="k-egw" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.55" stop-color="#F6F8FB" stop-opacity="1"/><stop offset="0.85" stop-color="#DDE4EE" stop-opacity="1"/><stop offset="1" stop-color="#B9C4D4" stop-opacity="1"/></radialGradient><radialGradient id="k-egh" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#C7D0DE" stop-opacity="1"/><stop offset="0.6" stop-color="#E6EBF2" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></radialGradient><linearGradient id="k-t1"><stop offset="0" stop-color="#FFFEF8" stop-opacity="1"/><stop offset="1" stop-color="#F6EED6" stop-opacity="1"/></linearGradient><linearGradient id="k-t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF4DF" stop-opacity="1"/><stop offset="1" stop-color="#E9DCB8" stop-opacity="1"/></linearGradient><linearGradient id="k-t3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3D4AB" stop-opacity="1"/><stop offset="1" stop-color="#C9B684" stop-opacity="1"/></linearGradient><filter id="k-b1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="k-b4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter><filter id="k-b8" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter></defs><symbol id="m-shell" viewBox="0 0 60 44"><path d="M6 17L12 12L18 14.500L26 8.500L34 13L44 9.500L54 18C50 26 40 29 30 29S10 26 6 17Z" fill="url(#k-shi)" stroke="#B98A60" stroke-width=".6"/><path d="M10 18Q30 28 50 18Q42 26.500 30 26.500T10 18Z" fill="#A9805A" opacity=".28"/>
+    <path d="M6 17L11 21.500L15 20.500L20 25L26 22.500L32 27L38 23L44 25L48 20.500L54 18C54.500 33 44 42 30 42S5.500 33 6 17Z" fill="url(#k-she)" stroke="#9B6438" stroke-width=".5"/><path d="M6 17L11 21.500L15 20.500L20 25L26 22.500L32 27L38 23L44 25L48 20.500L54 18" fill="none" stroke="#FFF7EA" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M26 22.500L24.500 29L28 33M38 23L40 28.500" fill="none" stroke="#9B6438" stroke-width=".5" opacity=".7"/><g fill="#9A5E30" opacity=".45"><circle cx="12" cy="37.1" r="0.4"/><circle cx="19.6" cy="35" r="0.5"/><circle cx="23.9" cy="35.3" r="0.6"/><circle cx="31.5" cy="34.5" r="0.5"/><circle cx="41.4" cy="29.7" r="0.4"/><circle cx="37.5" cy="34.7" r="0.3"/><circle cx="36.6" cy="32.1" r="0.7"/><circle cx="41.1" cy="28.4" r="0.5"/><circle cx="45.2" cy="34.6" r="0.5"/><circle cx="32.8" cy="37" r="0.7"/><circle cx="25.4" cy="30.7" r="0.6"/><circle cx="24" cy="28.7" r="0.4"/><circle cx="27.4" cy="30.2" r="0.7"/><circle cx="32.1" cy="35" r="0.6"/><circle cx="14.1" cy="30" r="0.5"/><circle cx="30.3" cy="31.6" r="0.3"/><circle cx="44.7" cy="27.6" r="0.4"/><circle cx="24.4" cy="34.3" r="0.7"/><circle cx="30.5" cy="28.8" r="0.4"/><circle cx="22.2" cy="31" r="0.4"/><circle cx="24" cy="32.8" r="0.5"/><circle cx="20.4" cy="37" r="0.5"/></g><ellipse cx="18" cy="30.500" rx="6" ry="3" transform="rotate(38 18 30.500)" fill="#fff" opacity=".5" filter="url(#k-b1)"/></symbol><defs><clipPath id="in7"><path d="M138 97V250C138 268 170 275 210 275S282 268 282 250V97Z"/></clipPath><linearGradient id="d-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C6BFD6"/><stop offset=".25" stop-color="#fff"/><stop offset=".6" stop-color="#F0EDF6"/><stop offset="1" stop-color="#AFA6C4"/></linearGradient><linearGradient id="d-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFC9DD"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="d-pap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs></svg>
+<main class="lab" id="lab">
+  <section class="view" id="view" role="group" data-aria="viewA"></section>
+  <section class="tools" role="group" data-aria="toolsA">
+    <button type="button" class="tool" data-t="blue"><svg class="ico" aria-hidden="true"><use href="#ico-litmus"></use></svg><span data-i="tBlue"></span></button>
+    <button type="button" class="tool" data-t="red"><svg class="ico" aria-hidden="true"><use href="#ico-litmus"></use></svg><span data-i="tRed"></span></button>
+    <button type="button" class="tool" data-t="cab"><svg class="ico" aria-hidden="true"><use href="#ico-droplet"></use></svg><span data-i="tCab"></span></button>
+    <button type="button" class="tool" data-t="shell"><svg aria-hidden="true"><use href="#m-shell"></use></svg><span data-i="tShell"></span></button>
+  </section>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <section class="log" data-box data-aria="note"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></section>
+  <section class="judge" role="group" data-aria="mine"><strong id="who"></strong>
+    <button type="button" class="v acid" data-v="acid"></button><button type="button" class="v neutral" data-v="neutral"></button><button type="button" class="v base" data-v="base"></button>
+    <button type="button" class="main" id="submit"><svg class="ico" aria-hidden="true"><use href="#ico-target"></use></svg><span data-i="submit"></span></button>
+    <button type="button" class="sec" id="reset"><svg class="ico" aria-hidden="true"><use href="#ico-refresh"></use></svg> <span data-i="reset"></span></button></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#ico-${n}"></use></svg>`;
+const SYM = { acid: '▲', neutral: '◆', base: '●', none: '—' };
+const sym = k => `<span class="cvd">${SYM[k]} </span>`;   // 색약 모드에서만 보인다
+
+/* ---------- 11개 언어 ---------- */
+const I18N = {
+  ko: {
+    acid: "산성",
+    neutral: "중성",
+    base: "염기성",
+    vinegar: "식초",
+    soap: "비눗물",
+    water: "물",
+    lemon: "레몬즙",
+    cleaner: "유리 세정제",
+    reset: "초기화",
+    title: "미지의 용액 탐정 랩",
+    viewA: "미지의 용액 비커 A~E",
+    toolsA: "실험 도구",
+    note: "탐정 수첩",
+    tBlue: "푸른 리트머스",
+    tRed: "붉은 리트머스",
+    tCab: "양배추 지시약",
+    tShell: "달걀 껍데기",
+    red: "붉게 변함",
+    blue: "푸르게 변함",
+    none: "변화 없음",
+    fizz: "기포가 생김",
+    mine: "나의 추리",
+    submit: "추리 제출",
+    todo: "아직 실험 전",
+    start: "라벨이 사라졌어요! 비커를 고르고 도구로 단서를 모아 보세요.",
+    pick: b=>`비커 ${b}를 골랐어요. 어떤 도구로 알아볼까요?`,
+    testing: (b,t)=>`비커 ${b} · ${t} 실험 중…`,
+    need: b=>`비커 ${b}의 단서를 2가지 이상 모은 뒤 추리해요!`,
+    ready: b=>`비커 ${b}의 단서가 모였어요. 산성, 중성, 염기성 중 무엇일까요?`,
+    all: "5개를 모두 추리했어요! 추리를 제출해 보세요.",
+    left: "A~E를 모두 추리해야 제출할 수 있어요.",
+    perfect: "5점 만점에 5점! 당신은 최고의 용액 탐정이에요! 비커를 누르면 해설이 나와요.",
+    score: n=>`5점 만점에 ${n}점이에요. 비커를 눌러 해설을 확인해 보세요.`,
+    whyAcid: (b,s)=>`${b}는 ${s}, 산성이에요. 푸른 리트머스가 붉어지고 달걀 껍데기에서 기포가 생겨요.`,
+    whyNeutral: (b,s)=>`${b}는 ${s}, 중성이에요. 두 리트머스가 그대로이고 양배추 지시약은 보라색이에요.`,
+    whyBase: (b,s,c)=>`${b}는 ${s}, 염기성이에요. 붉은 리트머스가 푸르게, 양배추 지시약이 ${c}으로 변해요.`,
+    cleared: "수첩을 비웠어요. 처음부터 다시 추리해 봐요!",
+    cLemon: "붉은색",
+    cVinegar: "분홍색",
+    cWater: "보라색",
+    cSoap: "청록색",
+    cCleaner: "연두색"
+  },
+  'ko-easy': {
+    acid: "산성",
+    neutral: "중성",
+    base: "염기성",
+    vinegar: "식초",
+    soap: "비눗물",
+    water: "물",
+    lemon: "레몬즙",
+    cleaner: "유리 세정제",
+    reset: "처음부터",
+    title: "무슨 용액일까? 탐정 실험실",
+    viewA: "이름을 모르는 용액 비커 A~E",
+    toolsA: "실험 도구",
+    note: "탐정 수첩",
+    tBlue: "푸른 리트머스",
+    tRed: "붉은 리트머스",
+    tCab: "양배추 지시약",
+    tShell: "달걀 껍데기",
+    red: "붉게 바뀜",
+    blue: "푸르게 바뀜",
+    none: "그대로",
+    fizz: "기체 방울 생김",
+    mine: "내 생각",
+    submit: "답 내기",
+    todo: "아직 실험 안 함",
+    start: "이름표가 없어졌어요! 비커를 고르고 도구로 힌트를 모아 보세요.",
+    pick: b=>`비커 ${b}를 골랐어요. 어떤 도구를 쓸까요?`,
+    testing: (b,t)=>`비커 ${b} · ${t} 실험하고 있어요…`,
+    need: b=>`먼저 비커 ${b}의 힌트를 적어도 2가지 모아요!`,
+    ready: b=>`비커 ${b}의 힌트를 모았어요. 산성, 중성, 염기성 중 무엇일까요?`,
+    all: "5개를 모두 골랐어요! ‘답 내기’를 눌러 보세요.",
+    left: "A~E를 모두 골라야 답을 낼 수 있어요.",
+    perfect: "5점 중에 5점! 최고의 용액 탐정이에요! 비커를 누르면 설명이 나와요.",
+    score: n=>`5점 중에 ${n}점이에요. 비커를 눌러 설명을 읽어 보세요.`,
+    whyAcid: (b,s)=>`${b}는 ${s}, 산성이에요. 푸른 리트머스가 붉게 바뀌어요. 달걀 껍데기에서 공기 방울이 나와요.`,
+    whyNeutral: (b,s)=>`${b}는 ${s}, 중성이에요. 두 리트머스는 색이 그대로예요. 양배추 지시약은 보라색이에요.`,
+    whyBase: (b,s,c)=>`${b}는 ${s}, 염기성이에요. 붉은 리트머스가 푸르게 바뀌어요. 양배추 지시약은 ${c}으로 바뀌어요.`,
+    cleared: "수첩을 비웠어요. 처음부터 다시 해 보세요!",
+    cLemon: "붉은색",
+    cVinegar: "분홍색",
+    cWater: "보라색",
+    cSoap: "청록색",
+    cCleaner: "연두색"
+  },
+  en: {
+    acid: "Acidic",
+    neutral: "Neutral",
+    base: "Basic",
+    vinegar: "Vinegar",
+    soap: "Soapy water",
+    water: "Water",
+    lemon: "Lemon juice",
+    cleaner: "Glass cleaner",
+    reset: "Reset",
+    title: "Mystery Solution Detective Lab",
+    viewA: "Mystery beakers A to E",
+    toolsA: "Test tools",
+    note: "Notes",
+    tBlue: "Blue litmus",
+    tRed: "Red litmus",
+    tCab: "Cabbage indicator",
+    tShell: "Eggshell",
+    red: "Turned red",
+    blue: "Turned blue",
+    none: "No change",
+    fizz: "Bubbles",
+    mine: "My answer",
+    submit: "Submit",
+    todo: "Not tested yet",
+    start: "The labels are gone! Pick a beaker and collect clues with the tools.",
+    pick: b=>`Beaker ${b} selected. Which tool will you use?`,
+    testing: (b,t)=>`Beaker ${b} · ${t}: testing…`,
+    need: b=>`Collect at least 2 clues for beaker ${b} first!`,
+    ready: b=>`You have clues for beaker ${b}. Acidic, neutral, or basic?`,
+    all: "All five answered! Submit your answers.",
+    left: "Answer A to E before submitting.",
+    perfect: "5 out of 5! You are a top detective! Tap a beaker to see why.",
+    score: n=>`${n} out of 5. Tap a beaker to see why.`,
+    whyAcid: (b,s)=>`${b} is ${s.toLowerCase()}: acidic. Blue litmus turns red and eggshell bubbles.`,
+    whyNeutral: (b,s)=>`${b} is ${s.toLowerCase()}: neutral. Both litmus papers stay the same and cabbage stays purple.`,
+    whyBase: (b,s,c)=>`${b} is ${s.toLowerCase()}: basic. Red litmus turns blue and cabbage turns ${c.toLowerCase()}.`,
+    cleared: "Notes cleared. Start the case again!",
+    cLemon: "Red",
+    cVinegar: "Pink",
+    cWater: "Purple",
+    cSoap: "Blue-green",
+    cCleaner: "Yellow-green"
+  },
+  zh: {
+    acid: "酸性",
+    neutral: "中性",
+    base: "碱性",
+    vinegar: "醋",
+    soap: "肥皂水",
+    water: "水",
+    lemon: "柠檬汁",
+    cleaner: "玻璃清洁剂",
+    reset: "重置",
+    title: "未知溶液侦探实验室",
+    viewA: "未知溶液烧杯A～E",
+    toolsA: "实验工具",
+    note: "侦探笔记",
+    tBlue: "蓝色石蕊试纸",
+    tRed: "红色石蕊试纸",
+    tCab: "紫甘蓝指示剂",
+    tShell: "鸡蛋壳",
+    red: "变红",
+    blue: "变蓝",
+    none: "没有变化",
+    fizz: "冒气泡",
+    mine: "我的推理",
+    submit: "提交推理",
+    todo: "还没有实验",
+    start: "标签不见了！选择烧杯，用工具收集线索吧。",
+    pick: b=>`选择了烧杯${b}。用哪种工具检验呢？`,
+    testing: (b,t)=>`烧杯${b} · ${t}：实验中…`,
+    need: b=>`先为烧杯${b}收集至少两条线索！`,
+    ready: b=>`烧杯${b}的线索够了。是酸性、中性还是碱性？`,
+    all: "五个都推理完了！提交吧。",
+    left: "A～E全部推理后才能提交。",
+    perfect: "满分5分！你是最棒的侦探！点击烧杯查看解说。",
+    score: n=>`5分中得了${n}分。点击烧杯查看解说吧。`,
+    whyAcid: (b,s)=>`${b}是${s}，呈酸性。蓝色石蕊试纸变红，鸡蛋壳冒气泡。`,
+    whyNeutral: (b,s)=>`${b}是${s}，呈中性。两种石蕊试纸都不变色，紫甘蓝指示剂保持紫色。`,
+    whyBase: (b,s,c)=>`${b}是${s}，呈碱性。红色石蕊试纸变蓝，紫甘蓝指示剂变成${c}。`,
+    cleared: "笔记已清空，重新开始推理吧！",
+    cLemon: "红色",
+    cVinegar: "粉红色",
+    cWater: "紫色",
+    cSoap: "蓝绿色",
+    cCleaner: "黄绿色"
+  },
+  vi: {
+    acid: "Axit",
+    neutral: "Trung tính",
+    base: "Bazơ",
+    vinegar: "Giấm",
+    soap: "Nước xà phòng",
+    water: "Nước",
+    lemon: "Nước chanh",
+    cleaner: "Nước lau kính",
+    reset: "Làm lại",
+    title: "Phòng thí nghiệm thám tử dung dịch",
+    viewA: "Các cốc bí ẩn A đến E",
+    toolsA: "Dụng cụ thử",
+    note: "Sổ tay",
+    tBlue: "Quỳ xanh",
+    tRed: "Quỳ đỏ",
+    tCab: "Chỉ thị bắp cải",
+    tShell: "Vỏ trứng",
+    red: "Hóa đỏ",
+    blue: "Hóa xanh",
+    none: "Không đổi",
+    fizz: "Sủi bọt",
+    mine: "Suy luận",
+    submit: "Nộp kết quả",
+    todo: "Chưa thí nghiệm",
+    start: "Nhãn đã biến mất! Chọn một cốc và thu thập manh mối.",
+    pick: b=>`Đã chọn cốc ${b}. Em dùng dụng cụ nào?`,
+    testing: (b,t)=>`Cốc ${b} · ${t}: đang thử…`,
+    need: b=>`Hãy thu thập ít nhất 2 manh mối cho cốc ${b}!`,
+    ready: b=>`Đã có manh mối cho cốc ${b}. Axit, trung tính hay bazơ?`,
+    all: "Đã suy luận cả năm! Hãy nộp kết quả.",
+    left: "Hãy suy luận đủ A đến E rồi nộp.",
+    perfect: "5/5 điểm! Em là thám tử giỏi nhất! Bấm vào cốc để xem giải thích.",
+    score: n=>`Em được ${n}/5 điểm. Bấm vào cốc để xem giải thích.`,
+    whyAcid: (b,s)=>`${b} là ${s.toLowerCase()}, có tính axit. Quỳ xanh hóa đỏ, vỏ trứng sủi bọt.`,
+    whyNeutral: (b,s)=>`${b} là ${s.toLowerCase()}, trung tính. Cả hai giấy quỳ không đổi, chỉ thị bắp cải vẫn tím.`,
+    whyBase: (b,s,c)=>`${b} là ${s.toLowerCase()}, có tính bazơ. Quỳ đỏ hóa xanh, chỉ thị bắp cải thành màu ${c.toLowerCase()}.`,
+    cleared: "Đã xóa sổ tay. Hãy suy luận lại từ đầu!",
+    cLemon: "Đỏ",
+    cVinegar: "Hồng",
+    cWater: "Tím",
+    cSoap: "Xanh ngọc",
+    cCleaner: "Xanh vàng"
+  },
+  ja: {
+    acid: "酸性",
+    neutral: "中性",
+    base: "アルカリ性",
+    vinegar: "酢",
+    soap: "石けん水",
+    water: "水",
+    lemon: "レモン汁",
+    cleaner: "ガラス用​洗剤",
+    reset: "リセット",
+    title: "未知の水溶液探偵ラボ",
+    viewA: "未知の水溶液ビーカーA～E",
+    toolsA: "実験道具",
+    note: "探偵手帳",
+    tBlue: "青色​リトマス紙",
+    tRed: "赤色​リトマス紙",
+    tCab: "紫キャベツ​指示薬",
+    tShell: "卵のから",
+    red: "赤く変化",
+    blue: "青く変化",
+    none: "変化なし",
+    fizz: "あわが出る",
+    mine: "わたしの推理",
+    submit: "推理を提出",
+    todo: "まだ実験前",
+    start: "ラベルが消えた！ビーカーを選び、道具で手がかりを集めよう。",
+    pick: b=>`ビーカー${b}を選びました。どの道具で調べますか？`,
+    testing: (b,t)=>`ビーカー${b} · ${t}：実験中…`,
+    need: b=>`ビーカー${b}の手がかりを2つ以上集めてから推理しよう！`,
+    ready: b=>`ビーカー${b}の手がかりがそろいました。酸性、中性、アルカリ性のどれ？`,
+    all: "5つすべて推理しました！提出しましょう。",
+    left: "A～Eをすべて推理してから提出しよう。",
+    perfect: "5点満点！最高の探偵です！ビーカーを押すと解説が出ます。",
+    score: n=>`5点中${n}点です。ビーカーを押して解説を見ましょう。`,
+    whyAcid: (b,s)=>`${b}は${s}で酸性です。青色リトマス紙が赤くなり、卵のからからあわが出ます。`,
+    whyNeutral: (b,s)=>`${b}は${s}で中性です。どちらのリトマス紙も変わらず、紫キャベツは紫色のままです。`,
+    whyBase: (b,s,c)=>`${b}は${s}でアルカリ性です。赤色リトマス紙が青くなり、紫キャベツは${c}になります。`,
+    cleared: "手帳を消しました。最初から推理しよう！",
+    cLemon: "赤色",
+    cVinegar: "ピンク色",
+    cWater: "紫色",
+    cSoap: "青緑色",
+    cCleaner: "黄緑色"
+  },
+  ru: {
+    acid: "Кислый",
+    neutral: "Нейтральный",
+    base: "Щелочной",
+    vinegar: "Уксус",
+    soap: "Мыльная вода",
+    water: "Вода",
+    lemon: "Лимонный сок",
+    cleaner: "Средство для стёкол",
+    reset: "Сброс",
+    title: "Лаборатория детектива",
+    viewA: "Стаканы A–E",
+    toolsA: "Инструменты",
+    note: "Заметки",
+    tBlue: "Синий лакмус",
+    tRed: "Красный лакмус",
+    tCab: "Капустный индикатор",
+    tShell: "Яичная скорлупа",
+    red: "Стал красным",
+    blue: "Стал синим",
+    none: "Не изменился",
+    fizz: "Пузырьки",
+    mine: "Мой вывод",
+    submit: "Проверить",
+    todo: "Ещё не проверено",
+    start: "Этикетки пропали! Выбери стакан и собери улики.",
+    pick: b=>`Выбран стакан ${b}. Чем проверим?`,
+    testing: (b,t)=>`Стакан ${b} · ${t}: проверяем…`,
+    need: b=>`Сначала собери хотя бы 2 улики для стакана ${b}!`,
+    ready: b=>`Улики для стакана ${b} собраны. Какая это среда?`,
+    all: "Все пять выводов готовы! Нажми «Проверить».",
+    left: "Сначала сделай вывод для всех: A–E.",
+    perfect: "5 из 5! Ты лучший детектив! Нажми на стакан, чтобы узнать почему.",
+    score: n=>`Результат: ${n} из 5. Нажми на стакан, чтобы узнать почему.`,
+    whyAcid: (b,s)=>`${b} — ${s.toLowerCase()}, кислая среда. Синий лакмус краснеет, скорлупа пузырится.`,
+    whyNeutral: (b,s)=>`${b} — ${s.toLowerCase()}, нейтральная среда. Лакмус не меняется, капустный индикатор фиолетовый.`,
+    whyBase: (b,s,c)=>`${b} — ${s.toLowerCase()}, щелочная среда. Красный лакмус синеет, цвет капустного индикатора: ${c.toLowerCase()}.`,
+    cleared: "Заметки стёрты. Начни расследование заново!",
+    cLemon: "Красный",
+    cVinegar: "Розовый",
+    cWater: "Фиолетовый",
+    cSoap: "Сине-зелёный",
+    cCleaner: "Жёлто-зелёный"
+  },
+  th: {
+    acid: "กรด",
+    neutral: "กลาง",
+    base: "เบส",
+    vinegar: "น้ำส้มสายชู",
+    soap: "น้ำสบู่",
+    water: "น้ำ",
+    lemon: "น้ำมะนาว",
+    cleaner: "น้ำยาเช็ดกระจก",
+    reset: "เริ่มใหม่",
+    title: "ห้องทดลองนักสืบสารละลาย",
+    viewA: "บีกเกอร์ปริศนา A ถึง E",
+    toolsA: "เครื่องมือทดสอบ",
+    note: "สมุดนักสืบ",
+    tBlue: "ลิตมัสสีน้ำเงิน",
+    tRed: "ลิตมัสสีแดง",
+    tCab: "อินดิเคเตอร์​กะหล่ำปลี",
+    tShell: "เปลือกไข่",
+    red: "เป็นสีแดง",
+    blue: "เป็นสีน้ำเงิน",
+    none: "ไม่เปลี่ยน",
+    fizz: "เกิดฟอง",
+    mine: "ข้อสรุปของฉัน",
+    submit: "ส่งคำตอบ",
+    todo: "ยังไม่ได้ทดลอง",
+    start: "ฉลากหายไป! เลือกบีกเกอร์แล้วใช้เครื่องมือเก็บเบาะแส",
+    pick: b=>`เลือกบีกเกอร์ ${b} แล้ว จะใช้เครื่องมือใด?`,
+    testing: (b,t)=>`บีกเกอร์ ${b} · ${t}: กำลังทดลอง…`,
+    need: b=>`เก็บเบาะแสของบีกเกอร์ ${b} อย่างน้อย 2 ข้อก่อน!`,
+    ready: b=>`มีเบาะแสของบีกเกอร์ ${b} แล้ว เป็นกรด กลาง หรือเบส?`,
+    all: "สรุปครบ 5 ใบแล้ว! ส่งคำตอบได้เลย",
+    left: "ต้องสรุปให้ครบ A ถึง E ก่อนส่ง",
+    perfect: "5 เต็ม 5! สุดยอดนักสืบ! แตะบีกเกอร์เพื่อดูคำอธิบาย",
+    score: n=>`ได้ ${n} เต็ม 5 แตะบีกเกอร์เพื่อดูคำอธิบาย`,
+    whyAcid: (b,s)=>`${b} คือ${s} เป็นกรด ลิตมัสสีน้ำเงินเป็นสีแดง และเปลือกไข่เกิดฟอง`,
+    whyNeutral: (b,s)=>`${b} คือ${s} เป็นกลาง ลิตมัสทั้งสองไม่เปลี่ยน และกะหล่ำปลียังเป็นสีม่วง`,
+    whyBase: (b,s,c)=>`${b} คือ${s} เป็นเบส ลิตมัสสีแดงเป็นสีน้ำเงิน และกะหล่ำปลีเป็น${c}`,
+    cleared: "ล้างสมุดแล้ว เริ่มสืบใหม่กันเลย!",
+    cLemon: "สีแดง",
+    cVinegar: "สีชมพู",
+    cWater: "สีม่วง",
+    cSoap: "สีเขียวอมฟ้า",
+    cCleaner: "สีเขียวอมเหลือง"
+  },
+  tl: {
+    acid: "Asidiko",
+    neutral: "Neutral",
+    base: "Basiko",
+    vinegar: "Suka",
+    soap: "Tubig na may sabon",
+    water: "Tubig",
+    lemon: "Katas ng limon",
+    cleaner: "Panlinis ng salamin",
+    reset: "Ulitin",
+    title: "Laboratoryo ng detektib ng solusyon",
+    viewA: "Mga beaker A hanggang E",
+    toolsA: "Mga gamit sa pagsubok",
+    note: "Talaan",
+    tBlue: "Asul na litmus",
+    tRed: "Pulang litmus",
+    tCab: "Panubok na repolyo",
+    tShell: "Balat ng itlog",
+    red: "Naging pula",
+    blue: "Naging asul",
+    none: "Walang nagbago",
+    fizz: "Bumubula",
+    mine: "Sagot ko",
+    submit: "Ipasa",
+    todo: "Hindi pa nasusubok",
+    start: "Nawala ang mga label! Pumili ng beaker at mangalap ng palatandaan.",
+    pick: b=>`Napili ang beaker ${b}. Anong gamit ang susubukan mo?`,
+    testing: (b,t)=>`Beaker ${b} · ${t}: sinusubukan…`,
+    need: b=>`Mangalap muna ng 2 palatandaan para sa beaker ${b}!`,
+    ready: b=>`May palatandaan na sa beaker ${b}. Asidiko, neutral, o basiko?`,
+    all: "Nasagot na ang lima! Ipasa na ang sagot.",
+    left: "Sagutin muna ang A hanggang E.",
+    perfect: "5 sa 5! Mahusay na detektib! Pindutin ang beaker para sa paliwanag.",
+    score: n=>`${n} sa 5. Pindutin ang beaker para sa paliwanag.`,
+    whyAcid: (b,s)=>`${b}: ${s.toLowerCase()}, asidiko. Pumupula ang asul na litmus at bumubula ang balat ng itlog.`,
+    whyNeutral: (b,s)=>`${b}: ${s.toLowerCase()}, neutral. Walang nagbago sa dalawang litmus at lila pa rin ang repolyo.`,
+    whyBase: (b,s,c)=>`${b}: ${s.toLowerCase()}, basiko. Nagiging asul ang pulang litmus at ${c.toLowerCase()} ang repolyo.`,
+    cleared: "Nabura na ang talaan. Magsimula ulit!",
+    cLemon: "Pula",
+    cVinegar: "Rosas",
+    cWater: "Lila",
+    cSoap: "Asul-berde",
+    cCleaner: "Dilaw-berde"
+  },
+  km: {
+    acid: "អាស៊ីត",
+    neutral: "ណឺត",
+    base: "បាស",
+    vinegar: "ទឹកខ្មេះ",
+    soap: "ទឹកសាប៊ូ",
+    water: "ទឹក",
+    lemon: "ទឹកក្រូចឆ្មារ",
+    cleaner: "ទឹកជូតកញ្ចក់",
+    reset: "សាជាថ្មី",
+    title: "ស៊ើបរកសូលុយស្យុងអាថ៌កំបាំង",
+    viewA: "កែវអាថ៌កំបាំង A ដល់ E",
+    toolsA: "ឧបករណ៍ពិសោធ",
+    note: "កំណត់ត្រា",
+    tBlue: "លីតមុសខៀវ",
+    tRed: "លីតមុសក្រហម",
+    tCab: "ទឹកស្ពៃ​ក្តោបស្វាយ",
+    tShell: "សំបកស៊ុត",
+    red: "ប្រែជាក្រហម",
+    blue: "ប្រែជាខៀវ",
+    none: "មិនប្រែ",
+    fizz: "ចេញពពុះ",
+    mine: "ចម្លើយខ្ញុំ",
+    submit: "បញ្ជូនចម្លើយ",
+    todo: "មិនទាន់ពិសោធ",
+    start: "ស្លាកបាត់ហើយ! ជ្រើសរើសកែវ រួចប្រមូលតម្រុយ។",
+    pick: b=>`បានជ្រើសកែវ ${b}។ តើប្រើឧបករណ៍អ្វី?`,
+    testing: (b,t)=>`កែវ ${b} · ${t}៖ កំពុងពិសោធ…`,
+    need: b=>`ប្រមូលតម្រុយកែវ ${b} យ៉ាងតិច២សិន!`,
+    ready: b=>`មានតម្រុយកែវ ${b} ហើយ។ អាស៊ីត ណឺត ឬបាស?`,
+    all: "ឆ្លើយទាំង៥ហើយ! សូមបញ្ជូនចម្លើយ។",
+    left: "ត្រូវឆ្លើយ A ដល់ E ឱ្យគ្រប់សិន។",
+    perfect: "៥លើ៥! អ្នកជាអ្នកស៊ើបពូកែ! ចុចកែវដើម្បីមើលការពន្យល់។",
+    score: n=>`បាន ${n} លើ ៥។ ចុចកែវដើម្បីមើលការពន្យល់។`,
+    whyAcid: (b,s)=>`${b} គឺ${s} ជាអាស៊ីត។ លីតមុសខៀវប្រែជាក្រហម ហើយសំបកស៊ុតចេញពពុះ។`,
+    whyNeutral: (b,s)=>`${b} គឺ${s} ជាណឺត។ លីតមុសទាំងពីរមិនប្រែ ហើយទឹកស្ពៃនៅពណ៌ស្វាយ។`,
+    whyBase: (b,s,c)=>`${b} គឺ${s} ជាបាស។ លីតមុសក្រហមប្រែជាខៀវ ហើយទឹកស្ពៃប្រែជា${c}។`,
+    cleared: "បានលុបកំណត់ត្រា។ ចាប់ផ្តើមស៊ើបម្តងទៀត!",
+    cLemon: "ក្រហម",
+    cVinegar: "ផ្កាឈូក",
+    cWater: "ស្វាយ",
+    cSoap: "ខៀវបៃតង",
+    cCleaner: "បៃតងលឿង"
+  },
+  mn: {
+    acid: "Хүчиллэг",
+    neutral: "Саармаг",
+    base: "Шүлтлэг",
+    vinegar: "Цуу",
+    soap: "Савантай ус",
+    water: "Ус",
+    lemon: "Нимбэгийн шүүс",
+    cleaner: "Шил цэвэрлэгч",
+    reset: "Дахин эхлэх",
+    title: "Үл мэдэгдэх уусмалын мөрдөгч лаборатори",
+    viewA: "A–E аяга",
+    toolsA: "Туршилтын хэрэгсэл",
+    note: "Тэмдэглэл",
+    tBlue: "Хөх лакмус",
+    tRed: "Улаан лакмус",
+    tCab: "Байцааны индикатор",
+    tShell: "Өндөгний хальс",
+    red: "Улаан болсон",
+    blue: "Хөх болсон",
+    none: "Хэвээр",
+    fizz: "Бөмбөлөг гарна",
+    mine: "Миний дүгнэлт",
+    submit: "Илгээх",
+    todo: "Туршиж үзээгүй",
+    start: "Шошго алга болжээ! Аяга сонгож, хэрэгслээр сэжүүр цуглуул.",
+    pick: b=>`${b} аягыг сонголоо. Ямар хэрэгслээр шалгах вэ?`,
+    testing: (b,t)=>`${b} аяга · ${t}: туршиж байна…`,
+    need: b=>`Эхлээд ${b} аяганы 2-оос доошгүй сэжүүр цуглуул!`,
+    ready: b=>`${b} аяганы сэжүүр бүрдлээ. Хүчиллэг, саармаг, шүлтлэг үү?`,
+    all: "Тавыг бүгдийг дүгнэлээ! Одоо илгээгээрэй.",
+    left: "A–E бүгдийг дүгнэсний дараа илгээнэ.",
+    perfect: "5-аас 5! Чи шилдэг мөрдөгч! Аяга дээр дарж тайлбарыг үзээрэй.",
+    score: n=>`5-аас ${n} оноо. Аяга дээр дарж тайлбарыг үзээрэй.`,
+    whyAcid: (b,s)=>`${b}: ${s.toLowerCase()}, хүчиллэг. Хөх лакмус улайж, өндөгний хальснаас бөмбөлөг гарна.`,
+    whyNeutral: (b,s)=>`${b}: ${s.toLowerCase()}, саармаг. Хоёр лакмус хэвээр, байцааны индикатор нил ягаан.`,
+    whyBase: (b,s,c)=>`${b}: ${s.toLowerCase()}, шүлтлэг. Улаан лакмус хөхөрч, байцааны индикатор ${c.toLowerCase()} болно.`,
+    cleared: "Тэмдэглэлийг арилгалаа. Дахин мөрдөөрэй!",
+    cLemon: "Улаан",
+    cVinegar: "Ягаан",
+    cWater: "Нил ягаан",
+    cSoap: "Хөх ногоон",
+    cCleaner: "Шар ногоон"
+  },
+  uz: {
+    acid: "Kislotali",
+    neutral: "Neytral",
+    base: "Ishqoriy",
+    vinegar: "Sirka",
+    soap: "Sovunli suv",
+    water: "Suv",
+    lemon: "Limon sharbati",
+    cleaner: "Oyna tozalagich",
+    reset: "Qaytadan",
+    title: "Nomaʼlum eritmalar detektiv laboratoriyasi",
+    viewA: "A–E stakanlar",
+    toolsA: "Tajriba vositalari",
+    note: "Daftar",
+    tBlue: "Koʻk lakmus",
+    tRed: "Qizil lakmus",
+    tCab: "Karam indikatori",
+    tShell: "Tuxum poʻchogʻi",
+    red: "Qizardi",
+    blue: "Koʻkardi",
+    none: "Oʻzgarmadi",
+    fizz: "Pufakchalar",
+    mine: "Xulosam",
+    submit: "Topshirish",
+    todo: "Hali sinalmagan",
+    start: "Yorliqlar yoʻqoldi! Stakanni tanlab, dalil toʻpla.",
+    pick: b=>`${b} stakan tanlandi. Qaysi vositani ishlatasan?`,
+    testing: (b,t)=>`${b} stakan · ${t}: sinalmoqda…`,
+    need: b=>`Avval ${b} stakan uchun kamida 2 ta dalil toʻpla!`,
+    ready: b=>`${b} stakan uchun dalil yetarli. Kislotali, neytral yoki ishqoriy?`,
+    all: "Beshtasi ham tayyor! Endi topshir.",
+    left: "Avval A–E barchasiga javob ber.",
+    perfect: "5 dan 5! Sen zoʻr detektivsan! Izoh uchun stakanni bos.",
+    score: n=>`5 dan ${n} ball. Izoh uchun stakanni bos.`,
+    whyAcid: (b,s)=>`${b} — ${s.toLowerCase()}, kislotali. Koʻk lakmus qizaradi, poʻchoqdan pufakchalar chiqadi.`,
+    whyNeutral: (b,s)=>`${b} — ${s.toLowerCase()}, neytral. Ikkala lakmus oʻzgarmaydi, karam indikatori binafsha.`,
+    whyBase: (b,s,c)=>`${b} — ${s.toLowerCase()}, ishqoriy. Qizil lakmus koʻkaradi, karam indikatori ${c.toLowerCase()} boʻladi.`,
+    cleared: "Daftar tozalandi. Qaytadan izla!",
+    cLemon: "Qizil",
+    cVinegar: "Pushti",
+    cWater: "Binafsha",
+    cSoap: "Koʻk-yashil",
+    cCleaner: "Sargʻish yashil"
+  }
+};
+let lang = 'ko', T = I18N.ko, cvd = false, busy = false, last;
+/* 번역문이 칸보다 길면 같은 무리의 글자를 함께 줄인다 (최소 60%) */
+function fit(...groups) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize), range = document.createRange();
+  if (!root || !innerWidth) return;
+  for (const g of groups) {
+    const els = [...document.querySelectorAll(g)].filter(e => e.offsetWidth);
+    els.forEach(e => { e.style.fontSize = ''; });
+    const base = els.map(e => parseFloat(getComputedStyle(e).fontSize) / root);
+    const over = e => {
+      const c = getComputedStyle(e); range.selectNodeContents(e);
+      const box = e.closest('[data-box]') || e;   // data-box: 표처럼 함께 높이를 지켜야 하는 상자
+      return e.matches('.over') ? e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1 : range.getBoundingClientRect().width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1
+        || (e.matches("button") && range.getBoundingClientRect().height > e.clientHeight + 1) || e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1;
+    };
+    for (let k = .95; k > .59 && els.some(over); k -= .05) els.forEach((e, i) => { e.style.fontSize = base[i] * k + 'rem'; });
+  }
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+const tween = (ms, f) => new Promise(done => {
+  if (calm) { f(1); return done(); }
+  const t0 = performance.now();
+  (function step() { const p = Math.min(1, (performance.now() - t0) / ms); f(p); p < 1 ? requestAnimationFrame(step) : done(); })();
+});
+
+/* ---------- 유리 기구 공용 동작 ---------- */
+const lift = (e, y) => { e.querySelectorAll('.lv').forEach(r => r.setAttribute('y', y)); e.querySelectorAll('.lt').forEach(r => r.setAttribute('cy', y)); };
+/* 고무 꼭지 누르기 k: 0(뗌)~1(눌림) */
+function squeeze(e, k) { e.querySelector('.bulb').setAttribute('transform', `translate(0 -80) scale(${1 - .34 * k} ${1 + .03 * k}) translate(0 80)`); e.querySelector('.ink').setAttribute('transform', `scale(1 ${1 - .3 * k})`); }
+/* 물결: 고리 3개가 차례로 퍼진다 (p 0~1) */
+function rings(e, p, rx, ry, cy) { [...e.children].forEach((c, i) => { const q = Math.max(0, Math.min(1, p * 1.5 - i * .22)), k = 1 - (1 - q) ** 2; c.setAttribute('cy', cy); c.setAttribute('rx', 3 + (rx - 3) * k); c.setAttribute('ry', (3 + (rx - 3) * k) * ry / rx); c.setAttribute('opacity', q > 0 && q < 1 ? (1 - q) * .95 : 0); }); }
+/* 색소 구름: 수면에서 가라앉으며 넓게 퍼진다 */
+const PUFF = [[0, .95, 1, 0], [-.42, .62, .8, .06], [.46, .7, .85, .1], [-.2, .84, .6, .16], [.22, .48, .75, .04], [-.66, .36, .7, .2], [.7, .4, .65, .24]];
+function puff(e, p, x, y, w, h, r) { [...e.children].forEach((c, i) => { const [dx, dy, s, t] = PUFF[i], q = Math.max(0, Math.min(1, (p - t) / (1 - t))), k = 1 - (1 - q) ** 2; c.setAttribute('cx', x + w * dx * k + 4 * Math.sin(q * 6 + i)); c.setAttribute('cy', y + h * dy * k); c.setAttribute('rx', 3 + r * s * k); c.setAttribute('ry', 4 + r * s * k * .8); c.setAttribute('opacity', q ? .85 * (1 - k * .5) : 0); }); }
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const blend = (a, b, p) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+/* 언어가 바뀌면 같은 안내를 다시 만들 수 있게 함수로 기억한다 */
+function say(text, tone = '', icon = '') {
+  last = [text, tone, icon];
+  $('msg').innerHTML = `${icon ? ico(icon) : ''}<span>${text()}</span>`; $('msg').className = 'msg ' + tone; fit('.msg');
+}
+function setBusy(b) {
+  busy = b; $('lab').classList.toggle('busy', b);
+  document.querySelectorAll('button').forEach(e => e.setAttribute('aria-disabled', b));
+}
+
+/* 미지의 용액 (순서 고정): 정체, 성질, 양배추 지시약 색 [기본, 색약 모드] */
+const SOL = {
+  A: { id: 'vinegar', kind: 'acid', name: 'cVinegar', c: ['#EE6C9C', '#EFAF7F'], look: ['#b9d2e6', .34] },
+  B: { id: 'soap', kind: 'base', name: 'cSoap', c: ['#1FA39E', '#56B4E9'], look: ['#dfdde6', .96] },
+  C: { id: 'water', kind: 'neutral', name: 'cWater', c: ['#7E57C2', '#CC79A7'], look: ['#b9d2e6', .34] },
+  D: { id: 'lemon', kind: 'acid', name: 'cLemon', c: ['#DD2C46', '#D55E00'], look: ['#f6dc62', .72] },
+  E: { id: 'cleaner', kind: 'base', name: 'cCleaner', c: ['#B4CC35', '#F0E442'], look: ['#7cc3f0', .5] }
+};
+const IDS = Object.keys(SOL), TOOLS = { blue: 'tBlue', red: 'tRed', cab: 'tCab', shell: 'tShell' };
+const LIT = { blue: ['#3B72C9', '#0072B2'], red: ['#E04F5F', '#D55E00'] };
+const GROUPS = ['.bk b', '.tool', '.sec', '.msg', 'thead th', 'tbody th', 'tbody td', '.v', '.judge .main'];
+const FIRST = () => T.start;
+const SHAPE = { acid: 'M0 -13L13 9H-13Z', neutral: 'M0 -14L14 0L0 14L-14 0Z', base: 'M-11 0A11 11 0 1 0 11 0A11 11 0 1 0 -11 0Z' };
+let cur = 'A', rec, guess, sent, dish;
+function clear() { cur = 'A'; rec = Object.fromEntries(IDS.map(i => [i, {}])); guess = {}; sent = false; dish = {}; }   // dish: 접시에 덜어 낸 용액의 마지막 실험 { t, p }
+clear();
+
+/* 실험 결과: [기호 종류, 결과 문장 열쇠, 점 색] */
+function react(t, b) {
+  const s = SOL[b], v = +cvd;
+  if (t === 'blue') return s.kind === 'acid' ? ['acid', 'red', LIT.red[v]] : ['none', 'none'];
+  if (t === 'red') return s.kind === 'base' ? ['base', 'blue', LIT.blue[v]] : ['none', 'none'];
+  if (t === 'shell') return s.kind === 'acid' ? ['acid', 'fizz', '#8fa6c8'] : ['none', 'none'];
+  return [s.kind, s.name, s.c[v]];
+}
+/* 유리 비커, 흰 접시, 집게와 스포이트 (공용 부품) */
+const BK = `<g transform="translate(-21.400 -26) scale(.34)"><ellipse cx="224" cy="279" rx="112" ry="15" fill="url(#k-sh)" opacity="1"/><ellipse cx="262" cy="284" rx="66" ry="7" fill="url(#k-ca)" opacity=".5"/><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95Z" fill="#f4f9fd" opacity=".3"/><ellipse cx="210" cy="95" rx="77.500" ry="10" fill="#fff" fill-opacity=".3" stroke="#7c98b3" stroke-width="3.3800000000000003"/><ellipse cx="210" cy="95.800" rx="73.500" ry="7.600" fill="none" stroke="#fff" stroke-width="3.12" opacity=".9"/><g clip-path="url(#in7)"><rect class="lv sol" x="130" y="140" width="160" height="150"/><rect y="140" x="130" width="160" height="150" fill="url(#k-ly)"/><rect y="140" x="138" width="144" height="190" fill="url(#k-lx)"/><ellipse cx="226" cy="266" rx="50" ry="11" fill="url(#k-ca)" opacity=".6"/></g><g><ellipse class="solT" cy="140" cx="210" rx="72" ry="8.500" opacity=".72"/><ellipse cy="140" cx="210" rx="72" ry="8.500" fill="url(#k-top)"/><ellipse cy="140" cx="210" rx="71.400" ry="8" fill="none" stroke="#fff" stroke-width="3.5999999999999996" opacity=".8"/><ellipse cy="140" cx="210" rx="72.300" ry="8.900" fill="none" stroke="#38507a" stroke-width="1.68" opacity=".5"/></g><g fill="none"><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95Z" fill="url(#k-glass)" opacity=".8"/><path d="M138 252C139 269 171 275 210 275S281 269 282 252C284 272 252 279.500 210 279.500S136 272 138 252Z" fill="#fff" opacity=".55"/>
+  <path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95" fill="none" stroke="#fff" stroke-width="8.16" opacity=".75"/><path d="M132 95C134 99 134.500 104 134.500 110V252C134.500 273 168 281 210 281S285.500 273 285.500 252V110C285.500 104 286 99 288 95" fill="none" stroke="#7c98b3" stroke-width="3.36"/><path d="M132 95A78 10 0 0 0 288 95" fill="none" stroke="#fff" stroke-width="7.199999999999999" opacity=".85"/><path d="M132 95A78 10 0 0 0 288 95" fill="none" stroke="#7c98b3" stroke-width="2.64"/>
+  <path d="M136 89.500Q123 86 119 91.500Q125 99 135 102.500" fill="#fff" fill-opacity=".6" stroke="#7c98b3" stroke-width="2.88" stroke-linejoin="round"/>
+  <path d="M147 112C145 150 145 214 150 252L159 256C155 214 155 150 157 113Z" fill="url(#k-spec)"/><path d="M163 114C161 150 161 200 164 236" fill="none" stroke="#fff" stroke-width="3.84" opacity=".55"/><path d="M276 118V238" stroke="#fff" stroke-width="6.24" stroke-linecap="round" opacity=".6"/></g></g>`;
+const TOOL = `<g class="tz" opacity="0"><g transform="rotate(-62) scale(.5)"><g class="tw"><path d="M-3 13C-7 -10 -2 -60 16 -122L25 -120C10 -64 1 -14 0 13Z" fill="url(#k-steel)" stroke="#66748a" stroke-width=".6"/><path d="M3 13C6 -14 18 -66 34 -118L25 -120C12 -62 0 -14 0 13Z" fill="#aab6c6" stroke="#66748a" stroke-width=".6"/><path d="M-3.500 -14C-3 -44 6 -84 17 -118" fill="none" stroke="#fff" stroke-width="1.200" opacity=".85"/></g></g></g><g class="sp" opacity="0"><g transform="scale(.52)"><path class="ink" d="M-5.600 -58H5.600V-24L1.600 -2H-1.600L-5.600 -24Z" fill="#7E57C2"/><path d="M-8 -78H8V-25L2.700 -4V0H-2.700V-4L-8 -25Z" fill="url(#k-tube)" stroke="#7c98b3" stroke-width="1.200" stroke-linejoin="round"/><path d="M-4.600 -72V-27" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".9"/><path d="M-8 -44H-3M-8 -36H-4.500M-8 -52H-4.500" stroke="#58748f" stroke-width=".9"/>
+  <g class="bulb"><path d="M-9 -80C-10 -88 -13 -95 -13 -106C-13 -117 -8 -124 0 -124S13 -117 13 -106C13 -95 10 -88 9 -80Z" fill="url(#k-rub)"/><path d="M-7 -112C-6 -118 -3 -120 0 -120" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".7"/></g><rect x="-11.500" y="-84" width="23" height="9" rx="3" fill="url(#k-col)"/></g></g><g class="dp" opacity="0"><path d="M0 -10C5 -3 6.200 0 6.200 4A6.200 6.200 0 0 1 -6.200 4C-6.200 0 -5 -3 0 -10Z" fill="#7E57C2" stroke="#5d7f9b" stroke-width=".7"/><ellipse cx="-2.200" cy="2.500" rx="1.500" ry="2.700" fill="#fff" opacity=".9"/><path d="M1 8.500Q4.500 7 4.600 3.500" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7"/></g>`;
+$('view').innerHTML = IDS.map((b, n) => `<button type="button" class="bk" data-b="${b}"><svg viewBox="0 0 100 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${BK}
+  <g transform="rotate(-2 50 46)"><rect x="36.500" y="33.500" width="27" height="27" rx="2.500" fill="#3a2412" opacity=".25"/><rect x="36" y="32" width="27" height="27" rx="2.500" fill="#FFFDF6"/><rect x="36" y="32" width="27" height="5" rx="2" fill="#7C5DFA"/><text x="49.500" y="54.500" text-anchor="middle" font-family="Outfit, sans-serif" font-size="19" font-weight="800" fill="#4C2DB8">${b}</text></g>
+  <ellipse cx="53" cy="117" rx="50" ry="10" fill="url(#k-sh)"/><path d="M7 109C10 120 30 124 50 124S90 120 93 109Z" fill="url(#d-side)"/><ellipse cx="50" cy="109" rx="43" ry="11.500" fill="#fff" stroke="#c9c3d6" stroke-width=".6"/><ellipse cx="50" cy="110" rx="37" ry="9" fill="url(#d-in)"/>
+  <clipPath id="po${n}"><ellipse cx="50" cy="110.500" rx="34" ry="7.600"/></clipPath><ellipse class="pool" cx="50" cy="110.500" rx="34" ry="7.600"/><g clip-path="url(#po${n})"><g filter="url(#k-b1)"><ellipse class="cl1" cx="50" cy="110"/><ellipse class="cl2" cx="50" cy="110"/></g></g>
+  <ellipse cx="50" cy="110.500" rx="34" ry="7.600" fill="url(#k-top)" opacity=".7"/><path d="M17 111.500A34 7.600 0 0 0 83 111.500" fill="none" stroke="#fff" stroke-width="1" opacity=".9"/><g class="rp" fill="none" stroke="#fff" stroke-width="1"><ellipse cx="50" opacity="0"/><ellipse cx="50" opacity="0"/><ellipse cx="50" opacity="0"/></g>
+  <g class="strip" opacity="0"><rect x="22" y="-4.500" width="56" height="10" rx="1" fill="#2b1a4a" opacity=".28" transform="translate(1.500 1.500)"/><rect class="pap" x="22" y="-5" width="56" height="10" rx="1"/><path class="damp" fill="#1b1440" opacity=".18"/><path class="wet"/><rect x="22" y="-5" width="56" height="10" rx="1" fill="url(#d-pap)"/></g>
+  <g class="sh" opacity="0"><use href="#m-shell" x="-17" y="-20" width="34" height="25"/></g>
+  <g class="fz" fill="url(#k-bub)" opacity="0">${Array.from({ length: 16 }, (_, i) => `<circle class="bub" cx="${36 + (i * 11) % 29}" cy="${107 - (i * 7) % 9}" r="${(1.1 + (i * 5 % 7) * .32).toFixed(2)}" style="animation-delay:-${(i * .37 % 1.5).toFixed(2)}s"/>`).join('')}</g>${TOOL}
+  <g class="cvd"><g class="bd" transform="translate(84 92) scale(.62)" opacity="0"><circle r="20" fill="#fff" stroke="#1e2433" stroke-width="3"/><path fill="#1e2433"/></g></g></svg><b></b></button>`).join('');
+
+/* 한 번의 실험 p: 0~.3 도구가 다가옴, .3~.45 닿음(잠김·방울), .45~1 번지고 변함 */
+function draw(b) {
+  const g = c => document.querySelector(`[data-b="${b}"] .${c}`), d = dish[b], [lc, la] = SOL[b].look, v = +cvd, plain = blend('#ffffff', lc, la), set = (c, o) => { const e = g(c); for (const k in o) e.setAttribute(k, o[k]); };
+  const t = d && d.t, p = d ? d.p : 0, span = (x, y) => Math.max(0, Math.min(1, (p - x) / (y - x))), near = io(span(0, .3)), go = span(.45, .95), away = io(span(.72, .95)), lit = t === 'blue' || t === 'red', r = d && react(t, b), cab = t === 'cab';
+  g('sol').setAttribute('fill', lc); g('sol').setAttribute('opacity', Math.min(.95, la + .12)); g('solT').setAttribute('fill', blend(lc, '#ffffff', .4));
+  // 양배추 지시약: 보라색 방울이 떨어져 퍼지면서 용액에 따라 색이 변한다
+  const end = cab ? SOL[b].c[v] : plain, hue = blend('#7E57C2', end, io(span(.55, .9))), q = 1 - (1 - go) ** 2;
+  set('pool', { fill: cab ? blend(plain, hue, io(span(.6, 1))) : plain });
+  set('cl1', { fill: hue, rx: 4 + 36 * q, ry: 1.5 + 8.5 * q, opacity: cab && go > 0 && p < 1 ? .85 : 0 }); set('cl2', { fill: blend(hue, '#4b2a91', .3), rx: 2 + 22 * q, ry: 1 + 5 * q, opacity: cab && go > 0 ? .5 * (1 - go) : 0 });
+  set('sp', { opacity: cab && p < 1 ? Math.min(1, p * 12) * (1 - away) : 0, transform: `translate(50 ${40 + 46 * near - 40 * away})` }); squeeze(g('sp'), cab ? io(span(.3, .39)) * (1 - span(.39, .46)) : 0);
+  set('dp', { opacity: cab && p > .3 && p < .45 ? 1 : 0, transform: `translate(50 ${89 + 2 * span(.3, .39) + 17 * span(.39, .45) ** 2}) scale(${.12 + .4 * span(.3, .39)})` });
+  // 리트머스: 집게로 눕혀 담그면 오른쪽 끝부터 젖어 들며 변한다
+  const y = 70 + 39.5 * near, x1 = 78 - 50 * io(go), x2 = 78 - 44 * io(span(.52, 1)), wave = x => `M78 -5V5H${x}q3 -2.500 0 -5t0 -5Z`;
+  set('strip', { opacity: lit ? Math.min(1, p * 12) : 0, transform: `translate(0 ${y}) rotate(${-6 - 16 * (1 - io(span(.12, .42)))} 50 0)` });
+  if (lit) { set('pap', { fill: LIT[t][v] }); set('damp', { d: wave(x1), opacity: go ? .18 : 0 }); set('wet', { d: wave(x2), fill: r[2] || LIT[t][v], opacity: r[2] ? Math.min(1, go * 2) : 0 }); }
+  set('tz', { opacity: (lit || t === 'shell') && p < 1 ? Math.min(1, p * 12) * (1 - away) : 0, transform: lit ? `translate(27 ${y + 1 + 5 * (1 - near) - 36 * away})` : `translate(${40 - 22 * away} ${y - 13 - 36 * away})` });
+  const fizz = t === 'shell' && r[1] === 'fizz';
+  set('sh', { opacity: t === 'shell' ? Math.min(1, p * 12) : 0, transform: `translate(${50 + (fizz && go > 0 && p < 1 ? Math.sin(p * 120) * .5 : 0)} ${y + 3.5}) scale(${fizz ? 1 - .22 * go : 1})` });
+  set('fz', { opacity: fizz ? Math.min(1, go * 3) : 0 }); g('fz').style.display = fizz && go ? '' : 'none';
+  rings(g('rp'), d && p < 1 ? span(cab ? .45 : .28, cab ? .85 : .7) : 0, 32, 7, 110.5);
+  set('bd', { opacity: d && p === 1 ? 1 : 0 }); if (d) g('bd').lastElementChild.setAttribute('d', r[0] === 'none' ? 'M-10 -2.5H10V2.5H-10Z' : SHAPE[r[0]]);
+}
+const clues = b => Object.keys(rec[b]).length;
+function render() {
+  document.querySelectorAll('.bk').forEach(e => { const b = e.dataset.b; e.setAttribute('aria-pressed', b === cur); e.setAttribute('aria-label', b + (sent ? ' ' + T[SOL[b].id] : '')); e.lastElementChild.textContent = sent ? T[SOL[b].id] : '?'; draw(b); });
+  const now = b => b === cur ? ' now' : '';
+  $('head').innerHTML = `<th>${T.note}</th>` + IDS.map(b => `<th class="${now(b)}">${b}</th>`).join('');
+  $('rows').innerHTML = Object.entries(TOOLS).map(([t, n]) => `<tr><th scope="row">${T[n]}</th>` + IDS.map(b => {
+    if (!rec[b][t]) return `<td class="${now(b)}" aria-label="${T.todo}"></td>`;
+    const [k, w, c] = react(t, b);
+    return k === 'none' ? `<td class="none${now(b)}">${sym('none')}${T.none}</td>` : `<td class="${now(b)}"><span class="res ${k}"><i style="background:${c}"></i>${sym(k)}${T[w]}</span></td>`;
+  }).join('') + '</tr>').join('') + `<tr class="mine"><th scope="row">${T.mine}</th>` + IDS.map(b => {
+    const k = guess[b], ok = k === SOL[b].kind;
+    return `<td class="${sent ? (ok ? 'good' : 'bad') : now(b)}">` + (k ? `<span class="t-${k}">${sym(k)}${T[k]}</span>${sent ? ' ' + ico(ok ? 'check-circle' : 'question') : ''}` : ico('question')) + '</td>';
+  }).join('') + '</tr>';
+  $('who').textContent = cur;
+  document.querySelectorAll('.v').forEach(e => { const k = e.dataset.v; e.innerHTML = sym(k) + T[k]; e.setAttribute('aria-pressed', guess[cur] === k); e.classList.toggle('wait', sent || clues(cur) < 2); });
+  $('submit').classList.toggle('wait', sent || Object.keys(guess).length < 5);
+}
+const score = () => IDS.filter(b => guess[b] === SOL[b].kind).length;
+function why(b) { const s = SOL[b]; say(() => T['why' + s.kind[0].toUpperCase() + s.kind.slice(1)](b, T[s.id], T[s.name]), guess[b] === s.kind ? 'good' : '', 'bulb'); }
+
+async function test(t) {
+  const b = cur; setBusy(true); dish[b] = { t, p: 0 }; say(() => T.testing(b, T[TOOLS[t]]));
+  await tween(t === 'cab' ? 3000 : 2800, p => { dish[b].p = p; draw(b); });
+  rec[b][t] = true; render(); refit();
+  const tell = () => { const [k, w] = react(t, b); return `${b} · ${T[TOOLS[t]]}: ${cvd ? SYM[k] + ' ' : ''}${T[w]}.`; };
+  say(() => tell() + (!sent && !guess[b] && clues(b) >= 2 ? ' ' + T.ready(b) : ''), '', 'search');
+  setBusy(false);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || busy) return;
+  if (b.dataset.b) { cur = b.dataset.b; const c = cur; render(); refit(); sent ? why(c) : say(() => T.pick(c)); }
+  else if (b.dataset.t) test(b.dataset.t);
+  else if (b.dataset.v) {
+    if (sent) return; const c = cur;
+    if (clues(c) < 2) return say(() => T.need(c), '', 'search');
+    guess[c] = b.dataset.v; render(); refit();
+    Object.keys(guess).length === 5 ? say(() => T.all, 'good', 'sparkle') : say(() => `${c}: ${cvd ? SYM[guess[c]] + ' ' : ''}${T[guess[c]]} (${Object.keys(guess).length}/5)`, '', 'pin');
+  }
+  else if (b.id === 'submit') {
+    if (sent) return; if (Object.keys(guess).length < 5) return say(() => T.left, '', 'question');
+    sent = true; render(); refit(); const n = score();
+    n === 5 ? say(() => T.perfect, 'good', 'sparkle') : say(() => T.score(n), '', 'target');
+  }
+  else if (b.id === 'reset') { clear(); render(); refit(); say(() => T.cleared); }
+});
+
+/* ---------- 부모 책과 언어·색약 모드 동기화 ---------- */
+const refit = () => fit(...GROUPS);
+function refresh() { render(); say(...last); refit(); }
+function applyLang(l) {
+  if (!Object.hasOwn(I18N, l)) return;
+  lang = l; T = I18N[l]; document.documentElement.lang = (lang === 'ko-easy' ? 'ko' : lang); document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', T[e.dataset.aria]));
+  refresh();
+}
+function applyCvd(on) { cvd = on; document.body.classList.toggle('cvd-mode', on); refresh(); }
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'set-lang' && e.data.lang) applyLang(e.data.lang);
+  if (e.data.type === 'set-cvd') applyCvd(Boolean(e.data.enabled));
+});
+// 책장이 펼쳐져 보이게 되거나 크기·글꼴이 바뀌면 글자 크기를 다시 맞춘다
+new ResizeObserver(() => refit()).observe(document.documentElement);
+document.fonts.addEventListener('loadingdone', () => refit());
+
+last = [() => FIRST()]; applyLang('ko');
+if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>
