@@ -1350,6 +1350,55 @@
     body.mobile-reader dialog.media-box:modal {width:96vw;height:90dvh;max-width:96vw;max-height:90dvh}
     body.mobile-reader dialog.media-box:modal .media-top {min-width:0;flex:none;gap:5px;overflow-wrap:anywhere}
     body.mobile-reader dialog.media-box:modal .expand-btn {flex:none;max-width:46%;white-space:normal}
+    /* Volume navigation */
+    .bottom-dock {align-items:center;gap:8px}
+    .unit-strip {display:flex;flex:none;align-items:center;gap:3px;background:#ffffffed;padding:4px;border-radius:25px;box-shadow:0 3px 12px #273f5818}
+    .unit-strip button {display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;color:#293a50;background:transparent;border:none;border-radius:19px;font-family:inherit;line-height:1.4;font-size:12px;font-weight:700;padding:7px 9px}
+    .unit-strip button::before {content:"";width:8px;height:8px;border-radius:50%;background:var(--unit-mark)}
+    .unit-strip button:hover {background:#e9eef7}
+    .unit-strip button[aria-current] {background:var(--unit-sky-deep);color:white}
+    .unit-strip button[aria-current]::before {background:white}
+    [data-volume="1"] {--unit-mark:#7C5DFA;--unit-ink:#4C2DB8}
+    [data-volume="2"] {--unit-mark:#0ea5e9;--unit-ink:#0369a1}
+    [data-volume="3"] {--unit-mark:#10b981;--unit-ink:#047857}
+    [data-volume="4"] {--unit-mark:#4f46e5;--unit-ink:#3730a3}
+    .cvd-mode [data-volume] {--unit-mark:#0072b2;--unit-ink:#005587}
+    .cvd-mode [data-volume]:nth-child(even) {--unit-mark:#d55e00;--unit-ink:#963a00}
+    .bottom-dock .dock-pill {min-width:0;overflow-x:auto;scrollbar-width:none}
+    .bottom-dock .dock-btn {flex:none}
+    @media(max-width:1180px){.bottom-dock{flex-direction:column;gap:4px}.bottom-dock .dock-pill{max-width:100%}.unit-strip button{padding:5px 8px}}
+    body.mobile-reader .unit-strip{padding:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+    body.mobile-reader .unit-strip button{font-size:11px;padding:6px 7px}
+    body.mobile-reader .bottom-dock .back-tab>[data-i18n]{display:inline}
+    .endpaper .page{padding:46px 50px;justify-content:space-between;overflow-wrap:anywhere;line-height:1.45}
+    .endpaper .archive{background:linear-gradient(145deg,#fff,#f0f3ff);color:#19244c}
+    .endpaper .imprint{background:radial-gradient(ellipse at 85% 0%,#4445af,transparent 64%),#131c4b;color:#fff}
+    .cvd-mode .endpaper .imprint{background:#003758}
+    .press-line{display:flex;align-items:center;justify-content:space-between;letter-spacing:2px;font:800 13px Outfit,sans-serif}
+    .press-line .ico{width:26px;height:26px}
+    .archive h2,.imprint h2{font-size:32px;font-weight:850;line-height:1.3;margin:0}
+    .volume-list{display:grid;gap:11px}
+    .volume-list button{background:white;box-shadow:0 4px 12px #3336790a;display:grid;grid-template-columns:58px 1fr 28px;align-items:center;gap:16px;text-align:left;width:100%;border:1px solid #dae0f1;border-radius:14px;padding:13px 16px;color:var(--unit-ink);cursor:pointer;font-family:inherit}
+    .volume-list button:hover{border-color:var(--unit-mark)}
+    .volume-list b{display:grid;place-items:center;background:var(--unit-ink);color:white;border-radius:50%;width:54px;height:54px;font:800 23px Outfit,sans-serif}
+    .volume-list strong{display:block;font-size:19px;line-height:1.3}
+    .volume-list small{display:block;margin-top:4px;font-size:14px;color:#41516c}
+    .volume-list .ico{width:28px;height:28px}
+    .book-stats{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;border-block:1px solid #bec8e9;padding:16px 0;text-align:center;font-weight:700;font-size:14px}
+    .book-stats strong{display:block;color:var(--unit-sky-deep);font:850 36px Outfit,sans-serif}
+    .imprint .orbits{width:100%;height:178px;flex:none}
+    .imprint h2 small{display:block;font-size:16px;font-weight:550;color:#d7e4ff;margin-top:8px}
+    .imprint dl{margin:0;border-block:1px solid #ffffff50;padding:16px 0;display:grid;grid-template-columns:30% 1fr;gap:10px;align-items:center;font-size:16px}
+    .imprint dd{margin:0;font-weight:800;letter-spacing:1px}
+    .imprint .byline{font-size:25px;letter-spacing:4px}
+    .imprint dt,.book-features{color:#dfe9ff}
+    .book-features{display:grid;gap:6px;font-size:15px}
+    .book-features .ico{margin-right:10px}
+    .front-link{align-self:flex-start;display:flex;align-items:center;gap:12px;border:none;border-radius:28px;background:#fff;color:#202c68;font:inherit;font-weight:800;padding:12px 22px;cursor:pointer}
+    html:not(:lang(ko)) .endpaper :is(h2){font-size:26px}
+    html:not(:lang(ko)) .volume-list :is(small,strong){font-size:14px}
+    html:not(:lang(ko)) .endpaper .page{padding:36px 42px}
+    html:not(:lang(ko)) .imprint .orbits{height:152px}
   </style>
 </head>
 <body>
@@ -1445,7 +1494,7 @@
             <p class="toc-sub"><span data-i18n="contentsLead"></span></p>
 
             <div class="unit-grid">
-              <div class="unit-card" onclick="location.href='../u01-acid-base/index.html#spread=2'">
+              <div class="unit-card" onclick="location.href='../index.html#spread=2'">
                 <div class="u-num">01<svg class="ico" aria-hidden="true"><use href="#ico-flask"></use></svg></div>
                 <div class="u-name"><span data-i18n="acidsBases"></span></div>
                 <div class="u-meta"><span data-i18n="acidsTopic"></span></div>
@@ -1637,15 +1686,47 @@
     <template><iframe src="assets/unit-test-u04.html" data-title="testTitle"></iframe></template>
   </dialog>
 </section>
+<section class="spread endpaper" data-spread="13" data-aria-label="backCover">
+  <div class="page page-left archive">
+    <div class="press-line">SCIENCE &nbsp; / &nbsp; 6–1 <svg class="ico" aria-hidden="true"><use href="#ico-check-circle"></use></svg></div>
+    <h2><span data-i18n="badge"></span></h2>
+    <div class="volume-list"><button type="button" data-volume="1" data-title="acidsBases" onclick="openUnit(1)"><b>01</b><span><strong><span data-i18n="acidsBases"></span></strong><small><span data-i18n="acidsTopic"></span></small></span><svg class="ico" aria-hidden="true"><use href="#ico-flask"></use></svg></button>
+<button type="button" data-volume="2" data-title="motion" onclick="openUnit(2)"><b>02</b><span><strong><span data-i18n="motion"></span></strong><small><span data-i18n="motionTopic"></span></small></span><svg class="ico" aria-hidden="true"><use href="#ico-motion"></use></svg></button>
+<button type="button" data-volume="3" data-title="plants" onclick="openUnit(3)"><b>03</b><span><strong><span data-i18n="plants"></span></strong><small><span data-i18n="plantsTopic"></span></small></span><svg class="ico" aria-hidden="true"><use href="#ico-leaf"></use></svg></button>
+<button type="button" data-volume="4" data-title="earth" onclick="openUnit(4)"><b>04</b><span><strong><span data-i18n="earth"></span></strong><small><span data-i18n="earthTopic"></span></small></span><svg class="ico" aria-hidden="true"><use href="#ico-globe"></use></svg></button></div>
+    <div class="book-stats"><div><strong>30</strong><span data-i18n="endLessons"></span></div><div><strong>26</strong><span data-i18n="endLabs"></span></div><div><strong>4</strong><span data-i18n="endTests"></span></div></div>
+  </div>
+  <div class="page page-right imprint">
+    <div class="press-line"><svg class="ico" aria-hidden="true"><use href="#ico-book"></use></svg> AI TEXTBOOK PRESS</div>
+    <svg class="orbits" viewBox="0 0 520 178" aria-hidden="true">
+      <defs><linearGradient id="endGlobe" x2="0.75" y2="1"><stop stop-color="#9ef0ef"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs>
+      <g transform="translate(260 89) rotate(-11)" fill="none" stroke="#c5d6ff" stroke-opacity=".52">
+        <ellipse rx="238" ry="59"/><ellipse rx="160" ry="49"/><ellipse rx="97" ry="41"/>
+        <circle r="49" fill="url(#endGlobe)"/><ellipse rx="23" ry="49"/><path d="M-49 0H49M-43 -24H43M-43 24H43"/>
+        <path d="M-160 0a160 49 0 0 0 320 0" stroke="#fff"/>
+        <circle cx="-208" cy="-29" r="8" fill="#c4b5fd"/><circle cx="-95" cy="39" r="6" fill="#70ceff"/><circle cx="90" cy="-15" r="8" fill="#72e5bb"/><circle cx="216" cy="25" r="11" fill="#a5b4fc"/>
+      </g>
+      <path fill="#ffe8a8" d="M109 17l3 10 10 3-10 3-3 10-3-10-10-3 10-3z M402 128l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>
+    </svg>
+    <h2><span data-i18n="volumeTitle"></span><small>(<span data-i18n="curriculum"></span>)</small></h2>
+    <dl><dt><span data-i18n="authorLabel"></span></dt><dd class="byline">박준효</dd><dt><span data-i18n="pressLabel"></span></dt><dd>AI TEXTBOOK PRESS</dd></dl>
+    <div class="book-features"><div><svg class="ico" aria-hidden="true"><use href="#ico-check-circle"></use></svg><span data-i18n="languagesNote"></span></div><div><svg class="ico" aria-hidden="true"><use href="#ico-check-circle"></use></svg><span data-i18n="visionNote"></span></div><div><svg class="ico" aria-hidden="true"><use href="#ico-check-circle"></use></svg><span data-i18n="devicesNote"></span></div></div>
+    <button class="front-link" onclick="location.href='../index.html#spread=0'"><svg class="ico" aria-hidden="true"><use href="#ico-book"></use></svg><span data-i18n="toFront"></span></button>
+  </div>
+</section>
 
       </div>
       <button class="nav-arrow nav-next" id="nextBtn" aria-label="다음 펼침면" data-aria-label="nextSpread"><svg class="ico" aria-hidden="true"><use href="#ico-arrow-next"></use></svg></button>
     </div>
 
     <div class="bottom-dock">
+      <nav class="unit-strip" data-aria-label="contents"><button type="button" data-volume="1" data-title="acidsBases" onclick="openUnit(1)"><span data-i18n="jumpUnit1"></span></button>
+<button type="button" data-volume="2" data-title="motion" onclick="openUnit(2)"><span data-i18n="jumpUnit2"></span></button>
+<button type="button" data-volume="3" data-title="plants" onclick="openUnit(3)"><span data-i18n="jumpUnit3"></span></button>
+<button type="button" data-volume="4" data-title="earth" onclick="openUnit(4)" aria-current="true"><span data-i18n="jumpUnit4"></span></button></nav>
       <div class="dock-pill">
-<button class="dock-btn active" onclick="goSpread(0)" data-title="cover" data-aria-label="cover"><svg class="ico" aria-hidden="true"><use href="#ico-book"></use></svg><span data-i18n="cover"></span></button>
-<button class="dock-btn" onclick="goSpread(1)" data-title="contents" data-aria-label="contents"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg><span data-i18n="contents"></span></button>
+<button class="dock-btn active" onclick="location.href='../index.html#spread=0'" data-title="cover" data-aria-label="cover"><svg class="ico" aria-hidden="true"><use href="#ico-book"></use></svg><span data-i18n="cover"></span></button>
+<button class="dock-btn" onclick="location.href='../index.html#spread=1'" data-title="contents" data-aria-label="contents"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg><span data-i18n="contents"></span></button>
 <button class="dock-btn" onclick="goSpread(2)" data-title="unitTab" data-aria-label="unitTab"><svg class="ico" aria-hidden="true"><use href="#ico-pin"></use></svg><span data-i18n="unitTab"></span></button>
 <button class="dock-btn" onclick="goSpread(3)" data-title="lesson1" data-aria-label="lesson1">01</button>
 <button class="dock-btn" onclick="goSpread(4)" data-title="lesson2" data-aria-label="lesson2">02</button>
@@ -1656,7 +1737,8 @@
 <button class="dock-btn" onclick="goSpread(9)" data-title="lab5" data-aria-label="lab5"><svg class="ico" aria-hidden="true"><use href="#ico-globe"></use></svg>05</button>
 <button class="dock-btn" onclick="goSpread(10)" data-title="lesson6" data-aria-label="lesson6">06</button>
 <button class="dock-btn" onclick="goSpread(11)" data-title="lesson7" data-aria-label="lesson7">07</button>
-<button class="dock-btn test-tab" onclick="goSpread(12)" data-title="testTitle" data-aria-label="testTitle"><svg class="ico" aria-hidden="true"><use href="#ico-check-circle"></use></svg><span data-i18n="testTab">부록·평가</span></button></div></div></div>
+<button class="dock-btn test-tab" onclick="goSpread(12)" data-title="testTitle" data-aria-label="testTitle"><svg class="ico" aria-hidden="true"><use href="#ico-check-circle"></use></svg><span data-i18n="testTab">부록·평가</span></button>
+<button class="dock-btn back-tab" onclick="goSpread(13)" data-title="backCover" data-aria-label="backCover"><svg class="ico" aria-hidden="true"><use href="#ico-book"></use></svg><span data-i18n="backCover"></span></button></div></div></div>
   <script type="text/plain" id="unit-test-u04.html">
 <!DOCTYPE html>
 <html lang="ko">
@@ -6443,6 +6525,214 @@ boot();
       notePanel.querySelector('progress').value = count;
       notePanel.querySelector('.note-progress strong').textContent = count + ' / 3';
     });
+    // Shared reading preferences and unit navigation
+    const volumeText = {
+  "ko": [
+    "#단원",
+    "뒤표지",
+    "앞표지로 돌아가기",
+    "초등학교 과학 6-1",
+    "지은이",
+    "발행",
+    "차시",
+    "가상 실험실",
+    "실전 단원평가",
+    "11개국어 + 쉬운 한국어",
+    "Okabe-Ito 색약 모드",
+    "모바일·태블릿·PC 반응형"
+  ],
+  "en": [
+    "Unit #",
+    "Back cover",
+    "Return to front cover",
+    "Elementary Science 6-1",
+    "Author",
+    "Publisher",
+    "Lessons",
+    "Virtual labs",
+    "Unit tests",
+    "11 languages + Easy Korean",
+    "Okabe-Ito color vision mode",
+    "Phone, tablet and PC"
+  ],
+  "zh": [
+    "第#单元",
+    "封底",
+    "返回封面",
+    "小学科学 6-1",
+    "作者",
+    "出版",
+    "课时",
+    "虚拟实验室",
+    "单元测试",
+    "11种语言和简易韩语",
+    "Okabe-Ito 色觉辅助模式",
+    "适配手机、平板和电脑"
+  ],
+  "vi": [
+    "Bài #",
+    "Bìa sau",
+    "Về bìa trước",
+    "Khoa học tiểu học 6-1",
+    "Tác giả",
+    "Xuất bản",
+    "Tiết học",
+    "Phòng thí nghiệm ảo",
+    "Bài kiểm tra",
+    "11 ngôn ngữ và tiếng Hàn đơn giản",
+    "Chế độ màu Okabe-Ito",
+    "Điện thoại, máy tính bảng và PC"
+  ],
+  "ja": [
+    "第#単元",
+    "裏表紙",
+    "表紙に戻る",
+    "小学校理科 6-1",
+    "著者",
+    "発行",
+    "授業",
+    "仮想実験室",
+    "単元テスト",
+    "11言語とやさしい韓国語",
+    "Okabe-Ito 色覚サポート",
+    "スマホ・タブレット・PC対応"
+  ],
+  "ru": [
+    "Раздел #",
+    "Обложка",
+    "К передней обложке",
+    "Естествознание 6-1",
+    "Автор",
+    "Издатель",
+    "Уроки",
+    "Виртуальные лаборатории",
+    "Тесты",
+    "11 языков и простой корейский",
+    "Палитра Okabe-Ito",
+    "Телефон, планшет и ПК"
+  ],
+  "th": [
+    "หน่วย #",
+    "ปกหลัง",
+    "กลับไปหน้าปก",
+    "วิทยาศาสตร์ประถม 6-1",
+    "ผู้เขียน",
+    "จัดพิมพ์",
+    "บทเรียน",
+    "ห้องทดลองเสมือน",
+    "แบบทดสอบ",
+    "11 ภาษาและภาษาเกาหลีแบบง่าย",
+    "โหมดสี Okabe-Ito",
+    "มือถือ แท็บเล็ต และพีซี"
+  ],
+  "tl": [
+    "Yunit #",
+    "Likod",
+    "Bumalik sa pabalat",
+    "Agham 6-1",
+    "May-akda",
+    "Tagapaglathala",
+    "Aralin",
+    "Virtual na laboratoryo",
+    "Pagsusulit",
+    "11 wika at madaling Koreano",
+    "Mga kulay na Okabe-Ito",
+    "Telepono, tablet at PC"
+  ],
+  "km": [
+    "មេរៀន #",
+    "គម្របក្រោយ",
+    "ត្រឡប់ទៅគម្របមុខ",
+    "វិទ្យាសាស្ត្របឋម 6-1",
+    "អ្នកនិពន្ធ",
+    "បោះពុម្ព",
+    "ម៉ោងសិក្សា",
+    "បន្ទប់ពិសោធន៍និម្មិត",
+    "តេស្ត",
+    "១១ ភាសា និងភាសាកូរ៉េងាយៗ",
+    "ពណ៌ Okabe-Ito",
+    "ទូរសព្ទ ថេប្លេត និងកុំព្យូទ័រ"
+  ],
+  "mn": [
+    "Бүлэг #",
+    "Арын хавтас",
+    "Нүүр хавтас руу",
+    "Бага ангийн шинжлэх ухаан 6-1",
+    "Зохиогч",
+    "Хэвлэгч",
+    "Хичээл",
+    "Цахим лаборатори",
+    "Шалгалт",
+    "11 хэл ба хялбар солонгос хэл",
+    "Okabe-Ito өнгөний горим",
+    "Утас, таблет, компьютер"
+  ],
+  "uz": [
+    "#-bo‘lim",
+    "Orqa muqova",
+    "Old muqovaga qaytish",
+    "Boshlang‘ich tabiiy fanlar 6-1",
+    "Muallif",
+    "Nashriyot",
+    "Darslar",
+    "Virtual laboratoriyalar",
+    "Testlar",
+    "11 til va sodda koreys tili",
+    "Okabe-Ito rang rejimi",
+    "Telefon, planshet va kompyuter"
+  ],
+  "ko-easy": [
+    "#단원",
+    "뒤표지",
+    "앞표지로 돌아가기",
+    "초등학교 과학 6-1",
+    "지은이",
+    "발행",
+    "차시",
+    "가상 실험실",
+    "단원평가",
+    "11개 언어와 쉬운 한국어",
+    "색을 구분하기 쉬운 Okabe-Ito 모드",
+    "휴대폰, 태블릿, 컴퓨터에서 읽어요"
+  ]
+};
+    for (const [id, labels] of Object.entries(volumeText)) {
+      const dict = window.TEXTBOOK_LOCALES[id];
+      for (let unit=1;unit<=4;unit++) dict['jumpUnit'+unit] = labels[0].replace('#',unit);
+      ['backCover','toFront','volumeTitle','authorLabel','pressLabel','endLessons','endLabs','endTests','languagesNote','visionNote','devicesNote'].forEach((key,i)=>{
+        if (labels[i+1]) dict[key] = labels[i+1];
+      });
+    }
+    const unitPaths = ['../index.html','../u02-motion/index.html','../u03-plants/index.html','../u04-earth/index.html'];
+    function openUnit(unit) {
+      if (unit === 4) goSpread(2);
+      else location.href = unitPaths[unit-1] + '#spread=2';
+    }
+    const readerKey = 'ai_tb_sci61_state';
+    function savePreferences() {
+      const state = {lang,cvd:cvdEnabled(),hl:!document.body.classList.contains('hide-hl')};
+      try { localStorage.setItem(readerKey,JSON.stringify(state)); } catch {}
+    }
+    function restorePreferences() {
+      let state = {};
+      try { state = JSON.parse(localStorage.getItem(readerKey)) || {}; } catch {}
+      const highlight = state.hl !== false;
+      document.body.classList.toggle('cvd-mode',state.cvd === true);
+      document.body.classList.toggle('hide-hl',!highlight);
+      hlToggle.classList.toggle('active',highlight);
+      hlToggle.setAttribute('aria-pressed',String(highlight));
+      applyLanguage(Object.hasOwn(window.TEXTBOOK_LOCALES,state.lang) ? state.lang : 'ko');
+      document.querySelectorAll('iframe').forEach(syncFrame);
+    }
+    function turnVolume(dir) {
+      if (document.querySelector(':modal')) return;
+      if (current === 2 && dir < 0) {
+        location.href = '../u03-plants/index.html#spread=13';
+        return;
+      }
+
+      goSpread(current + dir, dir < 0 ? 1 : 0);
+    }
     const spreads = Array.from(document.querySelectorAll('.spread'));
     const dockBtns = Array.from(document.querySelectorAll('.dock-btn'));
     const prevBtn = document.getElementById('prevBtn');
@@ -6501,6 +6791,7 @@ boot();
     cvdToggle.addEventListener('click', () => {
       const enabled = document.body.classList.toggle('cvd-mode');
       updateTools();
+      savePreferences();
       document.querySelectorAll('iframe').forEach(frame =>
         frame.contentWindow.postMessage({type:'set-cvd', enabled}, '*'));
     });
@@ -6588,6 +6879,7 @@ boot();
       document.querySelectorAll('[data-title]').forEach(node => node.title = t(node.dataset.title));
       document.querySelectorAll('[data-quiz]').forEach(renderQuiz);
       updateTools();
+      savePreferences();
       document.querySelectorAll('iframe').forEach(frame =>
         frame.contentWindow.postMessage({type:'set-lang', lang}, '*'));
     }
@@ -6609,12 +6901,12 @@ boot();
       dockBtns[current].scrollIntoView({inline:'center',block:'nearest'});
     }
     function stepMobile(dir) {
-      if (!document.body.classList.contains('mobile-reader')) return goSpread(current + dir);
+      if (!document.body.classList.contains('mobile-reader')) return turnVolume(dir);
       if (document.querySelector(':modal')) return;
       if (paired[current] && mobileSide + dir >= 0 && mobileSide + dir <= 1) {
         showSide(mobileSide + dir);
       } else {
-        goSpread(current + dir, dir < 0 ? 1 : 0);
+        turnVolume(dir);
       }
     }
     let swipeStart = null;
@@ -6725,7 +7017,7 @@ boot();
         const corner = document.createElement('button');
         corner.className = 'corner';
         corner.dataset.ariaLabel = side ? 'nextPage' : 'previousPage';
-        corner.onclick = () => goSpread(target);
+        corner.onclick = () => turnVolume(side ? 1 : -1);
         page.append(corner);
       });
     });
@@ -6819,6 +7111,7 @@ boot();
       hlToggle.setAttribute('aria-pressed', String(!hidden));
       hlToggle.classList.toggle('active', !hidden);
       updateTools();
+      savePreferences();
     });
 
     prevBtn.addEventListener('click', () => stepMobile(-1));
@@ -6839,7 +7132,8 @@ boot();
       if (event.key === 'ArrowRight') stepMobile(1);
       if (event.key === 'ArrowLeft') stepMobile(-1);
     }
-    applyLanguage('ko');
+    restorePreferences();
+    window.addEventListener('pageshow', e => { if (e.persisted) restorePreferences(); });
     window.addEventListener('keydown',handleKeys);
     updateUI();
     const hm = location.hash.match(/spread=(\d+)/);

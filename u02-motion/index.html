@@ -1281,6 +1281,26 @@
     body.mobile-reader dialog.media-box:modal {width:96vw;height:90dvh;max-width:96vw;max-height:90dvh}
     body.mobile-reader dialog.media-box:modal .media-top {min-width:0;flex:none;gap:5px;overflow-wrap:anywhere}
     body.mobile-reader dialog.media-box:modal .expand-btn {flex:none;max-width:46%;white-space:normal}
+    /* Volume navigation */
+    .bottom-dock {align-items:center;gap:8px}
+    .unit-strip {display:flex;flex:none;align-items:center;gap:3px;background:#ffffffed;padding:4px;border-radius:25px;box-shadow:0 3px 12px #273f5818}
+    .unit-strip button {display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;color:#293a50;background:transparent;border:none;border-radius:19px;font-family:inherit;line-height:1.4;font-size:12px;font-weight:700;padding:7px 9px}
+    .unit-strip button::before {content:"";width:8px;height:8px;border-radius:50%;background:var(--unit-mark)}
+    .unit-strip button:hover {background:#e9eef7}
+    .unit-strip button[aria-current] {background:var(--unit-sky-deep);color:white}
+    .unit-strip button[aria-current]::before {background:white}
+    [data-volume="1"] {--unit-mark:#7C5DFA;--unit-ink:#4C2DB8}
+    [data-volume="2"] {--unit-mark:#0ea5e9;--unit-ink:#0369a1}
+    [data-volume="3"] {--unit-mark:#10b981;--unit-ink:#047857}
+    [data-volume="4"] {--unit-mark:#4f46e5;--unit-ink:#3730a3}
+    .cvd-mode [data-volume] {--unit-mark:#0072b2;--unit-ink:#005587}
+    .cvd-mode [data-volume]:nth-child(even) {--unit-mark:#d55e00;--unit-ink:#963a00}
+    .bottom-dock .dock-pill {min-width:0;overflow-x:auto;scrollbar-width:none}
+    .bottom-dock .dock-btn {flex:none}
+    @media(max-width:1180px){.bottom-dock{flex-direction:column;gap:4px}.bottom-dock .dock-pill{max-width:100%}.unit-strip button{padding:5px 8px}}
+    body.mobile-reader .unit-strip{padding:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+    body.mobile-reader .unit-strip button{font-size:11px;padding:6px 7px}
+    body.mobile-reader .bottom-dock .back-tab>[data-i18n]{display:inline}
   </style>
 </head>
 <body>
@@ -1376,7 +1396,7 @@
             <p class="toc-sub"><span data-i18n="contentsLead"></span></p>
 
             <div class="unit-grid">
-              <div class="unit-card" onclick="location.href='../u01-acid-base/index.html#spread=2'">
+              <div class="unit-card" onclick="location.href='../index.html#spread=2'">
                 <div class="u-num">01<svg class="ico" aria-hidden="true"><use href="#ico-flask"></use></svg></div>
                 <div class="u-name"><span data-i18n="acidsBases"></span></div>
                 <div class="u-meta"><span data-i18n="acidsTopic"></span></div>
@@ -1686,9 +1706,13 @@
     </div>
 
     <div class="bottom-dock">
+      <nav class="unit-strip" data-aria-label="contents"><button type="button" data-volume="1" data-title="acidsBases" onclick="openUnit(1)"><span data-i18n="jumpUnit1"></span></button>
+<button type="button" data-volume="2" data-title="motion" onclick="openUnit(2)" aria-current="true"><span data-i18n="jumpUnit2"></span></button>
+<button type="button" data-volume="3" data-title="plants" onclick="openUnit(3)"><span data-i18n="jumpUnit3"></span></button>
+<button type="button" data-volume="4" data-title="earth" onclick="openUnit(4)"><span data-i18n="jumpUnit4"></span></button></nav>
       <div class="dock-pill">
-<button class="dock-btn active" onclick="goSpread(0)" data-title="cover" data-aria-label="cover"><svg class="ico" aria-hidden="true"><use href="#ico-book"></use></svg><span data-i18n="cover"></span></button>
-<button class="dock-btn" onclick="goSpread(1)" data-title="contents" data-aria-label="contents"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg><span data-i18n="contents"></span></button>
+<button class="dock-btn active" onclick="location.href='../index.html#spread=0'" data-title="cover" data-aria-label="cover"><svg class="ico" aria-hidden="true"><use href="#ico-book"></use></svg><span data-i18n="cover"></span></button>
+<button class="dock-btn" onclick="location.href='../index.html#spread=1'" data-title="contents" data-aria-label="contents"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg><span data-i18n="contents"></span></button>
 <button class="dock-btn" onclick="goSpread(2)" data-title="unitTab" data-aria-label="unitTab"><svg class="ico" aria-hidden="true"><use href="#ico-pin"></use></svg><span data-i18n="unitTab"></span></button>
 <button class="dock-btn" onclick="goSpread(3)" data-title="lesson1" data-aria-label="lesson1">01</button>
 <button class="dock-btn" onclick="goSpread(4)" data-title="lesson2" data-aria-label="lesson2">02</button>
@@ -5524,6 +5548,85 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
       notePanel.querySelector('progress').value = count;
       notePanel.querySelector('.note-progress strong').textContent = count + ' / 3';
     });
+    // Shared reading preferences and unit navigation
+    const volumeText = {
+  "ko": [
+    "#단원"
+  ],
+  "en": [
+    "Unit #"
+  ],
+  "zh": [
+    "第#单元"
+  ],
+  "vi": [
+    "Bài #"
+  ],
+  "ja": [
+    "第#単元"
+  ],
+  "ru": [
+    "Раздел #"
+  ],
+  "th": [
+    "หน่วย #"
+  ],
+  "tl": [
+    "Yunit #"
+  ],
+  "km": [
+    "មេរៀន #"
+  ],
+  "mn": [
+    "Бүлэг #"
+  ],
+  "uz": [
+    "#-bo‘lim"
+  ],
+  "ko-easy": [
+    "#단원"
+  ]
+};
+    for (const [id, labels] of Object.entries(volumeText)) {
+      const dict = window.TEXTBOOK_LOCALES[id];
+      for (let unit=1;unit<=4;unit++) dict['jumpUnit'+unit] = labels[0].replace('#',unit);
+      ['backCover','toFront','volumeTitle','authorLabel','pressLabel','endLessons','endLabs','endTests','languagesNote','visionNote','devicesNote'].forEach((key,i)=>{
+        if (labels[i+1]) dict[key] = labels[i+1];
+      });
+    }
+    const unitPaths = ['../index.html','../u02-motion/index.html','../u03-plants/index.html','../u04-earth/index.html'];
+    function openUnit(unit) {
+      if (unit === 2) goSpread(2);
+      else location.href = unitPaths[unit-1] + '#spread=2';
+    }
+    const readerKey = 'ai_tb_sci61_state';
+    function savePreferences() {
+      const state = {lang,cvd:cvdEnabled(),hl:!document.body.classList.contains('hide-hl')};
+      try { localStorage.setItem(readerKey,JSON.stringify(state)); } catch {}
+    }
+    function restorePreferences() {
+      let state = {};
+      try { state = JSON.parse(localStorage.getItem(readerKey)) || {}; } catch {}
+      const highlight = state.hl !== false;
+      document.body.classList.toggle('cvd-mode',state.cvd === true);
+      document.body.classList.toggle('hide-hl',!highlight);
+      hlToggle.classList.toggle('active',highlight);
+      hlToggle.setAttribute('aria-pressed',String(highlight));
+      applyLanguage(Object.hasOwn(window.TEXTBOOK_LOCALES,state.lang) ? state.lang : 'ko');
+      document.querySelectorAll('iframe').forEach(syncFrame);
+    }
+    function turnVolume(dir) {
+      if (document.querySelector(':modal')) return;
+      if (current === 2 && dir < 0) {
+        location.href = '../index.html#spread=13';
+        return;
+      }
+      if (current === 11 && dir > 0) {
+        openUnit(3);
+        return;
+      }
+      goSpread(current + dir, dir < 0 ? 1 : 0);
+    }
     const spreads = Array.from(document.querySelectorAll('.spread'));
     const dockBtns = Array.from(document.querySelectorAll('.dock-btn'));
     const prevBtn = document.getElementById('prevBtn');
@@ -5582,6 +5685,7 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
     cvdToggle.addEventListener('click', () => {
       const enabled = document.body.classList.toggle('cvd-mode');
       updateTools();
+      savePreferences();
       document.querySelectorAll('iframe').forEach(frame =>
         frame.contentWindow.postMessage({type:'set-cvd', enabled}, '*'));
     });
@@ -5667,6 +5771,7 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
       document.querySelectorAll('[data-title]').forEach(node => node.title = t(node.dataset.title));
       document.querySelectorAll('[data-quiz]').forEach(renderQuiz);
       updateTools();
+      savePreferences();
       document.querySelectorAll('iframe').forEach(frame =>
         frame.contentWindow.postMessage({type:'set-lang', lang}, '*'));
     }
@@ -5684,16 +5789,16 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
       mobileSide = paired[current] ? side : 0;
       document.body.dataset.mobileSide = String(mobileSide);
       prevBtn.disabled = current === 0 && mobileSide === 0;
-      nextBtn.disabled = current === spreads.length - 1 && (!paired[current] || mobileSide === 1);
+      nextBtn.disabled = false;
       dockBtns[current].scrollIntoView({inline:'center',block:'nearest'});
     }
     function stepMobile(dir) {
-      if (!document.body.classList.contains('mobile-reader')) return goSpread(current + dir);
+      if (!document.body.classList.contains('mobile-reader')) return turnVolume(dir);
       if (document.querySelector(':modal')) return;
       if (paired[current] && mobileSide + dir >= 0 && mobileSide + dir <= 1) {
         showSide(mobileSide + dir);
       } else {
-        goSpread(current + dir, dir < 0 ? 1 : 0);
+        turnVolume(dir);
       }
     }
     let swipeStart = null;
@@ -5807,7 +5912,7 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
         const corner = document.createElement('button');
         corner.className = 'corner';
         corner.dataset.ariaLabel = side ? 'nextPage' : 'previousPage';
-        corner.onclick = () => goSpread(target);
+        corner.onclick = () => turnVolume(side ? 1 : -1);
         page.append(corner);
       });
     });
@@ -5891,7 +5996,7 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
         dockBtns[i].setAttribute('aria-current',current === i ? 'page' : 'false');
       });
       prevBtn.disabled = current === 0;
-      nextBtn.disabled = current === spreads.length - 1;
+      nextBtn.disabled = false;
       dockBtns.forEach((b, i) => b.classList.toggle('active', i === current));
       if (document.body.classList.contains('mobile-reader')) showSide(mobileSide);
     }
@@ -5901,6 +6006,7 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
       hlToggle.setAttribute('aria-pressed', String(!hidden));
       hlToggle.classList.toggle('active', !hidden);
       updateTools();
+      savePreferences();
     });
 
     prevBtn.addEventListener('click', () => stepMobile(-1));
@@ -5921,7 +6027,8 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
       if (event.key === 'ArrowRight') stepMobile(1);
       if (event.key === 'ArrowLeft') stepMobile(-1);
     }
-    applyLanguage('ko');
+    restorePreferences();
+    window.addEventListener('pageshow', e => { if (e.persisted) restorePreferences(); });
     window.addEventListener('keydown',handleKeys);
     updateUI();
     const hm = location.hash.match(/spread=(\d+)/);

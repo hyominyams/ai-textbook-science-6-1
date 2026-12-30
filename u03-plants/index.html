@@ -1314,6 +1314,54 @@
     body.mobile-reader dialog.media-box:modal {width:96vw;height:90dvh;max-width:96vw;max-height:90dvh}
     body.mobile-reader dialog.media-box:modal .media-top {gap:6px;padding:6px 8px;font-size:12px;overflow-wrap:anywhere}
     body.mobile-reader dialog.media-box:modal .media-top button {flex:none;max-width:48%;white-space:normal;font-size:11px;padding:6px 8px}
+  
+    /* Science 6-1 · cloth joint, illustrated board and imprint */
+    .book .subject-cover {
+      --navy:#10385b;
+      padding:0; color:var(--navy); text-shadow:none;
+      background:#fffdf6 url("assets/cover-science-6-1.jpg") center bottom 55px / 100% auto no-repeat;
+      isolation:isolate;
+    }
+    .book .subject-cover::before {
+      z-index:3;width:29px;background:linear-gradient(90deg,#09294773, #ffffff54 21%,#083d6326 44%,transparent 58%,#10365533 70%,#fff7 77%,transparent 92%);
+    }
+    .book .subject-cover::after {content:"";position:absolute;inset:0;box-shadow:inset -2px 1px 2px #ffffff87,inset 0 -3px 5px #1b334328;pointer-events:none}
+    .folio-head {display:flex;align-items:flex-start;justify-content:space-between;padding:34px 41px 0 48px}
+    .edition-seal {display:inline-flex;align-items:center;gap:8px;background:#fffef3f5;border:1px solid white;border-radius:24px;color:var(--navy);font-size:14px;font-weight:800;line-height:1.4;padding:7px 13px;box-shadow:0 2px 4px #15547a19;max-width:210px}
+    .edition-seal svg {width:18px;height:18px;flex:none}
+    .folio-title {text-align:right;max-width:362px}
+    .folio-title .level {font-size:23px;font-weight:800;letter-spacing:.08em}
+    .folio-title h1 {margin:5px 0 14px;display:flex;align-items:baseline;justify-content:flex-end;gap:17px;line-height:1.08;font-size:106px;letter-spacing:-.08em;font-weight:950;color:var(--navy);text-shadow:0 2px #ffffff50}
+    .folio-title h1 b {font:800 76px/1 Arial,sans-serif;color:white;text-shadow:0 3px 3px #12568a47;letter-spacing:-.055em;white-space:nowrap}
+    .folio-title p {font-size:18px;line-height:1.45;letter-spacing:.01em;font-weight:750}
+    html:not(:lang(ko)) .folio-title h1 {font-size:44px;letter-spacing:-.04em;flex-wrap:wrap;gap:4px 12px;overflow-wrap:anywhere}
+    html:not(:lang(ko)) .folio-title h1 b {font-size:48px}
+    html:not(:lang(ko)) .folio-title .level {font-size:18px;letter-spacing:0}
+    html:not(:lang(ko)) .folio-title p {font-size:15px}
+    .imprint {background:#fffdf6;color:var(--navy);height:82px;padding:0 28px 0 45px;border-top:1px solid #eee6cc;display:flex;flex-direction:column;justify-content:center;gap:9px}
+    .topic-line {display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:800;line-height:1.25;gap:9px}
+    .topic-line>span {display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+    .topic-line>span::before {content:"";width:10px;height:10px;flex:none;background:var(--tone);border-radius:50%}
+    .imprint strong {text-align:center;border-top:1px solid #ccd4d7;padding-top:8px;font-size:14px;line-height:1.2;letter-spacing:.065em}
+    html:not(:lang(ko)) .topic-line {font-size:11px}
+    html:not(:lang(ko)) .imprint {gap:5px}
+    .unit-jumps {display:flex;gap:4px;align-items:center;padding:4px;border-radius:24px;background:#ffffffed;border:1px solid #d5dceb;flex:none}
+    .unit-jumps a {display:flex;align-items:center;justify-content:center;min-height:30px;min-width:44px;padding:4px 8px;font:800 12px/1.2 var(--font-main);color:var(--tone);text-decoration:none;border-radius:18px;white-space:nowrap}
+    .unit-jumps a {gap:5px;color:#293a50}
+    .unit-jumps a::before {content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--tone)}
+    .unit-jumps a:is(:hover,[aria-current])::before {background:white}
+    .unit-jumps a:is(:hover,[aria-current]) {background:var(--tone);color:white}
+    .unit-jumps a[aria-current] {box-shadow:inset 0 0 0 2px #fff6}
+    .bottom-dock {gap:8px;align-items:center}
+    .bottom-dock .dock-pill {min-width:0}
+    .bottom-dock .dock-btn {flex:none}
+    .cvd-mode .unit-jumps a {--tone:#004770!important}
+    .cvd-mode .unit-jumps a[aria-current] {text-decoration:underline}
+    body.mobile-reader .bottom-dock {flex-direction:column;gap:4px}
+    body.mobile-reader .unit-jumps {padding:2px 4px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+    body.mobile-reader .unit-jumps a {min-height:28px;min-width:55px;font-size:11px;flex:none}
+    body.mobile-reader .bottom-dock .dock-pill {flex-shrink:0}
+    @media(max-height:510px){body.mobile-reader .bottom-dock {flex-direction:row}body.mobile-reader .unit-jumps {max-width:50%}body.mobile-reader .unit-jumps a {min-width:30px;font-size:10px;padding:3px}body.mobile-reader .bottom-dock .dock-pill {flex-shrink:1}}
   </style>
 </head>
 <body>
@@ -1323,7 +1371,7 @@
     <div class="top-bar">
       <div class="top-left">
         <span class="tag-chip" data-i18n="scienceTag">SCIENCE</span>
-        <span data-i18n="bookTitle"></span>
+        <span data-i18n="volumeName"></span>
       </div>
       <div class="top-tools">
         <button class="hl-toggle-btn active" id="hlToggle" aria-pressed="true" type="button"><svg class="ico" aria-hidden="true"><use href="#ico-highlighter"></use></svg><span></span></button>
@@ -1351,24 +1399,18 @@
 
       <div class="book is-cover">
         <section class="spread active" data-spread="0" aria-label="앞표지" data-aria-label="frontCover">
-          <div class="page subject-cover">
-            <header class="cover-top-row">
-              <div class="cover-curr-label">
-                <span data-i18n="curriculum"></span><br />
-                <span data-i18n="schoolTerm"></span>
-              </div>
-              <div class="cover-title-block">
-                <span class="cover-school"><span data-i18n="schoolLevel"></span></span>
-                <div class="cover-title-line">
-                  <h1 class="cover-main-word"><span data-i18n="science"></span></h1>
-                  <span class="cover-grade-num">6-1</span>
-                </div>
+          <div class="page subject-cover" role="button" tabindex="0" data-aria-label="openBook">
+            <header class="folio-head">
+              <div class="edition-seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg><span data-i18n="curriculum"></span></div>
+              <div class="folio-title">
+                <span class="level" data-i18n="schoolLevel"></span>
+                <h1><span data-i18n="science"></span><b>6-1</b></h1>
+                <p data-i18n="volumeSubtitle">AI 인터랙티브 디지털 교과서</p>
               </div>
             </header>
-
-            <footer class="cover-footer">
-              <b><span data-i18n="credit"></span></b>
-              <button type="button" class="open-cover"><span data-i18n="openBook"></span> <svg class="ico" aria-hidden="true"><use href="#ico-arrow-next"></use></svg></button>
+            <footer class="imprint">
+              <div class="topic-line"><span style="--tone:#7850df" data-i18n="acidsBases"></span><span style="--tone:#079eda" data-i18n="motion"></span><span style="--tone:#05996e" data-i18n="plants"></span><span style="--tone:#5151b9" data-i18n="earth"></span></div>
+              <strong>지은이 박준효 · AI TEXTBOOK PRESS</strong>
             </footer>
           </div>
         </section>
@@ -1406,7 +1448,7 @@
             </div>
 
             <h2 class="toc-title"><span data-i18n="contents"></span></h2>
-            <p class="toc-sub"><span data-i18n="contentsLead"></span></p>
+            <p class="toc-sub"><span data-i18n="volumeLead"></span></p>
 
             <div class="unit-grid">
               <div class="unit-card" onclick="location.href='../u01-acid-base/index.html#spread=2'">
@@ -1741,9 +1783,10 @@
     </div>
 
     <div class="bottom-dock">
+      <nav class="unit-jumps unit-strip" data-aria-label="contents"><a href="../u01-acid-base/index.html#spread=2" style="--tone:#5833bc" data-title="acidsBases" data-aria-label="acidsBases">1단원</a><a href="../u02-motion/index.html#spread=2" style="--tone:#036b9e" data-title="motion" data-aria-label="motion">2단원</a><a href="#spread=2" aria-current="true" onclick="event.preventDefault();goSpread(2)" style="--tone:#047857" data-title="plants" data-aria-label="plants">3단원</a><a href="../u04-earth/index.html#spread=2" style="--tone:#4446ab" data-title="earth" data-aria-label="earth">4단원</a></nav>
       <div class="dock-pill">
-<button class="dock-btn active" onclick="goSpread(0)" data-title="cover" data-aria-label="cover"><svg class="ico" aria-hidden="true"><use href="#ico-book"></use></svg><span data-i18n="cover"></span></button>
-<button class="dock-btn" onclick="goSpread(1)" data-title="contents" data-aria-label="contents"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg><span data-i18n="contents"></span></button>
+<button class="dock-btn active" onclick="location.href='../index.html#spread=0'" data-title="cover" data-aria-label="cover"><svg class="ico" aria-hidden="true"><use href="#ico-book"></use></svg><span data-i18n="cover"></span></button>
+<button class="dock-btn" onclick="location.href='../index.html#spread=1'" data-title="contents" data-aria-label="contents"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg><span data-i18n="contents"></span></button>
 <button class="dock-btn" onclick="goSpread(2)" data-title="unitTab" data-aria-label="unitTab"><svg class="ico" aria-hidden="true"><use href="#ico-pin"></use></svg><span data-i18n="unitTab"></span></button>
 <button class="dock-btn" onclick="goSpread(3)" data-title="lesson1" data-aria-label="lesson1"><svg class="ico" aria-hidden="true"><use href="#ico-book"></use></svg>01</button>
 <button class="dock-btn" onclick="goSpread(4)" data-title="lab1" data-aria-label="lab1"><svg class="ico" aria-hidden="true"><use href="#ico-flask"></use></svg>01</button>
@@ -7182,6 +7225,44 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
       if (frame) { frame.closest('dialog').classList.remove('awaiting'); syncFrame(frame); }
     });
 
+    // Shared volume controls. Keep lesson locales and embedded activities intact.
+    const volumeLabels = {
+      ko:['AI 인터랙티브 디지털 교과서','단원을 선택하면 첫 장이 펼쳐져요.'],
+      'ko-easy':['AI 디지털 교과서','공부할 단원을 눌러 보세요.'],
+      en:['Interactive AI textbook','Choose a unit to open its first page.'],
+      zh:['AI 互动数字教科书','选择单元，翻到该单元的第一页。'],
+      vi:['Sách giáo khoa AI tương tác','Chọn một chủ đề để mở trang đầu.'],
+      ja:['AI対話型デジタル教科書','単元を選ぶと最初のページが開きます。'],
+      ru:['Интерактивный учебник с ИИ','Выберите раздел, чтобы открыть его первую страницу.'],
+      th:['หนังสือเรียนดิจิทัล AI แบบโต้ตอบ','เลือกหน่วยเพื่อเปิดหน้าแรก'],
+      tl:['Interaktibong aklat na may AI','Pumili ng yunit upang buksan ang unang pahina.'],
+      km:['សៀវភៅសិក្សាឌីជីថលអន្តរកម្ម AI','ជ្រើសរើសមេរៀនដើម្បីបើកទំព័រដំបូង។'],
+      mn:['Хиймэл оюунтай цахим сурах бичиг','Бүлгээ сонгож эхний хуудсыг нээнэ үү.'],
+      uz:['Interaktiv raqamli AI darslik','Birinchi sahifani ochish uchun bo‘limni tanlang.']
+    };
+    for (const [code, messages] of Object.entries(window.TEXTBOOK_LOCALES)) {
+      [messages.volumeSubtitle, messages.volumeLead] = volumeLabels[code] || volumeLabels.en;
+      messages.volumeName = code === 'ko' ? '초등학교 과학 6-1' : messages.elementaryScience + ' 6-1';
+    }
+    const stateKey = 'ai_tb_sci61_state';
+    function savePreferences() {
+      try {
+        localStorage.setItem(stateKey, JSON.stringify({lang, cvd:cvdEnabled(), hl:!document.body.classList.contains('hide-hl')}));
+      } catch { /* Storage may be unavailable for local files. */ }
+    }
+    function restorePreferences() {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(stateKey)); } catch {}
+      const hl = saved?.hl !== false;
+      document.body.classList.toggle('cvd-mode', saved?.cvd === true);
+      document.body.classList.toggle('hide-hl', !hl);
+      hlToggle.classList.toggle('active', hl);
+      hlToggle.setAttribute('aria-pressed', String(hl));
+      applyLanguage(typeof saved?.lang === 'string' && Object.hasOwn(window.TEXTBOOK_LOCALES, saved.lang) ? saved.lang : 'ko');
+      document.querySelectorAll('iframe').forEach(syncFrame);
+    }
+    window.addEventListener('pageshow', event => { if (event.persisted) restorePreferences(); });
+
     function updateTools() {
       const isEasyKo = lang === 'ko-easy';
       easyKoToggle.setAttribute('aria-pressed', String(isEasyKo));
@@ -7288,9 +7369,13 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
 
     function applyLanguage(next) {
       lang = next;
+      document.querySelectorAll('.unit-jumps a').forEach((link,i) => {
+        const patterns = {en:'Unit #', zh:'第#单元', vi:'Chủ đề #', ja:'第#単元', ru:'Раздел #', th:'หน่วย #', tl:'Yunit #', km:'មេរៀន #', mn:'#-р бүлэг', uz:'#-bo‘lim'};
+        link.textContent = (patterns[lang] || '#단원').replace('#', i+1);
+      });
       document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang;
       document.body.classList.toggle('easy-ko-mode',lang === 'ko-easy');
-      document.title = t('bookTitle');
+      document.title = t('volumeName') + ' · ' + t('volumeSubtitle');
       langSelect.value = document.documentElement.lang;
       document.querySelectorAll('[data-i18n]').forEach(node => setMessage(node,node.dataset.i18n));
       document.querySelectorAll('[data-aria-label]').forEach(node => node.setAttribute('aria-label',t(node.dataset.ariaLabel)));
@@ -7374,7 +7459,7 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
       };
     });
 
-    document.querySelectorAll('.unit-card[onclick],.road-item[onclick]').forEach(link => {
+    document.querySelectorAll('.unit-card[onclick],.road-item[onclick],.subject-cover').forEach(link => {
       link.tabIndex = 0;
       link.setAttribute('role','button');
       link.onkeydown = event => {
@@ -7459,13 +7544,23 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
         updateUI();
         return;
       }
+      if (crossUnit(dir)) return;
       const index = current + dir;
       showSpread(index, dir < 0 && paired[index] ? 1 : 0);
     }
 
+    function crossUnit(dir) {
+      if (document.querySelector(':modal')) return true;
+      if (dir > 0 && current === spreads.length - 1) {
+        location.href = '../u04-earth/index.html#spread=2';
+        return true;
+      }
+      if (dir < 0 && current === 2) { location.href = '../u02-motion/index.html#spread=11'; return true; }
+      return false;
+    }
     function stepPage(dir) {
       if (document.body.classList.contains('mobile-reader')) stepMobile(dir);
-      else goSpread(current + dir);
+      else if (!crossUnit(dir)) goSpread(current + dir);
     }
 
     let swipeStart;
@@ -7498,6 +7593,7 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
       spreads[from].classList.remove('active');
       spreads[index].classList.add('active');
       current = index;
+      try { history.replaceState(null, '', '#spread=' + index); } catch {}
       updateUI();
       if (!document.body.classList.contains('mobile-reader') && !reducedMotion.matches && book.animate) turnLeaf(from, index);
     }
@@ -7511,7 +7607,7 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
       if (mobile) document.body.dataset.mobileSide = String(mobileSide);
       else delete document.body.dataset.mobileSide;
       prevBtn.disabled = current === 0;
-      nextBtn.disabled = current === spreads.length - 1;
+      nextBtn.disabled = false;
       dockBtns.forEach((b, i) => b.classList.toggle('active', i === current));
       dockBtns[current].scrollIntoView({block:'nearest',inline:mobile ? 'center' : 'nearest'});
     }
@@ -7540,11 +7636,13 @@ if (window.parent !== window) window.parent.postMessage({ type: 'module-ready' }
       if (event.key === 'ArrowRight') stepPage(1);
       if (event.key === 'ArrowLeft') stepPage(-1);
     }
-    applyLanguage('ko');
+    restorePreferences();
+    for (const tool of [hlToggle, cvdToggle, easyKoToggle]) tool.addEventListener('click', savePreferences);
+    langSelect.addEventListener('change', savePreferences);
     window.addEventListener('keydown',handleKeys);
     updateUI();
     const hm = location.hash.match(/spread=(\d+)/);
-    if (hm) { const idx = +hm[1]; if (spreads[idx]) { spreads[current].classList.remove('active'); current = idx; spreads[current].classList.add('active'); updateUI(); } }
+    if (hm) { const idx = +hm[1]; if (spreads[idx]) { spreads[current].classList.remove('active'); current = idx; if (idx === 1 && document.body.classList.contains('mobile-reader')) mobileSide = 1; spreads[current].classList.add('active'); updateUI(); } }
   </script>
 </body>
 </html>
